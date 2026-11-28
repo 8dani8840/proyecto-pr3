@@ -26,9 +26,20 @@ Toda la lógica del juego reside en **C++17** (`GameEngine`) y utiliza exclusiva
 * `CMakeLists.txt` — Configuración unificada (consola, pruebas unitarias y librería GDExtension).
 * `docs/documento_tecnico.md` — Arquitectura, estado de módulos y trazabilidad Kanban + GitFlow.
 * `godot_project/` — Proyecto de Godot 4 (`project.godot`, `cold_case.gdextension`, `bin/libcoldcase.dll` y escenas 2D en `scenes/`).
-* `include/` y `src/` — Núcleo lógico (`GameEngine`), estructuras con DeSiGNAR, puente (`GameBridge`) y controladores nativos 2D (`MenuController`, `TypewriterController`, `PlayerController`, `HUDController`).
+* `include/` y `src/` — Núcleo lógico (`GameEngine`), estructuras con DeSiGNAR (`GestorSospechosos`, `GestorEscenas`, `InventarioHash`, `ArbolAVL`, `PilaEventos`, `ColaAlertas`), puente (`GameBridge`) y controladores nativos 2D (`MenuController`, `TypewriterController`, `PlayerController`, `HUDController`).
 * `tests/` — Pruebas unitarias (`test_inventario`, `test_avl`, `test_pila_cola`).
 * `third_party/` — Submódulos `DeSiGNAR` y `godot-cpp`.
+
+---
+
+## Controladores 2D en C++ y Escenas (`godot_project/scenes/`)
+
+Toda la interacción visual en Godot 4 se ejecuta mediante clases nativas en C++17 registradas en `ColdCaseExtension` (sin GDScript):
+
+* **`MenuController`** — Controla el menú principal (`MainScene.tscn`) y enlaza los botones *Jugar ahora* e *Info de los sospechosos*.
+* **`TypewriterController`** — Controla las pantallas con efecto máquina de escribir (`Comienzo.tscn` y `Sospechosos.tscn`), leyendo los textos directamente desde `GameBridge` y `GestorSospechosos`.
+* **`PlayerController`** — Controlador `CharacterBody2D` para la exploración 2D en `Habitacion1.tscn`, colisiones e interacción con zonas `InteractableZone`.
+* **`HUDController`** — Conecta los paneles modulares (`InvestigationPanel.tscn`, `InventoryPanel.tscn`, `CluePanel.tscn`) con el inventario hash, el árbol AVL de pistas, los sospechosos, las alertas FIFO y el historial LIFO.
 
 ---
 
