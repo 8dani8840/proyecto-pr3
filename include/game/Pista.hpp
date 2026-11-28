@@ -25,6 +25,15 @@ inline std::string categoriaAString(CategoriaPista cat) {
     }
 }
 
+// Convierte string a enum CategoriaPista
+inline CategoriaPista stringACategoria(const std::string& s) {
+    if (s == "Fisica" || s == "FISICA" || s == "fisica" || s == "Física") return CategoriaPista::FISICA;
+    if (s == "Documental" || s == "DOCUMENTAL" || s == "documental")       return CategoriaPista::DOCUMENTAL;
+    if (s == "Testimonial" || s == "TESTIMONIAL" || s == "testimonial")    return CategoriaPista::TESTIMONIAL;
+    if (s == "Digital" || s == "DIGITAL" || s == "digital")                return CategoriaPista::DIGITAL;
+    return CategoriaPista::DESCONOCIDA;
+}
+
 // ============================================================
 // Pista: unidad de evidencia que se almacena en el Árbol AVL.
 // La clave de comparación es el ID numérico único.

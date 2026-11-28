@@ -1,23 +1,91 @@
-[gd_scene format=3 uid="uid://main_scene"]
+[gd_scene format=3 uid="uid://hp3k1m63mk40"]
 
-[node name="MainScene" type="Node2D"]
+[ext_resource type="Texture2D" uid="uid://cpmbf287olbww" path="res://assets/Mapafondo.jpg" id="1_mapafondo"]
 
-[node name="GameBridge" type="GameBridge" parent="."]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu"]
+content_margin_left = 32.0
+content_margin_top = 28.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+bg_color = Color(0.06, 0.06, 0.09, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.48, 0.25, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
-[node name="UILayer" type="CanvasLayer" parent="."]
-
-[node name="UI" type="Control" parent="UILayer"]
+[node name="MainScene" type="MenuController" unique_id=1996348748]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+play_button_path = NodePath("CenterContainer/MenuPanel/VBox/PlayButton")
+suspects_button_path = NodePath("CenterContainer/MenuPanel/VBox/SuspectsButton")
+intro_scene_path = "res://scenes/Comienzo.tscn"
+suspects_scene_path = "res://scenes/Sospechosos.tscn"
 
-[node name="MainVBox" type="VBoxContainer" parent="UILayer/UI"]
-layout_mode = 1
+[node name="GameBridge" type="GameBridge" parent="." unique_id=906545238]
+
+[node name="Background" type="TextureRect" parent="." unique_id=627805881]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_mapafondo")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1291331156]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MenuPanel" type="PanelContainer" parent="CenterContainer" unique_id=223256220]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MenuPanel" unique_id=1435020057]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MenuPanel/VBox" unique_id=524883985]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 44
+text = "COLD CASE"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuPanel/VBox" unique_id=683698663]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 1)
+theme_override_font_sizes/font_size = 18
+text = "El misterio detrás de la muerte de Eleanor"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/MenuPanel/VBox" unique_id=1743329223]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="CenterContainer/MenuPanel/VBox" unique_id=1010809855]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Jugar ahora"
+
+[node name="SuspectsButton" type="Button" parent="CenterContainer/MenuPanel/VBox" unique_id=2131439242]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Info de los sospechosos"

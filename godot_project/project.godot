@@ -19,6 +19,12 @@ config/description="Cold Case: Thriller de Investigacion 2D en Godot 4 con logic
 run/main_scene="res://scenes/MainScene.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

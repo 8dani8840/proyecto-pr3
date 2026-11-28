@@ -3,25 +3,50 @@
 
 // ============================================================
 // GameEngine — Implementación
-// Orquesta todas las estructuras de datos del juego.
+// Orquesta todas las estructuras de datos DeSiGNAR del juego.
 // ============================================================
 
-GameEngine::GameEngine()
-    : proximoIdPista(1), nombreJugadora("Detective"), juegoTerminado(false) {
+GameEngine::GameEngine() {
+    this->proximoIdPista = 1;
+    this->nombreJugadora = "Sofía Ramos";
+    this->textoIntroduccion =
+        "Muchas muertes se han registrado aquí y nunca me importaron, pero hoy descubriré la verdad detrás de la muerte de Eleanor.\n"
+        "Debí investigar este lugar antes… mucho antes de que la oscuridad viniera por los míos.";
+    this->juegoTerminado = false;
+
     inicializarNarrativa();
     inicializarInventarioInicial();
+    inicializarInteractuables();
+    inicializarSospechosos();
+}
+
+void GameEngine::reiniciar() {
+    inventario.limpiar();
+    expediente.limpiar();
+    historial.limpiar();
+    alertas.limpiar();
+    narrativa.limpiar();
+    interactuables.limpiar();
+    sospechosos.limpiar();
+    this->proximoIdPista = 1;
+    this->juegoTerminado = false;
+
+    inicializarNarrativa();
+    inicializarInventarioInicial();
+    inicializarInteractuables();
+    inicializarSospechosos();
 }
 
 // ---- Inicialización del Mundo ----
 
 void GameEngine::inicializarNarrativa() {
     // =========================================================
-    // NARRATIVA: "Cold Case — La Mansión Blackwood"
+    // NARRATIVA: "ByteLock — La Mansión Blackwood"
     // La investigadora Sofía Ramos reabre un caso de hace 20
     // años: la desaparición de Eleanor Blackwood.
     // =========================================================
 
-    // --- Nodos (Escenas) ---
+    // --- Nodos (Escenas / Habitaciones) ---
     narrativa.agregarNodo({0, "Entrada de la Mansión",
         "Te paras frente a la imponente mansión Blackwood. Las rejas oxidadas "
         "crujen. Tu expediente dice que Eleanor desapareció aquí en 2004. "
@@ -60,7 +85,7 @@ void GameEngine::inicializarNarrativa() {
         "archivarse. La verdad permanece oculta otros 20 años.",
         false, true, ""});
 
-    // --- Aristas (Decisiones) ---
+    // --- Aristas (Decisiones / Transiciones) ---
     narrativa.agregarArista(0, {1, "Entrar a la mansión"});
 
     narrativa.agregarArista(1, {2, "Ir a la biblioteca"});
@@ -83,11 +108,190 @@ void GameEngine::inicializarNarrativa() {
 }
 
 void GameEngine::inicializarInventarioInicial() {
-    // El jugador comienza con su expediente y una linterna
     inventario.insertar("linterna", "Linterna Táctica",
                         "Ilumina zonas oscuras. Indispensable en el sótano.");
     inventario.insertar("expediente_2004", "Expediente #2004-078",
                         "El caso original. Contiene fotos y declaraciones contradictorias.");
+}
+
+void GameEngine::inicializarInteractuables() {
+    // 1. Nota en la entrada
+    {
+        ObjetoInteractuable obj;
+        obj.id = "nota_entrada";
+        obj.nombre = "Nota en el suelo";
+        obj.descripcion = "Lees la nota arrugada: 'Busca en la biblioteca lo que nadie quiso quemar'.";
+        obj.otorgaPistaTitulo = "Nota anónima en la entrada";
+        obj.otorgaPistaDesc = "Alguien dejó un aviso señalando la biblioteca de la mansión.";
+        obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+
+    // 2. Retrato de Eleanor en el vestíbulo
+    {
+        ObjetoInteractuable obj;
+        obj.id = "retrato_eleanor";
+        obj.nombre = "Retrato de Eleanor Blackwood";
+        obj.descripcion = "Detrás del marco hay una fecha rayada: 14 de noviembre de 2004.";
+        obj.otorgaPistaTitulo = "Fecha grabada tras el retrato";
+        obj.otorgaPistaDesc = "Coincide con la noche exacta de la desaparición de Eleanor.";
+        obj.otorgaPistaCat = CategoriaPista::FISICA;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+
+    // 3. Diario en la biblioteca (otorga la llave_b y una pista documental)
+    {
+        ObjetoInteractuable obj;
+        obj.id = "diario_biblioteca";
+        obj.nombre = "Diario de Eleanor";
+        obj.descripcion = "Entre las páginas arrancadas encuentras una llave oxidada con el sello 'B'.";
+        obj.otorgaObjetoClave = "llave_b";
+        obj.otorgaObjetoNombre = "Llave con sello 'B'";
+        obj.otorgaObjetoDesc = "Encontrada entre las páginas del diario. Abre el estudio del Sr. Blackwood.";
+        obj.otorgaPistaTitulo = "Diario con páginas arrancadas";
+        obj.otorgaPistaDesc = "Las fechas borradas coinciden con la desaparición de Eleanor.";
+        obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+
+    // 4. Cajón cerrado en el estudio (requiere llave_b)
+    {
+        ObjetoInteractuable obj;
+        obj.id = "cajon_estudio";
+        obj.nombre = "Cajón del escritorio";
+        obj.descripcion = "Abres el cajón con la llave 'B' y hallas transferencias bancarias por $2.4M el día de la desaparición.";
+        obj.objetoRequerido = "llave_b";
+        obj.mensajeBloqueado = "El cajón está cerrado con llave. Tiene un grabado con la letra 'B'.";
+        obj.otorgaPistaTitulo = "Registros financieros del estudio";
+        obj.otorgaPistaDesc = "Transferencias millonarias realizadas el mismo día que desapareció Eleanor.";
+        obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+
+    // 5. Grabadora antigua en el sótano (requiere linterna para explorar el sótano)
+    {
+        ObjetoInteractuable obj;
+        obj.id = "grabadora_sotano";
+        obj.nombre = "Grabadora antigua";
+        obj.descripcion = "Alumbrando con la linterna reproduces la cinta: 'No pueden saberlo... el acuerdo...'.";
+        obj.objetoRequerido = "linterna";
+        obj.mensajeBloqueado = "Está demasiado oscuro para manipular la grabadora.";
+        obj.otorgaObjetoClave = "grabacion_eleanor";
+        obj.otorgaObjetoNombre = "Grabación de Eleanor";
+        obj.otorgaObjetoDesc = "Cinta con la voz de Eleanor hablando sobre un acuerdo secreto familiar.";
+        obj.otorgaPistaTitulo = "Grabación de voz de Eleanor";
+        obj.otorgaPistaDesc = "Testimonio en cinta que contradice la versión oficial de la familia Blackwood.";
+        obj.otorgaPistaCat = CategoriaPista::TESTIMONIAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+
+    // 6. Puertas / transiciones de habitaciones opcionales
+    {
+        ObjetoInteractuable obj;
+        obj.id = "puerta_vestibulo";
+        obj.nombre = "Puerta al Vestíbulo";
+        obj.descripcion = "Cruzas hacia el Vestíbulo Principal.";
+        obj.escenaDestino = 1;
+        obj.unSoloUso = false;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "puerta_biblioteca";
+        obj.nombre = "Puerta a la Biblioteca";
+        obj.descripcion = "Entras a la Biblioteca de la mansión.";
+        obj.escenaDestino = 2;
+        obj.unSoloUso = false;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "puerta_estudio";
+        obj.nombre = "Puerta al Estudio";
+        obj.descripcion = "Usas la llave 'B' y entras al Estudio del Sr. Blackwood.";
+        obj.objetoRequerido = "llave_b";
+        obj.mensajeBloqueado = "La puerta del estudio está cerrada con llave.";
+        obj.escenaDestino = 3;
+        obj.unSoloUso = false;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "puerta_sotano";
+        obj.nombre = "Acceso al Sótano";
+        obj.descripcion = "Desciendes las escaleras hacia el sótano.";
+        obj.escenaDestino = 4;
+        obj.unSoloUso = false;
+        interactuables.registrar(obj);
+    }
+
+    // 7. Interactuables de habitacion1 (Escena principal de investigación)
+    {
+        ObjetoInteractuable obj;
+        obj.id = "escena_muerte";
+        obj.nombre = "Escena de la muerte de Eleanor";
+        obj.descripcion = "Examinas el cuerpo de Eleanor junto al podio. Hay marcas recientes en sus brazos y restos de tela oscura bajo sus uñas. Esto no fue un accidente.";
+        obj.otorgaObjetoClave = "fragmento_tela";
+        obj.otorgaObjetoNombre = "Fragmento de tela oscura";
+        obj.otorgaObjetoDesc = "Hallado junto al cuerpo de Eleanor cerca del podio. Pertenece a una prenda elegante.";
+        obj.otorgaPistaTitulo = "Cuerpo de Eleanor junto al podio";
+        obj.otorgaPistaDesc = "Eleanor fue hallada sin vida cerca del podio. Presenta signos de forcejeo y conserva tela oscura.";
+        obj.otorgaPistaCat = CategoriaPista::FISICA;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "podio_ritual";
+        obj.nombre = "Podio con libro y daga";
+        obj.descripcion = "Sobre el podio descansa un libro abierto con páginas marcadas y una daga ceremonial con manchas secas.";
+        obj.otorgaObjetoClave = "daga_ceremonial";
+        obj.otorgaObjetoNombre = "Daga ceremonial";
+        obj.otorgaObjetoDesc = "Recuperada del podio central de la habitación. Tiene un símbolo grabado en la empuñadura.";
+        obj.otorgaPistaTitulo = "Libro y daga en el podio";
+        obj.otorgaPistaDesc = "El libro abierto sobre el podio y la daga sugieren que el crimen ocurrió justo aquí.";
+        obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "gargola_muro";
+        obj.nombre = "Gárgola de piedra";
+        obj.descripcion = "Bajo la base de la gárgola encuentras una nota doblada con las iniciales F, E, D y K junto a la hora exacta del crimen.";
+        obj.otorgaPistaTitulo = "Nota oculta bajo la gárgola";
+        obj.otorgaPistaDesc = "Contiene las iniciales de los cuatro sospechosos: Freya, Elara, Damian y Kael.";
+        obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+    {
+        ObjetoInteractuable obj;
+        obj.id = "libros_suelo";
+        obj.nombre = "Libros antiguos del suelo";
+        obj.descripcion = "Entre los tomos polvorientos hallas un registro que confirma la presencia de Freya, Elara, Damian y Kael en la mansión esa noche.";
+        obj.otorgaPistaTitulo = "Registro de visitantes";
+        obj.otorgaPistaDesc = "Confirma que los cuatro sospechosos estuvieron en la mansión la noche de la muerte de Eleanor.";
+        obj.otorgaPistaCat = CategoriaPista::TESTIMONIAL;
+        obj.unSoloUso = true;
+        interactuables.registrar(obj);
+    }
+}
+
+void GameEngine::inicializarSospechosos() {
+    sospechosos.registrar(Sospechoso(
+        "freya", "Freya", "Sonríe como si ya conociera el final."));
+    sospechosos.registrar(Sospechoso(
+        "elara", "Elara", "Finge fragilidad, pero siempre está cerca de la tragedia."));
+    sospechosos.registrar(Sospechoso(
+        "damian", "Damian", "Demasiado sereno; tiene la coartada perfecta."));
+    sospechosos.registrar(Sospechoso(
+        "kael", "Kael", "No habla, pero sus silencios esconden demasiado."));
 }
 
 // ---- Helpers ----
@@ -96,7 +300,6 @@ void GameEngine::registrarAccion(TipoEvento tipo, const std::string& descripcion
     Evento e(tipo, descripcion);
     historial.push(e);
 
-    // Las alertas y descubrimientos también van a la cola
     if (tipo == TipoEvento::ALERTA || tipo == TipoEvento::DESCUBRIMIENTO) {
         alertas.enqueue(e);
     }
@@ -104,8 +307,7 @@ void GameEngine::registrarAccion(TipoEvento tipo, const std::string& descripcion
 
 std::vector<std::string> GameEngine::obtenerClavesInventario() const {
     std::vector<std::string> claves;
-    // Necesitamos const_cast porque obtenerTodos() es en un objeto const
-    for (const auto& obj : const_cast<InventarioHash&>(inventario).obtenerTodos()) {
+    for (const auto& obj : inventario.obtenerTodos()) {
         claves.push_back(obj.clave);
     }
     return claves;
@@ -116,7 +318,7 @@ std::vector<std::string> GameEngine::obtenerClavesInventario() const {
 bool GameEngine::recogerObjeto(const std::string& clave, const std::string& nombre,
                                 const std::string& desc) {
     if (inventario.buscar(clave) != nullptr) {
-        return false; // Ya en el inventario
+        return false;
     }
     inventario.insertar(clave, nombre, desc);
     registrarAccion(TipoEvento::ACCION, "Recogido: " + nombre);
@@ -132,12 +334,16 @@ bool GameEngine::usarObjeto(const std::string& clave) {
     return true;
 }
 
+bool GameEngine::tieneObjeto(const std::string& clave) const {
+    return const_cast<InventarioHash&>(inventario).buscar(clave) != nullptr;
+}
+
 ObjetoInventario* GameEngine::consultarObjeto(const std::string& clave) {
     return inventario.buscar(clave);
 }
 
 std::vector<ObjetoInventario> GameEngine::obtenerInventario() const {
-    return const_cast<InventarioHash&>(inventario).obtenerTodos();
+    return inventario.obtenerTodos();
 }
 
 // ---- Gestión de Pistas (Árbol AVL) ----
@@ -148,6 +354,16 @@ bool GameEngine::agregarPista(const std::string& titulo, const std::string& desc
     expediente.insertar(nueva);
     registrarAccion(TipoEvento::DESCUBRIMIENTO,
                     "Nueva pista añadida al expediente: [" + titulo + "]");
+    return true;
+}
+
+bool GameEngine::marcarPistaAnalizada(int id) {
+    Pista* p = expediente.buscar(id);
+    if (p == nullptr) return false;
+    if (!p->analizada) {
+        p->analizada = true;
+        registrarAccion(TipoEvento::ACCION, "Pista analizada: [" + p->titulo + "]");
+    }
     return true;
 }
 
@@ -188,6 +404,118 @@ bool GameEngine::tomarDecision(int idDecision) {
     return ok;
 }
 
+// ---- Objetos Interactivos del Mapa 2D ----
+
+void GameEngine::registrarInteractuable(const ObjetoInteractuable& obj) {
+    interactuables.registrar(obj);
+}
+
+ObjetoInteractuable* GameEngine::consultarInteractuable(const std::string& id) {
+    return interactuables.buscar(id);
+}
+
+const ObjetoInteractuable* GameEngine::consultarInteractuable(const std::string& id) const {
+    return interactuables.buscar(id);
+}
+
+bool GameEngine::puedeInteractuar(const std::string& id) const {
+    const ObjetoInteractuable* obj = interactuables.buscar(id);
+    if (obj == nullptr) return false;
+    if (obj->unSoloUso && obj->interactuado) return false;
+    return true;
+}
+
+ResultadoInteraccion GameEngine::interactuarCon(const std::string& id) {
+    ResultadoInteraccion res;
+    ObjetoInteractuable* obj = interactuables.buscar(id);
+    if (obj == nullptr) {
+        res.exito = false;
+        res.mensaje = "No hay nada interesante aquí.";
+        return res;
+    }
+
+    if (obj->unSoloUso && obj->interactuado) {
+        res.exito = false;
+        res.mensaje = "Ya examinaste " + obj->nombre + ".";
+        return res;
+    }
+
+    if (!obj->objetoRequerido.empty() && !tieneObjeto(obj->objetoRequerido)) {
+        res.exito = false;
+        res.requiereObjeto = true;
+        res.mensaje = obj->mensajeBloqueado.empty()
+            ? ("Necesitas un objeto para interactuar con " + obj->nombre + ".")
+            : obj->mensajeBloqueado;
+        registrarAccion(TipoEvento::ALERTA, res.mensaje);
+        return res;
+    }
+
+    if (!obj->objetoRequerido.empty()) {
+        usarObjeto(obj->objetoRequerido);
+    }
+
+    if (!obj->otorgaObjetoClave.empty()) {
+        res.agregoObjeto = recogerObjeto(obj->otorgaObjetoClave,
+                                         obj->otorgaObjetoNombre,
+                                         obj->otorgaObjetoDesc);
+    }
+
+    if (!obj->otorgaPistaTitulo.empty()) {
+        res.agregoPista = agregarPista(obj->otorgaPistaTitulo,
+                                       obj->otorgaPistaDesc,
+                                       obj->otorgaPistaCat);
+    }
+
+    if (obj->escenaDestino >= 0) {
+        // Permite transición directa si el nodo destino cumple condición (útil en exploración 2D)
+        if (tomarDecision(obj->escenaDestino)) {
+            res.cambioEscena = true;
+        } else {
+            NodoNarrativo* destino = narrativa.getNodo(obj->escenaDestino);
+            if (destino != nullptr &&
+                (destino->condicion.empty() || tieneObjeto(destino->condicion))) {
+                narrativa.desbloquearNodo(obj->escenaDestino);
+                narrativa.setNodoActual(obj->escenaDestino);
+                registrarAccion(TipoEvento::DECISION, "Avanzando a: " + destino->titulo);
+                if (destino->esFinale) {
+                    juegoTerminado = true;
+                    registrarAccion(TipoEvento::ALERTA, "FIN: " + destino->titulo);
+                }
+                res.cambioEscena = true;
+            }
+        }
+    }
+
+    obj->interactuado = true;
+    res.exito = true;
+    res.mensaje = obj->descripcion;
+    registrarAccion(TipoEvento::ACCION, "Examinado: " + obj->nombre);
+    registrarAccion(TipoEvento::ALERTA, obj->descripcion);
+    return res;
+}
+
+// ---- Sospechosos (DLList + Tabla Hash DeSiGNAR) ----
+
+std::vector<Sospechoso> GameEngine::obtenerSospechosos() const {
+    return sospechosos.obtenerTodos();
+}
+
+const Sospechoso* GameEngine::consultarSospechoso(const std::string& id) const {
+    return sospechosos.buscar(id);
+}
+
+std::string GameEngine::obtenerTextoSospechosos() const {
+    return sospechosos.obtenerTextoPerfiles();
+}
+
+int GameEngine::getTotalSospechosos() const {
+    return sospechosos.contar();
+}
+
+std::string GameEngine::getTextoIntroduccion() const {
+    return textoIntroduccion;
+}
+
 // ---- Alertas y Historial ----
 
 bool GameEngine::hayAlertasPendientes() const {
@@ -209,16 +537,16 @@ int GameEngine::getTotalPistas() const {
 }
 
 int GameEngine::getTotalObjetos() const {
-    return const_cast<InventarioHash&>(inventario).contarObjetos();
+    return inventario.contarObjetos();
 }
 
 void GameEngine::mostrarEstadoCompleto() const {
     std::cout << "\n========================================\n";
-    std::cout << "  COLD CASE — Estado de la Partida\n";
+    std::cout << "  BYTELOCK — Estado de la Partida\n";
     std::cout << "  Investigadora: " << nombreJugadora << "\n";
     std::cout << "========================================\n";
 
-    const_cast<InventarioHash&>(inventario).mostrarInventario();
+    inventario.mostrarInventario();
     expediente.mostrarExpediente();
     historial.mostrarHistorial();
     alertas.mostrarAlertas();

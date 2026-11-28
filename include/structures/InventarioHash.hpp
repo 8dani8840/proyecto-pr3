@@ -58,6 +58,7 @@ public:
     bool marcarUsado(const std::string& clave);
     int contarObjetos() const;
     std::vector<ObjetoInventario> obtenerTodos() const;
+    void limpiar() { tabla.clear(); }
     void mostrarInventario() const;
 };
 

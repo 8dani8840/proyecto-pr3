@@ -106,6 +106,7 @@ public:
     std::vector<AristaDecision> getDecisiones(int id,
                                                const std::vector<std::string>& inventarioClaves) const;
     void desbloquearNodo(int id);
+    void limpiar() { tablaEscenas.clear(); escenaActual = 0; }
 
     // Debug
     void mostrarEscenas() const;

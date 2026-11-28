@@ -1,0 +1,329 @@
+[gd_scene load_steps=14 format=3 uid="uid://habitacion1_scene"]
+
+[ext_resource type="Texture2D" path="res://assets/habitacion1.jpg" id="1_hab1"]
+[ext_resource type="Texture2D" path="res://assets/muerte.png" id="2_muerte"]
+[ext_resource type="Texture2D" path="res://assets/detective caminando.jpeg" id="3_detective"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_top_wall"]
+size = Vector2(1280, 440)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bottom_wall"]
+size = Vector2(1280, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_side_wall"]
+size = Vector2(80, 720)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_podium"]
+size = Vector2(180, 125)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_muerte"]
+radius = 95.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_podium_zone"]
+radius = 135.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_prop_zone"]
+radius = 85.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player_body"]
+size = Vector2(46, 30)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player_sensor"]
+radius = 65.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.05, 0.05, 0.08, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.45, 0.25, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+
+[node name="Habitacion1" type="Node2D"]
+
+[node name="GameBridge" type="GameBridge" parent="."]
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(640, 360)
+scale = Vector2(0.4655, 0.4688)
+texture = ExtResource("1_hab1")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="TopWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(640, 220)
+shape = SubResource("RectangleShape2D_top_wall")
+
+[node name="BottomWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(640, 725)
+shape = SubResource("RectangleShape2D_bottom_wall")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(35, 360)
+shape = SubResource("RectangleShape2D_side_wall")
+
+[node name="RightWall" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1245, 360)
+shape = SubResource("RectangleShape2D_side_wall")
+
+[node name="PodiumCollision" type="CollisionShape2D" parent="Walls"]
+position = Vector2(755, 535)
+shape = SubResource("RectangleShape2D_podium")
+
+[node name="EscenaMuerte" type="InteractableZone" parent="."]
+position = Vector2(495, 585)
+object_id = "escena_muerte"
+
+[node name="SpriteMuerte" type="Sprite2D" parent="EscenaMuerte"]
+scale = Vector2(0.105, 0.105)
+texture = ExtResource("2_muerte")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EscenaMuerte"]
+shape = SubResource("CircleShape2D_muerte")
+
+[node name="PodioRitual" type="InteractableZone" parent="."]
+position = Vector2(755, 535)
+object_id = "podio_ritual"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PodioRitual"]
+shape = SubResource("CircleShape2D_podium_zone")
+
+[node name="GargolaMuro" type="InteractableZone" parent="."]
+position = Vector2(955, 470)
+object_id = "gargola_muro"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GargolaMuro"]
+shape = SubResource("CircleShape2D_prop_zone")
+
+[node name="LibrosSuelo" type="InteractableZone" parent="."]
+position = Vector2(1075, 620)
+object_id = "libros_suelo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LibrosSuelo"]
+shape = SubResource("CircleShape2D_prop_zone")
+
+[node name="Player" type="PlayerController" parent="."]
+position = Vector2(230, 585)
+move_speed = 220.0
+game_bridge_path = NodePath("../GameBridge")
+interaction_area_path = NodePath("InteractionArea")
+prompt_label_path = NodePath("PromptLabel")
+sprite_path = NodePath("Sprite2D")
+interact_action = "ui_accept"
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+scale = Vector2(0.095, 0.095)
+texture = ExtResource("3_detective")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 42)
+shape = SubResource("RectangleShape2D_player_body")
+
+[node name="InteractionArea" type="Area2D" parent="Player"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/InteractionArea"]
+shape = SubResource("CircleShape2D_player_sensor")
+
+[node name="PromptLabel" type="Label" parent="Player"]
+visible = false
+offset_left = -160.0
+offset_top = -95.0
+offset_right = 160.0
+offset_bottom = -65.0
+theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "[E / Espacio] Examinar"
+horizontal_alignment = 1
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="HUDController" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+game_bridge_path = NodePath("../../GameBridge")
+inventory_panel_path = NodePath("PanelsHBox/InventoryPanel")
+inventory_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/InventoryBtn")
+inventory_grid_path = NodePath("PanelsHBox/InventoryPanel/VBox/ItemsGrid")
+clue_panel_path = NodePath("PanelsHBox/CluePanel")
+clue_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/CluesBtn")
+clue_tree_path = NodePath("PanelsHBox/CluePanel/VBox/ClueTree")
+alert_label_path = NodePath("BottomMargin/FeedbackPanel/VBox/AlertLabel")
+reset_button_path = NodePath("TopBarMargin/TopBar/HBox/ResetBtn")
+suspects_panel_path = NodePath("PanelsHBox/SuspectsPanel")
+suspects_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/SuspectsBtn")
+suspects_label_path = NodePath("PanelsHBox/SuspectsPanel/VBox/SuspectsLabel")
+main_menu_button_path = NodePath("TopBarMargin/TopBar/HBox/MenuBtn")
+main_menu_scene_path = "res://scenes/MainScene.tscn"
+
+[node name="TopBarMargin" type="MarginContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+
+[node name="TopBar" type="PanelContainer" parent="HUDLayer/HUD/TopBarMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/HUD/TopBarMargin/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RoomLabel" type="Label" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.86, 0.64, 1)
+theme_override_font_sizes/font_size = 18
+text = "Habitación 1 — Sala del Podio  |  Mover: WASD / Flechas  |  Interactuar: E / Espacio"
+
+[node name="InventoryBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Inventario"
+
+[node name="CluesBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Pistas (AVL)"
+
+[node name="SuspectsBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Sospechosos"
+
+[node name="ResetBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Reiniciar"
+
+[node name="MenuBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Menú"
+
+[node name="PanelsHBox" type="HBoxContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1020.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = 360.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Inventario (Hash DeSiGNAR)"
+
+[node name="ItemsGrid" type="GridContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 1
+
+[node name="CluePanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/CluePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Pistas Recolectadas (AVL DeSiGNAR)"
+
+[node name="ClueTree" type="Tree" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = false
+select_mode = 1
+
+[node name="SuspectsPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox"]
+visible = false
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Sospechosos (DLList DeSiGNAR)"
+
+[node name="SuspectsLabel" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 3
+
+[node name="BottomMargin" type="MarginContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="FeedbackPanel" type="PanelContainer" parent="HUDLayer/HUD/BottomMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel"]
+layout_mode = 2
+
+[node name="AlertLabel" type="Label" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Acércate a la escena de la muerte junto al podio o a los objetos de la sala y presiona E o Espacio."
+autowrap_mode = 3

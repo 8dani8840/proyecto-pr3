@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3 uid="uid://sospechosos_scene"]
+
+[ext_resource type="Texture2D" path="res://assets/sospechosos.jpeg" id="1_sospechosos"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suspects"]
+bg_color = Color(0.05, 0.05, 0.08, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.48, 0.25, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+
+[node name="Sospechosos" type="TypewriterController"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+game_bridge_path = NodePath("GameBridge")
+text_label_path = NodePath("BottomMargin/Panel/VBox/ProfilesLabel")
+back_button_path = NodePath("BottomMargin/Panel/VBox/FooterHBox/BackButton")
+content_mode = "suspects"
+back_scene_path = "res://scenes/MainScene.tscn"
+chars_per_second = 40.0
+auto_advance = false
+
+[node name="GameBridge" type="GameBridge" parent="."]
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_sospechosos")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BottomMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -275.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 24
+
+[node name="Panel" type="PanelContainer" parent="BottomMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_suspects")
+
+[node name="VBox" type="VBoxContainer" parent="BottomMargin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 24
+text = "INFO DE LOS SOSPECHOSOS"
+
+[node name="ProfilesLabel" type="Label" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 19
+text = ""
+autowrap_mode = 3
+
+[node name="FooterHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="BackButton" type="Button" parent="BottomMargin/Panel/VBox/FooterHBox"]
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Volver al Menú Principal"

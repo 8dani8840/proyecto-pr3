@@ -37,6 +37,7 @@ public:
 
     int getTotalPistas() const { return static_cast<int>(arbol.size()); }
     bool estaVacio() const { return arbol.is_empty(); }
+    void limpiar() { arbol.clear(); }
 
     void mostrarExpediente() const;
 };

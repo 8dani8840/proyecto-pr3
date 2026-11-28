@@ -59,6 +59,8 @@ set(SOURCES_ESTRUCTURAS
     src/structures/PilaEventos.cpp
     src/structures/ColaAlertas.cpp
     src/structures/GestorEscenas.cpp
+    src/structures/GestorInteractuables.cpp
+    src/structures/GestorSospechosos.cpp
 )
 
 set(SOURCES_GAME
@@ -105,6 +107,11 @@ if(GODOT_CPP_AVAILABLE)
     add_library(coldcase_gdext SHARED
         src/gdextension/ColdCaseExtension.cpp
         src/gdextension/GameBridge.cpp
+        src/gdextension/InteractableZone.cpp
+        src/gdextension/PlayerController.cpp
+        src/gdextension/HUDController.cpp
+        src/gdextension/MenuController.cpp
+        src/gdextension/TypewriterController.cpp
         ${SOURCES_ESTRUCTURAS}
         ${SOURCES_GAME}
     )
@@ -114,6 +121,9 @@ if(GODOT_CPP_AVAILABLE)
     )
     target_link_libraries(coldcase_gdext PRIVATE godot::cpp Designar::Designar)
     target_compile_definitions(coldcase_gdext PRIVATE USE_DESIGNAR=1)
+    if(WIN32 AND MINGW)
+        target_link_libraries(coldcase_gdext PRIVATE -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic)
+    endif()
 
     set_target_properties(coldcase_gdext PROPERTIES
         OUTPUT_NAME "libcoldcase"
