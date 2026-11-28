@@ -57,7 +57,7 @@ Toda la interacción visual en Godot 4 se ejecuta mediante clases nativas en C++
 ### 1. Clonar el repositorio con submódulos
 
 ```bash
-git clone --recurse-submodules https://github.com/DanielaBalza/proyecto-pr3.git
+git clone --recurse-submodules https://github.com/8dani8840/proyecto-pr3.git
 cd proyecto-pr3
 ```
 
