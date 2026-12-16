@@ -3,7 +3,7 @@
 
 #include "game/Pista.hpp"
 #include <string>
-#include <vector>
+#include <array.hpp>
 #include <chainedhash.hpp>
 #include <hash.hpp>
 
@@ -85,7 +85,7 @@ public:
     bool eliminar(const std::string& id);
     bool marcarInteractuado(const std::string& id);
     int contar() const;
-    std::vector<ObjetoInteractuable> obtenerTodos() const;
+    Designar::DynArray<ObjetoInteractuable> obtenerTodos() const;
     void limpiar() { tabla.clear(); }
 };
 

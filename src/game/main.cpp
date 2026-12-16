@@ -14,7 +14,7 @@ int main() {
     std::cout << "╚══════════════════════════════════════╝\n\n";
 
     GameEngine engine;
-    engine.setNombreJugadora("Sofía Ramos");
+    engine.setNombreJugadora("Elara");
 
     // ---- Mostrar escena inicial ----
     NodoNarrativo* escena = engine.getEscenaActual();

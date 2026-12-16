@@ -1,0 +1,572 @@
+[gd_scene format=3 uid="uid://dffv6hw2apijj"]
+
+[ext_resource type="Texture2D" uid="uid://bxq4qlf3m75ly" path="res://assets/habitacion3.png" id="1_hab3"]
+[ext_resource type="Texture2D" uid="uid://bme8a64ycbcl7" path="res://assets/detective caminando.png" id="2_detective"]
+[ext_resource type="Texture2D" uid="uid://c6r6g520tric4" path="res://assets/aviso.png" id="3_aviso"]
+[ext_resource type="Texture2D" uid="uid://o1owqgo3htc6" path="res://assets/reloj.png" id="4_pista"]
+[ext_resource type="Texture2D" uid="uid://dhtofrqbrqd1d" path="res://assets/mounstruo.png" id="5_mounstruo"]
+[ext_resource type="Texture2D" uid="uid://1iheevab3vp8" path="res://assets/cinta.png" id="6_cinta"]
+[ext_resource type="Texture2D" path="res://assets/Guante.png" id="7_guante"]
+[ext_resource type="Texture2D" path="res://assets/llave.png" id="8_llave"]
+[ext_resource type="Texture2D" path="res://assets/perfume.png" id="9_perfume"]
+[ext_resource type="Texture2D" path="res://assets/huellas.png" id="10_huellas"]
+
+[sub_resource type="RectangleShape2D" id="Wall_borde_superior"]
+size = Vector2(1280, 92)
+
+[sub_resource type="RectangleShape2D" id="Wall_borde_inferior"]
+size = Vector2(1280, 18)
+
+[sub_resource type="RectangleShape2D" id="Wall_borde_izquierdo"]
+size = Vector2(32, 720)
+
+[sub_resource type="RectangleShape2D" id="Wall_borde_derecho"]
+size = Vector2(32, 720)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_horiz"]
+size = Vector2(510, 92)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_pata_izq"]
+size = Vector2(128, 100)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_pata_der"]
+size = Vector2(92, 100)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_med_izq_horiz"]
+size = Vector2(174, 66)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_med_izq_vert"]
+size = Vector2(60, 68)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_centro_horiz"]
+size = Vector2(220, 92)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_centro_pata"]
+size = Vector2(92, 100)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_der_horiz"]
+size = Vector2(224, 92)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_sup_der_pata"]
+size = Vector2(112, 100)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_med_der_horiz"]
+size = Vector2(190, 84)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_med_der_vert"]
+size = Vector2(54, 50)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_sup_a"]
+size = Vector2(190, 84)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_vert"]
+size = Vector2(54, 70)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_sup_b"]
+size = Vector2(260, 84)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_base"]
+size = Vector2(510, 88)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_sup"]
+size = Vector2(510, 84)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_vert"]
+size = Vector2(48, 70)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_base_a"]
+size = Vector2(286, 88)
+
+[sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_base_b"]
+size = Vector2(160, 88)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player_body"]
+size = Vector2(24, 22)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player_sensor"]
+radius = 52.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_monster_body"]
+radius = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.08, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.45, 0.25, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Habitacion3" type="Node2D" unique_id=1817933528]
+
+[node name="GameBridge" type="GameBridge" parent="." unique_id=292464735]
+
+[node name="RoomController" type="RoomController" parent="." unique_id=1525242994]
+room_id = 3
+game_bridge_path = NodePath("../GameBridge")
+return_map_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/MapBtn")
+room_status_label_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/RoomLabel")
+
+[node name="Habitacion3Controller" type="Habitacion3Controller" parent="." unique_id=1226309453]
+player_path = NodePath("../Player")
+player_sprite_path = NodePath("../Player/Sprite2D")
+mounstruo_path = NodePath("../Mounstruo")
+walls_body_path = NodePath("../Walls")
+aviso_node_path = NodePath("../AvisoOculto")
+pista_oculta_node_path = NodePath("../PistaOcultaHab3")
+reloj_node_path = NodePath("../RelojOculto")
+guante_node_path = NodePath("../GuanteOculto")
+llave_node_path = NodePath("../LlaveOculta")
+perfume_node_path = NodePath("../PerfumeOculto")
+huellas_node_path = NodePath("../HuellasOcultas")
+cinta_node_path = NodePath("../CintaOculta")
+halo_atmosfera_path = NodePath("../AtmosferaLayer/HaloAtmosfera")
+hud_controller_path = NodePath("../HUDLayer/HUD")
+visor_pistas_path = NodePath("../HUDLayer/VisorPistas")
+puzzle_instantanea_path = NodePath("../HUDLayer/MinijuegoPuzzleInstantanea")
+minijuego_memory_path = NodePath("../HUDLayer/MinijuegoMemory")
+feedback_label_path = NodePath("../HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox/AlertLabel")
+game_bridge_path = NodePath("../GameBridge")
+siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/SiguienteBtn")
+contenedor_estrellas_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/EstrellasBox")
+ruta_siguiente_escena = "res://scenes/Habitacion4.tscn"
+
+[node name="Background" type="Sprite2D" parent="." unique_id=1687808816]
+position = Vector2(640, 360)
+scale = Vector2(0.478505, 0.478723)
+texture = ExtResource("1_hab3")
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1687808900]
+
+[node name="borde_superior" type="CollisionShape2D" parent="Walls" unique_id=539999269]
+position = Vector2(640, 46)
+shape = SubResource("Wall_borde_superior")
+
+[node name="borde_inferior" type="CollisionShape2D" parent="Walls" unique_id=145780167]
+position = Vector2(640, 711)
+shape = SubResource("Wall_borde_inferior")
+
+[node name="borde_izquierdo" type="CollisionShape2D" parent="Walls" unique_id=1456016470]
+position = Vector2(16, 360)
+shape = SubResource("Wall_borde_izquierdo")
+
+[node name="borde_derecho" type="CollisionShape2D" parent="Walls" unique_id=38554046]
+position = Vector2(1264, 360)
+shape = SubResource("Wall_borde_derecho")
+
+[node name="muro_sup_izq_horiz" type="CollisionShape2D" parent="Walls" unique_id=776431536]
+position = Vector2(351, 184)
+shape = SubResource("Wall_muro_sup_izq_horiz")
+
+[node name="muro_sup_izq_pata_izq" type="CollisionShape2D" parent="Walls" unique_id=1314347895]
+position = Vector2(160, 280)
+shape = SubResource("Wall_muro_sup_izq_pata_izq")
+
+[node name="muro_sup_izq_pata_der" type="CollisionShape2D" parent="Walls" unique_id=172454617]
+position = Vector2(560, 280)
+shape = SubResource("Wall_muro_sup_izq_pata_der")
+
+[node name="muro_med_izq_horiz" type="CollisionShape2D" parent="Walls" unique_id=1671805291]
+position = Vector2(359, 299)
+shape = SubResource("Wall_muro_med_izq_horiz")
+
+[node name="muro_med_izq_vert" type="CollisionShape2D" parent="Walls" unique_id=1915373976]
+position = Vector2(416, 366)
+shape = SubResource("Wall_muro_med_izq_vert")
+
+[node name="muro_sup_centro_horiz" type="CollisionShape2D" parent="Walls" unique_id=1003486268]
+position = Vector2(784, 184)
+shape = SubResource("Wall_muro_sup_centro_horiz")
+
+[node name="muro_sup_centro_pata" type="CollisionShape2D" parent="Walls" unique_id=677568984]
+position = Vector2(720, 280)
+shape = SubResource("Wall_muro_sup_centro_pata")
+
+[node name="muro_sup_der_horiz" type="CollisionShape2D" parent="Walls" unique_id=1543076761]
+position = Vector2(1072, 184)
+shape = SubResource("Wall_muro_sup_der_horiz")
+
+[node name="muro_sup_der_pata" type="CollisionShape2D" parent="Walls" unique_id=1081091193]
+position = Vector2(1128, 280)
+shape = SubResource("Wall_muro_sup_der_pata")
+
+[node name="muro_med_der_horiz" type="CollisionShape2D" parent="Walls" unique_id=1949767604]
+position = Vector2(927, 308)
+shape = SubResource("Wall_muro_med_der_horiz")
+
+[node name="muro_med_der_vert" type="CollisionShape2D" parent="Walls" unique_id=992240835]
+position = Vector2(933, 375)
+shape = SubResource("Wall_muro_med_der_vert")
+
+[node name="muro_inf_izq_sup_a" type="CollisionShape2D" parent="Walls" unique_id=495725953]
+position = Vector2(191, 436)
+shape = SubResource("Wall_muro_inf_izq_sup_a")
+
+[node name="muro_inf_izq_vert" type="CollisionShape2D" parent="Walls" unique_id=1874582780]
+position = Vector2(123, 513)
+shape = SubResource("Wall_muro_inf_izq_vert")
+
+[node name="muro_inf_izq_sup_b" type="CollisionShape2D" parent="Walls" unique_id=1724617761]
+position = Vector2(476, 436)
+shape = SubResource("Wall_muro_inf_izq_sup_b")
+
+[node name="muro_inf_izq_base" type="CollisionShape2D" parent="Walls" unique_id=642842352]
+position = Vector2(351, 592)
+shape = SubResource("Wall_muro_inf_izq_base")
+
+[node name="muro_inf_der_sup" type="CollisionShape2D" parent="Walls" unique_id=1632809814]
+position = Vector2(929, 436)
+shape = SubResource("Wall_muro_inf_der_sup")
+
+[node name="muro_inf_der_vert" type="CollisionShape2D" parent="Walls" unique_id=627912441]
+position = Vector2(1160, 513)
+shape = SubResource("Wall_muro_inf_der_vert")
+
+[node name="muro_inf_der_base_a" type="CollisionShape2D" parent="Walls" unique_id=67644197]
+position = Vector2(817, 592)
+shape = SubResource("Wall_muro_inf_der_base_a")
+
+[node name="muro_inf_der_base_b" type="CollisionShape2D" parent="Walls" unique_id=251816078]
+position = Vector2(1104, 592)
+shape = SubResource("Wall_muro_inf_der_base_b")
+
+[node name="AvisoOculto" type="Sprite2D" parent="." unique_id=1883169744]
+modulate = Color(0.95, 0.9, 0.78, 0.85)
+position = Vector2(316, 362)
+scale = Vector2(0.028, 0.028)
+texture = ExtResource("3_aviso")
+
+[node name="PistaOcultaHab3" type="Sprite2D" parent="." unique_id=1188924050]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(1216, 668)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("4_pista")
+
+[node name="RelojOculto" type="Sprite2D" parent="." unique_id=1188924060]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(1216, 114)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("4_pista")
+
+[node name="GuanteOculto" type="Sprite2D" parent="." unique_id=1188924061]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(928, 114)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("7_guante")
+
+[node name="LlaveOculta" type="Sprite2D" parent="." unique_id=1188924062]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(316, 114)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("8_llave")
+
+[node name="PerfumeOculto" type="Sprite2D" parent="." unique_id=1188924063]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(928, 668)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("9_perfume")
+
+[node name="HuellasOcultas" type="Sprite2D" parent="." unique_id=1188924064]
+visible = false
+modulate = Color(1, 0.95, 1, 0.95)
+position = Vector2(640, 504)
+scale = Vector2(0.034, 0.034)
+texture = ExtResource("10_huellas")
+
+[node name="CintaOculta" type="Sprite2D" parent="." unique_id=1188924055]
+visible = false
+modulate = Color(1, 0.96, 1, 0.95)
+position = Vector2(640, 260)
+scale = Vector2(0.032, 0.032)
+texture = ExtResource("6_cinta")
+
+[node name="Player" type="PlayerController" parent="." unique_id=1061119027]
+game_bridge_path = NodePath("../GameBridge")
+interaction_area_path = NodePath("InteractionArea")
+sprite_path = NodePath("Sprite2D")
+position = Vector2(64, 668)
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=1460218799]
+texture_filter = 3
+position = Vector2(0, -14)
+scale = Vector2(0.075, 0.075)
+texture = ExtResource("2_detective")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=2014366855]
+position = Vector2(1, 2)
+shape = SubResource("RectangleShape2D_player_body")
+
+[node name="InteractionArea" type="Area2D" parent="Player" unique_id=1750605911]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/InteractionArea" unique_id=1050604103]
+shape = SubResource("CircleShape2D_player_sensor")
+
+[node name="Mounstruo" type="MounstruoPersecutorController" parent="." unique_id=489838040]
+player_path = NodePath("../Player")
+position = Vector2(64, 668)
+collision_layer = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Mounstruo" unique_id=489838041]
+position = Vector2(0, -8.856011)
+scale = Vector2(0.042, 0.052250016)
+texture = ExtResource("5_mounstruo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mounstruo" unique_id=981119423]
+shape = SubResource("CircleShape2D_monster_body")
+disabled = true
+
+[node name="AtmosferaLayer" type="CanvasLayer" parent="." unique_id=286412786]
+layer = 0
+
+[node name="HaloAtmosfera" type="HaloAtmosferaController" parent="AtmosferaLayer" unique_id=273628906]
+player_path = NodePath("../../Player")
+monster_path = NodePath("../../Mounstruo")
+radio_interior = 0.08
+radio_exterior = 0.2
+intensidad_oscuridad = 0.94
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=1684246661]
+layer = 10
+
+[node name="HUD" type="HUDController" parent="HUDLayer" unique_id=206694697]
+game_bridge_path = NodePath("../../GameBridge")
+inventory_panel_path = NodePath("PanelsHBox/InventoryPanel")
+inventory_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/InventoryBtn")
+inventory_grid_path = NodePath("PanelsHBox/InventoryPanel/VBox/ItemsGrid")
+visor_pistas_path = NodePath("../VisorPistas")
+clue_panel_path = NodePath("PanelsHBox/CluePanel")
+clue_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/CluesBtn")
+alert_label_path = NodePath("BottomMargin/FeedbackPanel/VBox/AlertLabel")
+reset_button_path = NodePath("TopBarMargin/TopBar/HBox/ResetBtn")
+suspects_panel_path = NodePath("PanelsHBox/SuspectsPanel")
+suspects_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/SuspectsBtn")
+suspects_label_path = NodePath("PanelsHBox/SuspectsPanel/VBox/SuspectsLabel")
+main_menu_button_path = NodePath("TopBarMargin/TopBar/HBox/MenuBtn")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBarMargin" type="MarginContainer" parent="HUDLayer/HUD" unique_id=1827368762]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+
+[node name="TopBar" type="PanelContainer" parent="HUDLayer/HUD/TopBarMargin" unique_id=383015244]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/HUD/TopBarMargin/TopBar" unique_id=810442654]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RoomLabel" type="Label" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=366386418]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.86, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+text = "Habitación 3 — Pasillos Oscuros  |  WASD / Flechas  |  E / Espacio: Estrella"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="EstrellasBox" type="HBoxContainer" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1989642256]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InventoryBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=216075940]
+layout_mode = 2
+focus_mode = 0
+text = "Inventario"
+
+[node name="CluesBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1854915139]
+layout_mode = 2
+focus_mode = 0
+text = "Pistas"
+
+[node name="SuspectsBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1228772034]
+layout_mode = 2
+focus_mode = 0
+text = "Sospechosos"
+
+[node name="ResetBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=987524885]
+layout_mode = 2
+focus_mode = 0
+text = "Reiniciar"
+
+[node name="MapBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1505583437]
+layout_mode = 2
+focus_mode = 0
+text = "Mapa"
+
+[node name="MenuBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1697453630]
+layout_mode = 2
+focus_mode = 0
+text = "Menú"
+
+[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=2016985041]
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "Siguiente habitación"
+
+[node name="PanelsHBox" type="HBoxContainer" parent="HUDLayer/HUD" unique_id=1174532265]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1020.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = 360.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=2070000540]
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel" unique_id=152803068]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox" unique_id=1221514303]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Inventario"
+
+[node name="ItemsGrid" type="GridContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox" unique_id=554950451]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CluePanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=1228203186]
+visible = false
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/CluePanel" unique_id=1652270182]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox" unique_id=1634854115]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Pistas"
+
+[node name="ClueTree" type="Tree" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox" unique_id=522764428]
+layout_mode = 2
+size_flags_vertical = 3
+select_mode = 1
+
+[node name="SuspectsPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=976108071]
+visible = false
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel" unique_id=679917513]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox" unique_id=1158546277]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Sospechosos"
+
+[node name="SuspectsLabel" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox" unique_id=1980946548]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="BottomMargin" type="MarginContainer" parent="HUDLayer/HUD" unique_id=833897810]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -29.0
+offset_right = -8.0
+offset_bottom = 38.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="FeedbackPanel" type="PanelContainer" parent="HUDLayer/HUD/BottomMargin" unique_id=109883595]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel" unique_id=836458953]
+layout_mode = 2
+
+[node name="AlertLabel" type="Label" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox" unique_id=1703708540]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Explora los pasillos con WASD/Flechas. Usa tu linterna desde Inventario para revelar la pista oculta."
+autowrap_mode = 3
+
+[node name="VisorPistas" type="VisorPistasController" parent="HUDLayer" unique_id=1426012772]
+clue_tree_path = NodePath("../HUD/PanelsHBox/CluePanel/VBox/ClueTree")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MinijuegoPuzzleInstantanea" type="MinijuegoPuzzleFotoController" parent="HUDLayer" unique_id=400669786]
+ruta_imagen_foto = "res://assets/instantanea.png"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MinijuegoMemory" type="MinijuegoMemoryController" parent="HUDLayer" unique_id=400669799]
+ruta_imagen_memory = "res://assets/memory.png"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

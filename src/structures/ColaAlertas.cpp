@@ -27,12 +27,11 @@ const Evento& ColaAlertas::frente() const {
     return cola.front();
 }
 
-std::vector<Evento> ColaAlertas::obtenerPendientes() const {
+Designar::DynArray<Evento> ColaAlertas::obtenerPendientes() const {
     Designar::DynQueue<Evento> copia = cola;
-    std::vector<Evento> resultado;
-    resultado.reserve(copia.size());
+    Designar::DynArray<Evento> resultado;
     while (!copia.is_empty()) {
-        resultado.push_back(copia.get());
+        resultado.append(copia.get());
     }
     return resultado;
 }
@@ -43,8 +42,9 @@ void ColaAlertas::mostrarAlertas() const {
         std::cout << "  (Sin alertas pendientes)\n";
         return;
     }
-    std::vector<Evento> pendientes = obtenerPendientes();
-    for (const auto& e : pendientes) {
+    Designar::DynArray<Evento> pendientes = obtenerPendientes();
+    for (Designar::nat_t i = 0; i < pendientes.size(); ++i) {
+        const Evento& e = pendientes[i];
         std::cout << "  [" << tipoEventoAString(e.tipo) << "] "
                   << e.descripcion << "\n";
     }

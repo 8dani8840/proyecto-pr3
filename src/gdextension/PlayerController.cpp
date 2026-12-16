@@ -123,31 +123,18 @@ InteractableZone* PlayerController::find_nearest_interactable() const {
 }
 
 void PlayerController::update_prompt(InteractableZone* zone) {
-    String new_id = (zone != nullptr) ? zone->get_object_id() : String("");
-    String prompt("");
-
-    if (zone != nullptr) {
-        if (!zone->get_custom_prompt().is_empty()) {
-            prompt = zone->get_custom_prompt();
-        } else {
-            GameBridge* bridge = resolve_bridge();
-            if (bridge != nullptr) {
-                prompt = bridge->get_interactable_prompt(new_id);
-            } else {
-                prompt = String("[E] ") + new_id;
-            }
-        }
-    }
-
+    // Eliminamos por completo los letreros flotantes de "Examina" y "[E / Espacio]".
+    // Si existe un PromptLabel heredado en la escena, siempre se mantiene oculto.
     Label* label = resolve_prompt_label();
     if (label != nullptr) {
-        label->set_text(prompt);
-        label->set_visible(!prompt.is_empty());
+        label->set_text(String(""));
+        label->set_visible(false);
     }
 
+    String new_id = (zone != nullptr) ? zone->get_object_id() : String("");
     if (new_id != current_object_id) {
         current_object_id = new_id;
-        emit_signal("nearby_interactable_changed", current_object_id, prompt);
+        emit_signal("nearby_interactable_changed", current_object_id, String(""));
     }
 }
 
@@ -190,18 +177,9 @@ void PlayerController::_physics_process(double /*delta*/) {
     set_velocity(dir * move_speed);
     move_and_slide();
 
-    // Detectar zona interactiva más cercana
+    // Detectar zona cercana únicamente para señales de proximidad (sin E / Espacio ni "Examina")
     InteractableZone* nearest = find_nearest_interactable();
     update_prompt(nearest);
-
-    // Disparo por flanco de tecla E, Espacio o acción configurada (ej. ui_accept)
-    bool pressed_now = input->is_physical_key_pressed(KEY_E) ||
-                       input->is_physical_key_pressed(KEY_SPACE) ||
-                       (!interact_action.is_empty() && input->is_action_pressed(interact_action));
-    if (pressed_now && !interact_key_was_pressed) {
-        trigger_interaction();
-    }
-    interact_key_was_pressed = pressed_now;
 }
 
 bool PlayerController::trigger_interaction() {

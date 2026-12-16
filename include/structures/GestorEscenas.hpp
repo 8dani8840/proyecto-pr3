@@ -2,7 +2,7 @@
 #define GESTOR_ESCENAS_HPP
 
 #include <string>
-#include <vector>
+#include <array.hpp>
 #include <chainedhash.hpp>
 #include <hash.hpp>
 #include <list.hpp>
@@ -83,7 +83,7 @@ private:
     RegistroEscena* buscarRegistro(int id);
     const RegistroEscena* buscarRegistro(int id) const;
     static bool cumpleCondicion(const std::string& condicion,
-                                const std::vector<std::string>& inventarioClaves);
+                                const Designar::DynArray<std::string>& inventarioClaves);
 
 public:
     GestorEscenas();
@@ -99,12 +99,12 @@ public:
     // Navegación
     int getNodoActual() const { return escenaActual; }
     void setNodoActual(int id) { escenaActual = id; }
-    bool moverA(int idDestino, const std::vector<std::string>& inventarioClaves);
+    bool moverA(int idDestino, const Designar::DynArray<std::string>& inventarioClaves);
 
     // Consultas
     NodoNarrativo* getNodo(int id);
-    std::vector<AristaDecision> getDecisiones(int id,
-                                               const std::vector<std::string>& inventarioClaves) const;
+    Designar::DynArray<AristaDecision> getDecisiones(int id,
+                                                     const Designar::DynArray<std::string>& inventarioClaves) const;
     void desbloquearNodo(int id);
     void limpiar() { tablaEscenas.clear(); escenaActual = 0; }
 

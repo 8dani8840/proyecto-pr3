@@ -89,7 +89,7 @@ void testFiltrarPorCategoria() {
     ASSERT(documentales.size() == 1, "Filtro 'Documental' retorna 1 pista");
 
     auto digitales = avl.filtrarPorCategoria("Digital");
-    ASSERT(digitales.empty(), "Filtro 'Digital' retorna 0 pistas (vacio)");
+    ASSERT(digitales.is_empty(), "Filtro 'Digital' retorna 0 pistas (vacio)");
 }
 
 void testBalanceoAVL() {

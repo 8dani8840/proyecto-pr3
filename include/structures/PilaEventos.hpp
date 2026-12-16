@@ -2,7 +2,7 @@
 #define PILA_EVENTOS_HPP
 
 #include "game/Evento.hpp"
-#include <vector>
+#include <array.hpp>
 #include <stdexcept>
 #include <stack.hpp>
 
@@ -35,10 +35,10 @@ public:
     int tamano() const { return static_cast<int>(pila.size()); }
 
     // Retorna los últimos N eventos (para mostrar historial en la UI)
-    std::vector<Evento> obtenerUltimos(int n) const;
+    Designar::DynArray<Evento> obtenerUltimos(int n) const;
 
     // Retorna todos los eventos en orden LIFO
-    std::vector<Evento> obtenerTodos() const;
+    Designar::DynArray<Evento> obtenerTodos() const;
 
     void limpiar() { pila.clear(); }
     void mostrarHistorial() const;

@@ -13,7 +13,10 @@ class GameBridge : public godot::Node {
     GDCLASS(GameBridge, godot::Node)
 
 private:
-    GameEngine engine;
+    // Instancia compartida de GameEngine para conservar el progreso DeSiGNAR
+    // al cambiar de escena (Menú -> Comienzo -> MapaNivel -> Habitación 1..5).
+    static GameEngine& shared_engine();
+    static bool& progress_loaded_once();
 
     void emit_pending_alerts_signal();
 
@@ -21,7 +24,7 @@ protected:
     static void _bind_methods();
 
 public:
-    GameBridge() = default;
+    GameBridge();
     ~GameBridge() override = default;
 
     void _ready() override;
@@ -52,12 +55,52 @@ public:
     bool can_interact(godot::String object_id) const;
     godot::String get_interactable_prompt(godot::String object_id) const;
 
-    // ---- Sospechosos e Introducción (DeSiGNAR DLList + Hash) ----
+    // ---- Sospechosos e Introducción (DeSiGNAR DynArray + DLList + Hash) ----
     godot::Array get_suspects() const;
     godot::Dictionary get_suspect_by_id(godot::String id) const;
+    godot::Dictionary get_suspect_by_index(int index) const;
     godot::String get_suspects_text() const;
     godot::String get_intro_text() const;
     int get_total_suspects() const;
+
+    // ---- Culpable Rotativo y Pistas Generales / por Culpable (DeSiGNAR DynQueue + AVLTree) ----
+    godot::String get_culprit_id() const;
+    godot::String rotate_culprit();
+    godot::String select_random_culprit(int seed);
+    bool set_culprit_id(godot::String id);
+    bool is_manual_culprit_selection_enabled() const;
+    godot::Array get_active_room_clues(int room_id) const;
+
+    // ---- Poderes Especiales (ej. "oportunidad" en DeSiGNAR Hash + DLList + DynStack) ----
+    bool obtain_power(godot::String id, godot::String name, godot::String desc,
+                      godot::String image_path, int origin_room);
+    bool has_power(godot::String id) const;
+    bool was_power_collected(godot::String id) const;
+    bool use_power(godot::String id, int room_id);
+    godot::Array get_powers() const;
+
+    // ---- Progreso de Habitaciones 1..5 (DeSiGNAR: DynArray + Hash + DLList + DynStack + DynQueue) ----
+    bool is_room_unlocked(int room_id) const;
+    bool is_room_resolved(int room_id) const;
+    godot::Dictionary get_room_info(int room_id) const;
+    godot::Array get_all_rooms_status() const;
+    int get_current_room_id() const;
+    void set_current_room_id(int room_id);
+    godot::Dictionary try_enter_room(int room_id);
+    bool register_room_required_clue(int room_id, godot::String clue_id);
+    bool complete_room_clue(godot::String clue_id);
+    bool mark_room_resolved(int room_id);
+    bool has_map_messages() const;
+    godot::String pop_map_message();
+    godot::Array get_room_navigation_history(int max_items = 10) const;
+    int get_max_unlocked_room() const;
+
+    // ---- Guardado y Carga Automática Persistente (user:// + DeSiGNAR) ----
+    bool save_progress();
+    bool load_progress();
+    bool has_saved_progress() const;
+    bool delete_saved_progress();
+    godot::String get_save_file_absolute_path() const;
 
     // ---- Alertas (Cola FIFO) e Historial (Pila LIFO) ----
     bool has_pending_alerts() const;

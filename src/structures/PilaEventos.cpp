@@ -1,6 +1,5 @@
 #include "structures/PilaEventos.hpp"
 #include <iostream>
-#include <algorithm>
 
 // ============================================================
 // PilaEventos — Implementación con DeSiGNAR::DynStack
@@ -10,14 +9,13 @@ void PilaEventos::push(const Evento& evento) {
     if (static_cast<int>(pila.size()) >= CAPACIDAD_MAX) {
         // En caso de alcanzar CAPACIDAD_MAX, descartamos el más antiguo (fondo)
         // Para preservar los elementos más recientes en orden LIFO:
-        std::vector<Evento> temp;
+        Designar::DynArray<Evento> temp;
         while (!pila.is_empty()) {
-            temp.push_back(pila.pop());
+            temp.append(pila.pop());
         }
-        // temp[0] es el tope más reciente, temp.back() es el fondo (más antiguo)
-        temp.pop_back(); // descartar el fondo
-        for (int i = static_cast<int>(temp.size()) - 1; i >= 0; --i) {
-            pila.push(temp[i]);
+        // temp[0] es el tope más reciente, temp[size - 1] es el fondo (más antiguo)
+        for (int i = static_cast<int>(temp.size()) - 2; i >= 0; --i) {
+            pila.push(temp[static_cast<Designar::nat_t>(i)]);
         }
     }
     pila.push(evento);
@@ -37,21 +35,27 @@ const Evento& PilaEventos::peek() const {
     return pila.top();
 }
 
-std::vector<Evento> PilaEventos::obtenerUltimos(int n) const {
-    std::vector<Evento> todos = obtenerTodos();
+Designar::DynArray<Evento> PilaEventos::obtenerUltimos(int n) const {
+    Designar::DynArray<Evento> todos = obtenerTodos();
+    if (n <= 0) {
+        return Designar::DynArray<Evento>();
+    }
     if (n >= static_cast<int>(todos.size())) {
         return todos;
     }
-    return std::vector<Evento>(todos.begin(), todos.begin() + n);
+    Designar::DynArray<Evento> resultado;
+    for (int i = 0; i < n; ++i) {
+        resultado.append(todos[static_cast<Designar::nat_t>(i)]);
+    }
+    return resultado;
 }
 
-std::vector<Evento> PilaEventos::obtenerTodos() const {
+Designar::DynArray<Evento> PilaEventos::obtenerTodos() const {
     // Para no vaciar la pila original, hacemos una copia temporal
     Designar::DynStack<Evento> copia = pila;
-    std::vector<Evento> resultado;
-    resultado.reserve(copia.size());
+    Designar::DynArray<Evento> resultado;
     while (!copia.is_empty()) {
-        resultado.push_back(copia.pop());
+        resultado.append(copia.pop());
     }
     return resultado;
 }
@@ -62,8 +66,9 @@ void PilaEventos::mostrarHistorial() const {
         std::cout << "  (Sin acciones registradas)\n";
         return;
     }
-    std::vector<Evento> todos = obtenerTodos();
-    for (const auto& ev : todos) {
+    Designar::DynArray<Evento> todos = obtenerTodos();
+    for (Designar::nat_t i = 0; i < todos.size(); ++i) {
+        const Evento& ev = todos[i];
         std::cout << "  [" << tipoEventoAString(ev.tipo) << "] "
                   << ev.descripcion << "\n";
     }

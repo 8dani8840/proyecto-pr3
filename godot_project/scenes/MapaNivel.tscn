@@ -1,0 +1,202 @@
+[gd_scene format=3 uid="uid://dmapanivel001"]
+
+[ext_resource type="Texture2D" uid="uid://duys65ys4v6jj" path="res://assets/mapa_nivel.png" id="1_mapa_nivel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.05, 0.08, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.48, 0.25, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_room_btn"]
+bg_color = Color(0.12, 0.05, 0.07, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.74, 0.38, 0.95)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_room_btn_hover"]
+bg_color = Color(0.28, 0.11, 0.12, 0.88)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1.0, 0.88, 0.52, 1.0)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[node name="MapaNivel" type="MapController"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+game_bridge_path = NodePath("GameBridge")
+map_texture_path = NodePath("MapBackground")
+feedback_label_path = NodePath("BottomMargin/FeedbackPanel/FeedbackLabel")
+back_button_path = NodePath("TopLeftMargin/BackButton")
+reset_button_path = NodePath("TopRightMargin/ResetButton")
+back_scene_path = "res://scenes/MainScene.tscn"
+room1_button_path = NodePath("RoomButtons/Room1Button")
+room2_button_path = NodePath("RoomButtons/Room2Button")
+room3_button_path = NodePath("RoomButtons/Room3Button")
+room4_button_path = NodePath("RoomButtons/Room4Button")
+room5_button_path = NodePath("RoomButtons/Room5Button")
+
+[node name="GameBridge" type="GameBridge" parent="."]
+
+[node name="MapBackground" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_mapa_nivel")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="RoomButtons" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Room1Button" type="Button" parent="RoomButtons"]
+layout_mode = 1
+anchor_left = 0.155
+anchor_top = 0.605
+anchor_right = 0.215
+anchor_bottom = 0.695
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_room_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_room_btn_hover")
+text = "1"
+
+[node name="Room2Button" type="Button" parent="RoomButtons"]
+layout_mode = 1
+anchor_left = 0.672
+anchor_top = 0.605
+anchor_right = 0.732
+anchor_bottom = 0.695
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_room_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_room_btn_hover")
+text = "2"
+
+[node name="Room3Button" type="Button" parent="RoomButtons"]
+layout_mode = 1
+anchor_left = 0.475
+anchor_top = 0.355
+anchor_right = 0.535
+anchor_bottom = 0.445
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_room_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_room_btn_hover")
+text = "3"
+
+[node name="Room4Button" type="Button" parent="RoomButtons"]
+layout_mode = 1
+anchor_left = 0.215
+anchor_top = 0.19
+anchor_right = 0.275
+anchor_bottom = 0.28
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_room_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_room_btn_hover")
+text = "4"
+
+[node name="Room5Button" type="Button" parent="RoomButtons"]
+layout_mode = 1
+anchor_left = 0.488
+anchor_top = 0.015
+anchor_right = 0.548
+anchor_bottom = 0.105
+focus_mode = 0
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_room_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_room_btn_hover")
+text = "5"
+
+[node name="TopLeftMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_right = 190.0
+offset_bottom = 64.0
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+
+[node name="BackButton" type="Button" parent="TopLeftMargin"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "← Menú Principal"
+
+[node name="TopRightMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -210.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+
+[node name="ResetButton" type="Button" parent="TopRightMargin"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Reiniciar Progreso"
+
+[node name="BottomMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="FeedbackPanel" type="PanelContainer" parent="BottomMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="FeedbackLabel" type="Label" parent="BottomMargin/FeedbackPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "Selecciona una habitación desbloqueada en el mapa para comenzar la investigación."
+horizontal_alignment = 1
+autowrap_mode = 3

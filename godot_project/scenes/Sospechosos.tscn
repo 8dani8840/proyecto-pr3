@@ -1,24 +1,24 @@
-[gd_scene load_steps=3 format=3 uid="uid://sospechosos_scene"]
+[gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sospechosos.jpeg" id="1_sospechosos"]
+[ext_resource type="Texture2D" uid="uid://dvlktrtsmkr1d" path="res://assets/sospechosos.png" id="1_sospechosos"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suspects"]
-bg_color = Color(0.05, 0.05, 0.08, 0.88)
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+bg_color = Color(0.05, 0.05, 0.08, 0.90)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.65, 0.48, 0.25, 0.85)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 24.0
-content_margin_top = 16.0
-content_margin_right = 24.0
-content_margin_bottom = 16.0
+border_color = Color(0.65, 0.48, 0.25, 0.90)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
-[node name="Sospechosos" type="TypewriterController"]
+[node name="Sospechosos" type="SuspectsController"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,12 +26,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 game_bridge_path = NodePath("GameBridge")
-text_label_path = NodePath("BottomMargin/Panel/VBox/ProfilesLabel")
+name_label_path = NodePath("BottomMargin/Panel/VBox/HeaderHBox/NameLabel")
+role_label_path = NodePath("BottomMargin/Panel/VBox/RoleLabel")
+statement_label_path = NodePath("BottomMargin/Panel/VBox/StatementLabel")
+key_fact_label_path = NodePath("BottomMargin/Panel/VBox/KeyFactLabel")
+counter_label_path = NodePath("BottomMargin/Panel/VBox/HeaderHBox/CounterLabel")
+prev_button_path = NodePath("BottomMargin/Panel/VBox/FooterHBox/PrevButton")
+next_button_path = NodePath("BottomMargin/Panel/VBox/FooterHBox/NextButton")
 back_button_path = NodePath("BottomMargin/Panel/VBox/FooterHBox/BackButton")
-content_mode = "suspects"
 back_scene_path = "res://scenes/MainScene.tscn"
-chars_per_second = 40.0
-auto_advance = false
+suspect1_button_path = NodePath("BottomMargin/Panel/VBox/SelectorHBox/KaelButton")
+suspect2_button_path = NodePath("BottomMargin/Panel/VBox/SelectorHBox/AliceButton")
+suspect3_button_path = NodePath("BottomMargin/Panel/VBox/SelectorHBox/DamianButton")
 
 [node name="GameBridge" type="GameBridge" parent="."]
 
@@ -53,7 +59,7 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -275.0
+offset_top = -315.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -68,28 +74,103 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_suspects")
 
 [node name="VBox" type="VBoxContainer" parent="BottomMargin/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="TitleLabel" type="Label" parent="BottomMargin/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 20
 text = "INFO DE LOS SOSPECHOSOS"
 
-[node name="ProfilesLabel" type="Label" parent="BottomMargin/Panel/VBox"]
+[node name="SelectorHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="KaelButton" type="Button" parent="BottomMargin/Panel/VBox/SelectorHBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "Kael"
+
+[node name="AliceButton" type="Button" parent="BottomMargin/Panel/VBox/SelectorHBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "Alice"
+
+[node name="DamianButton" type="Button" parent="BottomMargin/Panel/VBox/SelectorHBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "Damián"
+
+[node name="HeaderHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="BottomMargin/Panel/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.92, 0.68, 1)
+theme_override_font_sizes/font_size = 26
+text = "Kael"
+
+[node name="CounterLabel" type="Label" parent="BottomMargin/Panel/VBox/HeaderHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.76, 0.68, 1)
+theme_override_font_sizes/font_size = 16
+text = "Sospechoso 1 de 3"
+horizontal_alignment = 2
+
+[node name="RoleLabel" type="Label" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.78, 0.56, 1)
+theme_override_font_sizes/font_size = 18
+text = "Rol: Limpieza / Cerraduras"
+autowrap_mode = 3
+
+[node name="StatementLabel" type="Label" parent="BottomMargin/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
+theme_override_font_sizes/font_size = 19
+text = "Dice: \"Limpiaba y revisaba una cerradura dañada. En esta casa pasan cosas extrañas, quizá paranormales.\""
+autowrap_mode = 3
+
+[node name="KeyFactLabel" type="Label" parent="BottomMargin/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
-theme_override_font_sizes/font_size = 19
-text = ""
+theme_override_colors/font_color = Color(0.82, 0.90, 0.96, 1)
+theme_override_font_sizes/font_size = 18
+text = "Dato clave: Conoce cada rincón y mecanismo; menciona sucesos extraños."
 autowrap_mode = 3
 
 [node name="FooterHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
 layout_mode = 2
-alignment = 2
+theme_override_constants/separation = 12
+
+[node name="PrevButton" type="Button" parent="BottomMargin/Panel/VBox/FooterHBox"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "← Anterior"
+
+[node name="NextButton" type="Button" parent="BottomMargin/Panel/VBox/FooterHBox"]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Siguiente →"
+
+[node name="Spacer" type="Control" parent="BottomMargin/Panel/VBox/FooterHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="BackButton" type="Button" parent="BottomMargin/Panel/VBox/FooterHBox"]
-custom_minimum_size = Vector2(260, 42)
+custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
 text = "Volver al Menú Principal"

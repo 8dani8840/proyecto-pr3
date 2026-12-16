@@ -15,7 +15,7 @@ TypewriterController::TypewriterController() {
     this->back_button_path = NodePath();
 
     this->content_mode = String("intro");
-    this->next_scene_path = String("res://scenes/Habitacion1.tscn");
+    this->next_scene_path = String("res://scenes/MapaNivel.tscn");
     this->back_scene_path = String("res://scenes/MainScene.tscn");
 
     this->chars_per_second = 34.0f;
@@ -173,13 +173,8 @@ void TypewriterController::_process(double delta) {
         return;
     }
 
-    // Tras finalizar el texto en la intro, avanzar automáticamente tras una breve pausa
-    if (this->auto_advance) {
-        this->post_finish_timer += static_cast<float>(delta);
-        if (this->post_finish_timer >= this->auto_advance_delay) {
-            advance_to_next_scene();
-        }
-    }
+    // Eliminamos el avance automático por temporizador en "Comienzo":
+    // la pantalla permanece esperando a que el jugador presione cualquier tecla.
 }
 
 void TypewriterController::_input(const Ref<InputEvent>& event) {
@@ -190,29 +185,20 @@ void TypewriterController::_input(const Ref<InputEvent>& event) {
         return;
     }
 
-    bool triggered = false;
+    // Detectamos exclusivamente eventos de teclado reales (evitando ecos repetidos)
     Ref<InputEventKey> key_event = event;
-    if (key_event.is_valid() && key_event->is_pressed() && !key_event->is_echo()) {
-        triggered = true;
-    }
-
-    Ref<InputEventMouseButton> mouse_event = event;
-    if (mouse_event.is_valid() && mouse_event->is_pressed()) {
-        triggered = true;
-    }
-
-    if (!triggered) {
+    if (key_event.is_null() || !key_event->is_pressed() || key_event->is_echo()) {
         return;
     }
 
-    // En modo intro: cualquier tecla o clic avanza inmediatamente a Habitacion1
-    if (this->auto_advance && !this->next_scene_path.is_empty()) {
+    // En modo "intro" (pantalla Comienzo): al presionar cualquier tecla avanzamos a mapa_nivel
+    if (this->content_mode == String("intro") && !this->next_scene_path.is_empty()) {
         advance_to_next_scene();
         return;
     }
 
-    // En modo sospechosos: si aún se está escribiendo y pulsa Espacio/Enter, completar el texto
-    if (!this->typing_finished && key_event.is_valid()) {
+    // En modo "suspects": si aún se está escribiendo y pulsa Espacio/Enter, completar el texto
+    if (!this->typing_finished) {
         Key code = key_event->get_keycode();
         if (code == KEY_SPACE || code == KEY_ENTER || code == KEY_KP_ENTER) {
             this->elapsed_chars = static_cast<float>(this->total_chars);

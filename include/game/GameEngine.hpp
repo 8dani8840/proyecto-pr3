@@ -8,10 +8,14 @@
 #include "structures/GestorEscenas.hpp"
 #include "structures/GestorInteractuables.hpp"
 #include "structures/GestorSospechosos.hpp"
+#include "structures/GestorProgresoHabitaciones.hpp"
+#include "structures/SerializadorProgreso.hpp"
+#include "structures/GestorCasoRotativo.hpp"
+#include "structures/GestorPoderes.hpp"
 #include "game/Pista.hpp"
 #include "game/Evento.hpp"
+#include <array.hpp>
 #include <string>
-#include <vector>
 
 // ============================================================
 // GameEngine: Orquestador central del juego ByteLock.
@@ -28,6 +32,9 @@ private:
     GestorEscenas narrativa;
     GestorInteractuables interactuables;
     GestorSospechosos sospechosos;
+    GestorProgresoHabitaciones progresoHabitaciones;
+    GestorCasoRotativo casoRotativo;
+    GestorPoderes gestorPoderes;
 
     int proximoIdPista;
     std::string nombreJugadora;
@@ -41,7 +48,7 @@ private:
     void inicializarSospechosos();
 
     // Helper: obtener claves del inventario para validar condiciones de escenas
-    std::vector<std::string> obtenerClavesInventario() const;
+    Designar::DynArray<std::string> obtenerClavesInventario() const;
 
     // Helper: registrar acción y agregar alerta
     void registrarAccion(TipoEvento tipo, const std::string& descripcion);
@@ -62,19 +69,19 @@ public:
     bool usarObjeto(const std::string& clave);
     bool tieneObjeto(const std::string& clave) const;
     ObjetoInventario* consultarObjeto(const std::string& clave);
-    std::vector<ObjetoInventario> obtenerInventario() const;
+    Designar::DynArray<ObjetoInventario> obtenerInventario() const;
 
     // ---- Gestión de Pistas (Árbol AVL DeSiGNAR) ----
     bool agregarPista(const std::string& titulo, const std::string& desc, CategoriaPista cat);
     bool marcarPistaAnalizada(int id);
     Pista* buscarPista(int id);
-    std::vector<Pista> obtenerExpediente() const;
-    std::vector<Pista> filtrarPistasPorCategoria(const std::string& categoria) const;
+    Designar::DynArray<Pista> obtenerExpediente() const;
+    Designar::DynArray<Pista> filtrarPistasPorCategoria(const std::string& categoria) const;
 
     // ---- Narrativa y Decisiones (Tabla Hash + DLList DeSiGNAR) ----
     int getEscenaActualId() const { return narrativa.getNodoActual(); }
     NodoNarrativo* getEscenaActual();
-    std::vector<AristaDecision> getDecisionesDisponibles() const;
+    Designar::DynArray<AristaDecision> getDecisionesDisponibles() const;
     bool tomarDecision(int idDecision);
 
     // ---- Objetos Interactivos del Mapa 2D (Tabla Hash DeSiGNAR) ----
@@ -84,17 +91,61 @@ public:
     bool puedeInteractuar(const std::string& id) const;
     ResultadoInteraccion interactuarCon(const std::string& id);
 
-    // ---- Sospechosos (DLList + Tabla Hash DeSiGNAR) ----
-    std::vector<Sospechoso> obtenerSospechosos() const;
+    // ---- Sospechosos (DynArray + DLList + Tabla Hash DeSiGNAR) ----
+    const Designar::DynArray<Sospechoso>& obtenerSospechosos() const;
     const Sospechoso* consultarSospechoso(const std::string& id) const;
+    const Sospechoso* consultarSospechosoPorIndice(int indice) const;
     std::string obtenerTextoSospechosos() const;
     int getTotalSospechosos() const;
     std::string getTextoIntroduccion() const;
 
+    // ---- Culpable Rotativo y Pistas Generales / por Culpable (DeSiGNAR) ----
+    std::string getCulpableActualId() const;
+    std::string rotarCulpableCaso();
+    std::string seleccionarCulpableAleatorioCaso(unsigned int semilla);
+    bool establecerCulpableCaso(const std::string& idCulpable);
+    bool registrarPistaGeneralCaso(const std::string& claveUnica, int habitacionId,
+                                   const std::string& nombre, const std::string& descripcion,
+                                   const std::string& rutaImagen);
+    bool registrarPistaPorCulpableCaso(const std::string& claveUnica, int habitacionId,
+                                       const std::string& culpableId, const std::string& nombre,
+                                       const std::string& descripcion, const std::string& rutaImagen);
+    Designar::DynArray<PistaCaso> obtenerPistasActivasHabitacion(int habitacionId) const;
+
+    // ---- Poderes Especiales (ej. "oportunidad" en Tabla Hash + DLList DeSiGNAR) ----
+    bool obtenerPoder(const std::string& id, const std::string& nombre,
+                      const std::string& descripcion, const std::string& rutaImagen,
+                      int habitacionOrigen);
+    bool tienePoderDisponible(const std::string& id) const;
+    bool fuePoderRecogido(const std::string& id) const;
+    bool usarPoder(const std::string& id, int habitacionUso);
+    Designar::DynArray<PoderJugador> obtenerPoderesJugador() const;
+
+    // ---- Progreso de Habitaciones 1..5 (DynArray + Hash + DLList + DynStack + DynQueue DeSiGNAR) ----
+    bool estaHabitacionDesbloqueada(int idHabitacion) const;
+    bool estaHabitacionResuelta(int idHabitacion) const;
+    const EstadoHabitacion* obtenerEstadoHabitacion(int idHabitacion) const;
+    const Designar::DynArray<EstadoHabitacion>& obtenerTodasLasHabitaciones() const;
+    int getHabitacionActualId() const;
+    void setHabitacionActualId(int idHabitacion);
+    ResultadoAccesoHabitacion intentarEntrarHabitacion(int idHabitacion);
+    bool registrarPistaRequeridaHabitacion(int idHabitacion, const std::string& pistaId);
+    bool registrarPistaHabitacion(const std::string& pistaId, int* outHabitacionResuelta = nullptr,
+                                  int* outHabitacionDesbloqueada = nullptr);
+    bool marcarHabitacionResuelta(int idHabitacion, int* outHabitacionDesbloqueada = nullptr);
+    bool hayMensajesMapa() const;
+    std::string extraerMensajeMapa();
+    Designar::DynArray<int> obtenerHistorialHabitaciones(int maxElementos = 10) const;
+    int getMaximaHabitacionDesbloqueada() const;
+
+    // ---- Persistencia (SnapshotProgreso 100% DeSiGNAR) ----
+    SnapshotProgreso exportarSnapshotProgreso() const;
+    bool aplicarSnapshotProgreso(const SnapshotProgreso& snapshot);
+
     // ---- Alertas (Cola FIFO) e Historial (Pila LIFO) ----
     bool hayAlertasPendientes() const;
     Evento siguienteAlerta();
-    std::vector<Evento> obtenerHistorialReciente(int n = 10) const;
+    Designar::DynArray<Evento> obtenerHistorialReciente(int n = 10) const;
 
     // ---- Estado General ----
     bool estaTerminado() const { return juegoTerminado; }

@@ -1,58 +1,63 @@
 #ifndef GESTOR_SOSPECHOSOS_HPP
 #define GESTOR_SOSPECHOSOS_HPP
 
-#include <string>
-#include <vector>
+// ============================================================================
+// GestorSospechosos.hpp
+// Repositorio de sospechosos respaldado 100% por estructuras de DeSiGNAR
+// (sin std::vector, std::map, std::set ni arreglos crudos):
+//   - Designar::DynArray<Sospechoso>               : acceso indexado O(1) para navegar (0..2)
+//   - Designar::SeparateChainingHashTable<...>     : búsqueda directa O(1) por id ("kael", "alice", "damian")
+//   - Designar::DLList<Sospechoso>                 : recorrido secuencial de fichas ordenadas
+// ============================================================================
+
+#include "game/Sospechoso.hpp"
+#include <array.hpp>
 #include <chainedhash.hpp>
 #include <hash.hpp>
 #include <list.hpp>
+#include <string>
 
-// ============================================================
-// Sospechoso: perfil narrativo de un sospechoso del caso.
-// ============================================================
-struct Sospechoso {
+// Entrada liviana para la Tabla Hash de DeSiGNAR que mapea id -> posición en DynArray
+struct IndiceSospechoso {
     std::string id;
-    std::string nombre;
-    std::string descripcion;
+    Designar::nat_t indiceArray;
 
-    Sospechoso() {
+    IndiceSospechoso() {
         this->id = "";
-        this->nombre = "";
-        this->descripcion = "";
+        this->indiceArray = 0;
     }
 
-    Sospechoso(const std::string& id, const std::string& nombre, const std::string& descripcion) {
-        this->id = id;
-        this->nombre = nombre;
-        this->descripcion = descripcion;
+    IndiceSospechoso(const std::string& p_id, Designar::nat_t p_indice) {
+        this->id = p_id;
+        this->indiceArray = p_indice;
     }
 
-    bool operator==(const Sospechoso& otro) const {
+    bool operator==(const IndiceSospechoso& otro) const {
         return this->id == otro.id;
     }
 };
 
-// ============================================================
-// GestorSospechosos: administra los perfiles de sospechosos
-// usando estructuras de datos de DeSiGNAR:
-// - Designar::DLList para conservar el orden de presentación.
-// - Designar::SeparateChainingHashTable para búsqueda O(1) por id.
-// ============================================================
 class GestorSospechosos {
 public:
-    struct CmpSospechoso {
-        bool operator()(const Sospechoso& a, const Sospechoso& b) const {
+    struct CmpIndiceSospechoso {
+        bool operator()(const IndiceSospechoso& a, const IndiceSospechoso& b) const {
             return a.id == b.id;
         }
     };
 
 private:
-    static Designar::nat_t hashSospechoso(const Sospechoso& s) {
-        return Designar::super_fast_hash(s.id);
+    static Designar::nat_t hashIndiceSospechoso(const IndiceSospechoso& entry) {
+        return Designar::super_fast_hash(entry.id);
     }
 
-    Designar::DLList<Sospechoso> listaOrdenada;
-    Designar::SeparateChainingHashTable<Sospechoso, CmpSospechoso> tablaPorId;
+    // Catálogo indexado O(1) para navegación Anterior / Siguiente en la UI
+    Designar::DynArray<Sospechoso> catalogoOrdenado;
+
+    // Índice Hash O(1) de id -> posición dentro de `catalogoOrdenado`
+    Designar::SeparateChainingHashTable<IndiceSospechoso, CmpIndiceSospechoso> indicePorId;
+
+    // Lista doblemente enlazada para recorrido secuencial de fichas
+    Designar::DLList<Sospechoso> listaPerfiles;
 
 public:
     GestorSospechosos();
@@ -61,11 +66,22 @@ public:
     GestorSospechosos(const GestorSospechosos&) = default;
     GestorSospechosos& operator=(const GestorSospechosos&) = default;
 
+    // Registra o actualiza un sospechoso manteniendo sincronizadas las 3 estructuras DeSiGNAR
     void registrar(const Sospechoso& sospechoso);
+
+    // Búsqueda O(1) por identificador ("kael", "alice", "damian")
     Sospechoso* buscar(const std::string& id);
     const Sospechoso* buscar(const std::string& id) const;
-    std::vector<Sospechoso> obtenerTodos() const;
+
+    // Acceso directo O(1) por índice (0..contar()-1) usando DynArray
+    const Sospechoso* obtenerPorIndice(int indice) const;
+
+    // Retorna el DynArray completo de DeSiGNAR (sin std::vector)
+    const Designar::DynArray<Sospechoso>& obtenerTodos() const;
+
+    // Genera el texto formateado recorriendo la DLList de DeSiGNAR
     std::string obtenerTextoPerfiles() const;
+
     int contar() const;
     void limpiar();
 };

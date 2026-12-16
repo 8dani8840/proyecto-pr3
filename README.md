@@ -4,6 +4,8 @@
 
 Videojuego 2D de misterio e investigación policial desarrollado en **C++17** con **Godot Engine 4** (mediante **GDExtension** nativo, sin lógica en GDScript) y la librería de estructuras de datos **DeSiGNAR**.
 
+La investigadora **Elara** reabre el caso de la muerte de Eleanor Blackwood enfrentándose a tres sospechosos rotativos: **Kael**, **Alice** y **Damián**.
+
 ---
 
 ## Arquitectura y Estructuras de Datos (DeSiGNAR)
@@ -12,12 +14,12 @@ Toda la lógica del juego reside en **C++17** (`GameEngine`) y utiliza exclusiva
 
 | Componente | Archivo | Estructura DeSiGNAR | Función en el Juego |
 | :--- | :--- | :--- | :--- |
-| **Inventario** | `InventarioHash` | `SeparateChainingHashTable` | Búsqueda $O(1)$ promedio de objetos clave recogidos por la detective. |
-| **Expediente de Pistas** | `ArbolAVL` | `AvlTree` | Almacenamiento balanceado $O(\log n)$ y recorrido ordenado de pistas. |
-| **Bitácora de Acciones** | `PilaEventos` | `DynStack` (LIFO) | Historial cronológico de acciones y decisiones recientes. |
-| **Sistema de Alertas** | `ColaAlertas` | `DynQueue` (FIFO) | Despacho ordenado de notificaciones y descubrimientos. |
+| **Inventario** | `InventarioHash` | `SeparateChainingHashTable` | Búsqueda $O(1)$ promedio de objetos clave recogidos por **Elara** (`linterna`, `aviso`, etc.). |
+| **Expediente de Pistas** | `ArbolAVL` / `GestorPistasVisuales` | `AVLTree` | Almacenamiento balanceado $O(\log n)$ y recorrido ordenado de pistas visuales y documentales. |
+| **Bitácora y Estrellas** | `PilaEventos` / `EstadoHabitacion3` | `DynStack` (LIFO) | Historial de acciones y control de las 2 estrellas de `oportunidad` en `habitacion3`. |
+| **Alertas, Rotación y BFS** | `ColaAlertas` / `GestorCasoRotativo` / `MapaPasillosHab3` | `DynQueue` (FIFO) | Alertas en orden, rotación de culpables (**Damián / Kael / Alice**) y navegación BFS de `mounstruo`. |
 | **Gestor de Escenas** | `GestorEscenas` | `SeparateChainingHashTable` + `DLList` | Acceso directo a escenas por ID y lista de decisiones condicionadas. |
-| **Gestor de Sospechosos** | `GestorSospechosos` | `SeparateChainingHashTable` + `DLList` | Consulta $O(1)$ por ID y recorrido ordenado de los perfiles de sospechosos. |
+| **Gestor de Sospechosos** | `GestorSospechosos` | `SeparateChainingHashTable` + `DLList` + `DynArray` | Consulta $O(1)$ por ID (`kael`, `alice`, `damian`) y perfiles ordenados. |
 
 ---
 
@@ -36,10 +38,11 @@ Toda la lógica del juego reside en **C++17** (`GameEngine`) y utiliza exclusiva
 
 Toda la interacción visual en Godot 4 se ejecuta mediante clases nativas en C++17 registradas en `ColdCaseExtension` (sin GDScript):
 
-* **`MenuController`** — Controla el menú principal (`MainScene.tscn`) y enlaza los botones *Jugar ahora* e *Info de los sospechosos*.
-* **`TypewriterController`** — Controla las pantallas con efecto máquina de escribir (`Comienzo.tscn` y `Sospechosos.tscn`), leyendo los textos directamente desde `GameBridge` y `GestorSospechosos`.
-* **`PlayerController`** — Controlador `CharacterBody2D` para la exploración 2D en `Habitacion1.tscn`, colisiones e interacción con zonas `InteractableZone`.
-* **`HUDController`** — Conecta los paneles modulares (`InvestigationPanel.tscn`, `InventoryPanel.tscn`, `CluePanel.tscn`) con el inventario hash, el árbol AVL de pistas, los sospechosos, las alertas FIFO y el historial LIFO.
+* **`MenuController` y `SelectorCulpableController`** — Controlan el menú principal (`MainScene.tscn`), navegación y selección/rotación de culpable (**Kael**, **Alice** o **Damián**).
+* **`TypewriterController` y `SuspectsController`** — Controlan la introducción de la investigadora **Elara** (`Comienzo.tscn`) y las fichas de los sospechosos (`Sospechosos.tscn`).
+* **`PlayerController` y `HaloAtmosferaController`** — Desplazamiento 2D de **Elara**, colisiones en pasillos, halo luminoso LED rosa/morado claro y aro de luz de `mounstruo`.
+* **`Habitacion1Controller`, `Habitacion2Controller` y `Habitacion3Controller` (+ `MounstruoPersecutorController`)** — Orquestan los minijuegos, pistas por culpable (`sobre`/`foto`, `pergamino`/`carta`, `envoltorio`/`Frase`, `pergamino`/`herencia`, `notita`, `reloj`, `instantanea`, `Guante`), persecución con pausa automática y avance con **`Siguiente habitación`**.
+* **`HUDController` y `VisorPistasController`** — Conectan Inventario (incluyendo **`Usar linterna`** y `aviso`), el panel de **Pistas** (`AVLTree`), sospechosos, alertas FIFO e historial LIFO.
 
 ---
 

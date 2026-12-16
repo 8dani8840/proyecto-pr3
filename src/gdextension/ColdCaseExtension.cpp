@@ -6,6 +6,25 @@
 #include "HUDController.hpp"
 #include "MenuController.hpp"
 #include "TypewriterController.hpp"
+#include "MapController.hpp"
+#include "RoomController.hpp"
+#include "SaveManager.hpp"
+#include "SuspectsController.hpp"
+#include "VisorPistasController.hpp"
+#include "MinijuegoTresEnRayaController.hpp"
+#include "Habitacion1Controller.hpp"
+#include "CameraExploracionController.hpp"
+#include "HaloAtmosferaController.hpp"
+#include "MinijuegoPuzzleFotoController.hpp"
+#include "MinijuegoCartaPalabrasController.hpp"
+#include "Habitacion2Controller.hpp"
+#include "SelectorCulpableController.hpp"
+#include "MounstruoPersecutorController.hpp"
+#include "Habitacion3Controller.hpp"
+#include "MinijuegoMemoryController.hpp"
+#include "MinijuegoCandadoController.hpp"
+#include "MinijuegoTocadorController.hpp"
+#include "Habitacion4Controller.hpp"
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
@@ -20,6 +39,25 @@ void initialize_coldcase_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<HUDController>();
     ClassDB::register_class<MenuController>();
     ClassDB::register_class<TypewriterController>();
+    ClassDB::register_class<MapController>();
+    ClassDB::register_class<RoomController>();
+    ClassDB::register_class<SaveManager>();
+    ClassDB::register_class<SuspectsController>();
+    ClassDB::register_class<VisorPistasController>();
+    ClassDB::register_class<MinijuegoTresEnRayaController>();
+    ClassDB::register_class<Habitacion1Controller>();
+    ClassDB::register_class<CameraExploracionController>();
+    ClassDB::register_class<HaloAtmosferaController>();
+    ClassDB::register_class<MinijuegoPuzzleFotoController>();
+    ClassDB::register_class<MinijuegoCartaPalabrasController>();
+    ClassDB::register_class<Habitacion2Controller>();
+    ClassDB::register_class<SelectorCulpableController>();
+    ClassDB::register_class<MounstruoPersecutorController>();
+    ClassDB::register_class<Habitacion3Controller>();
+    ClassDB::register_class<MinijuegoMemoryController>();
+    ClassDB::register_class<MinijuegoCandadoController>();
+    ClassDB::register_class<MinijuegoTocadorController>();
+    ClassDB::register_class<Habitacion4Controller>();
 }
 
 void uninitialize_coldcase_module(ModuleInitializationLevel p_level) {

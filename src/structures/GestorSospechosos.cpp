@@ -1,87 +1,114 @@
 #include "structures/GestorSospechosos.hpp"
 
-// ============================================================
-// GestorSospechosos — Implementación con DeSiGNAR
-// Combina DLList (orden narrativo) y SeparateChainingHashTable
-// (acceso directo por identificador).
-// ============================================================
+// ============================================================================
+// GestorSospechosos.cpp — Implementación 100% respaldada por DeSiGNAR
+// Combina:
+//   1) DynArray<Sospechoso> para acceso directo por índice (0..2)
+//   2) SeparateChainingHashTable<IndiceSospechoso> para búsqueda O(1) por id
+//   3) DLList<Sospechoso> para recorrido ordenado de fichas
+// ============================================================================
 
 GestorSospechosos::GestorSospechosos()
-    : tablaPorId(17, CmpSospechoso(), &GestorSospechosos::hashSospechoso) {
-    // La lista doblemente enlazada de DeSiGNAR inicia vacía por defecto
-    this->listaOrdenada.clear();
+    : indicePorId(11, CmpIndiceSospechoso(), &GestorSospechosos::hashIndiceSospechoso) {
+    // Inicialización explícita de las colecciones DeSiGNAR
+    this->catalogoOrdenado.clear();
+    this->listaPerfiles.clear();
 }
 
 void GestorSospechosos::registrar(const Sospechoso& sospechoso) {
+    // 1. Verificar si ya existe en la Tabla Hash O(1)
     Sospechoso* existente = buscar(sospechoso.id);
     if (existente != nullptr) {
         existente->nombre = sospechoso.nombre;
-        existente->descripcion = sospechoso.descripcion;
+        existente->rolVinculo = sospechoso.rolVinculo;
+        existente->declaracion = sospechoso.declaracion;
+        existente->datoClave = sospechoso.datoClave;
 
-        // Sincronizar también la entrada en la lista ordenada de DeSiGNAR
-        for (Designar::DLList<Sospechoso>::Iterator it(this->listaOrdenada);
+        // Sincronizar también la entrada correspondiente en la DLList de DeSiGNAR
+        for (Designar::DLList<Sospechoso>::Iterator it(this->listaPerfiles);
              it.has_current(); it.next()) {
             Sospechoso& item = it.get_current();
             if (item.id == sospechoso.id) {
                 item.nombre = sospechoso.nombre;
-                item.descripcion = sospechoso.descripcion;
+                item.rolVinculo = sospechoso.rolVinculo;
+                item.declaracion = sospechoso.declaracion;
+                item.datoClave = sospechoso.datoClave;
                 break;
             }
         }
         return;
     }
 
-    this->tablaPorId.insert(sospechoso);
-    this->listaOrdenada.append(sospechoso);
+    // 2. Insertar en el DynArray y registrar su posición en la Tabla Hash
+    Designar::nat_t pos = this->catalogoOrdenado.size();
+    this->catalogoOrdenado.append(sospechoso);
+    this->indicePorId.insert(IndiceSospechoso(sospechoso.id, pos));
+
+    // 3. Añadir al final de la DLList para conservar el orden narrativo
+    this->listaPerfiles.append(sospechoso);
 }
 
 Sospechoso* GestorSospechosos::buscar(const std::string& id) {
-    Sospechoso clave;
-    clave.id = id;
-    return this->tablaPorId.search(clave);
+    IndiceSospechoso clave(id, 0);
+    IndiceSospechoso* encontrado = this->indicePorId.search(clave);
+    if (encontrado == nullptr) {
+        return nullptr;
+    }
+    if (encontrado->indiceArray >= this->catalogoOrdenado.size()) {
+        return nullptr;
+    }
+    return &this->catalogoOrdenado[encontrado->indiceArray];
 }
 
 const Sospechoso* GestorSospechosos::buscar(const std::string& id) const {
-    Sospechoso clave;
-    clave.id = id;
-    return const_cast<Designar::SeparateChainingHashTable<Sospechoso, CmpSospechoso>&>(
-               this->tablaPorId)
-        .search(clave);
+    IndiceSospechoso clave(id, 0);
+    IndiceSospechoso* encontrado =
+        const_cast<Designar::SeparateChainingHashTable<IndiceSospechoso, CmpIndiceSospechoso>&>(
+            this->indicePorId)
+            .search(clave);
+    if (encontrado == nullptr) {
+        return nullptr;
+    }
+    if (encontrado->indiceArray >= this->catalogoOrdenado.size()) {
+        return nullptr;
+    }
+    return &this->catalogoOrdenado[encontrado->indiceArray];
 }
 
-std::vector<Sospechoso> GestorSospechosos::obtenerTodos() const {
-    std::vector<Sospechoso> resultado;
-    resultado.reserve(this->listaOrdenada.size());
-
-    // Recorremos la DLList de DeSiGNAR para preservar el orden de aparición
-    for (Designar::DLList<Sospechoso>::Iterator it(this->listaOrdenada);
-         it.has_current(); it.next()) {
-        resultado.push_back(it.get_current());
+const Sospechoso* GestorSospechosos::obtenerPorIndice(int indice) const {
+    if (indice < 0 || static_cast<Designar::nat_t>(indice) >= this->catalogoOrdenado.size()) {
+        return nullptr;
     }
-    return resultado;
+    return &this->catalogoOrdenado[static_cast<Designar::nat_t>(indice)];
+}
+
+const Designar::DynArray<Sospechoso>& GestorSospechosos::obtenerTodos() const {
+    return this->catalogoOrdenado;
 }
 
 std::string GestorSospechosos::obtenerTextoPerfiles() const {
     std::string texto = "";
     bool primero = true;
 
-    for (Designar::DLList<Sospechoso>::Iterator it(this->listaOrdenada);
+    // Recorremos la lista doblemente enlazada de DeSiGNAR (DLList)
+    for (Designar::DLList<Sospechoso>::Iterator it(this->listaPerfiles);
          it.has_current(); it.next()) {
         const Sospechoso& s = it.get_current();
         if (!primero) {
-            texto += "\n";
+            texto += "\n\n";
         }
-        texto += s.nombre + ": " + s.descripcion;
+        texto += s.formatearFicha();
         primero = false;
     }
     return texto;
 }
 
 int GestorSospechosos::contar() const {
-    return static_cast<int>(this->listaOrdenada.size());
+    return static_cast<int>(this->catalogoOrdenado.size());
 }
 
 void GestorSospechosos::limpiar() {
-    this->listaOrdenada.clear();
-    this->tablaPorId.clear();
+    this->catalogoOrdenado.clear();
+    this->indicePorId.clear();
+    this->listaPerfiles.clear();
 }

@@ -4,13 +4,19 @@
 // HUDController.hpp — Controlador de interfaz 100% en C++17 (GDExtension, cero GDScript)
 // Conecta paneles visuales de Godot (Inventario Hash, Pistas AVL, Alertas FIFO, Decisiones)
 // directamente con las señales y métodos de GameBridge.
+#include <array.hpp>
+#include <stack.hpp>
+#include <string>
+#include <godot_cpp/classes/color_rect.hpp>
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/label.hpp>
 #include <godot_cpp/classes/button.hpp>
 #include <godot_cpp/classes/grid_container.hpp>
+#include <godot_cpp/classes/panel_container.hpp>
 #include <godot_cpp/classes/v_box_container.hpp>
 #include <godot_cpp/classes/tree.hpp>
 #include <godot_cpp/classes/item_list.hpp>
+#include <godot_cpp/classes/input_event.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/node_path.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -32,6 +38,7 @@ private:
     godot::NodePath inventory_panel_path;
     godot::NodePath inventory_toggle_button_path;
     godot::NodePath inventory_grid_path;
+    godot::NodePath visor_pistas_path;
 
     // Panel de Pistas (Árbol AVL DeSiGNAR)
     godot::NodePath clue_panel_path;
@@ -53,11 +60,27 @@ private:
     godot::NodePath reset_button_path;
     godot::NodePath main_menu_button_path;
     godot::String main_menu_scene_path;
+    godot::String map_scene_path;
 
     godot::String active_clue_filter;
 
+    // Botones dinámicos dentro del panel de Inventario ("Usar linterna" y "Usar llave")
+    godot::Button* boton_usar_linterna;
+    godot::Button* boton_usar_llave;
+
+    // Menú / Overlay de Pausa respaldado 100% por DeSiGNAR (DynStack + DynArray)
+    Designar::DynStack<std::string> pila_estados_pausa;
+    Designar::DynArray<godot::Button*> botones_menu_pausa;
+    godot::ColorRect* overlay_pausa;
+    godot::PanelContainer* panel_pausa;
+
     GameBridge* resolve_bridge() const;
     void clear_children(godot::Node* container) const;
+    void mostrar_opcion_usar_linterna();
+    void ocultar_opcion_usar_linterna();
+    void mostrar_opcion_usar_llave();
+    void ocultar_opcion_usar_llave();
+    void construir_menu_pausa_si_es_necesario();
 
 protected:
     static void _bind_methods();
@@ -67,6 +90,7 @@ public:
     ~HUDController() override = default;
 
     void _ready() override;
+    void _unhandled_input(const godot::Ref<godot::InputEvent>& event) override;
 
     // Métodos de refresco completo/parcial
     void refresh_all();
@@ -93,10 +117,20 @@ public:
     void _on_toggle_suspects();
     void _on_decision_pressed(int id_destino);
     void _on_inventory_item_pressed(const godot::String& key, const godot::String& desc);
+    void _on_usar_linterna_pressed();
+    void _on_usar_llave_pressed();
     void _on_clue_tree_item_activated();
     void _on_next_alert_pressed();
     void _on_reset_pressed();
     void _on_main_menu_pressed();
+
+    // Control del menú de pausa (Reanudar / Ir a mapa / Volver a menú principal)
+    void abrir_menu_pausa();
+    void cerrar_menu_pausa();
+    bool esta_en_pausa() const;
+    void _on_pausa_reanudar_pressed();
+    void _on_pausa_ir_mapa_pressed();
+    void _on_pausa_ir_menu_principal_pressed();
 
     // Getters / Setters de NodePaths para el Inspector de Godot
     void set_game_bridge_path(const godot::NodePath& p) { game_bridge_path = p; }
@@ -119,6 +153,9 @@ public:
 
     void set_inventory_grid_path(const godot::NodePath& p) { inventory_grid_path = p; }
     godot::NodePath get_inventory_grid_path() const { return inventory_grid_path; }
+
+    void set_visor_pistas_path(const godot::NodePath& p) { visor_pistas_path = p; }
+    godot::NodePath get_visor_pistas_path() const { return visor_pistas_path; }
 
     void set_clue_panel_path(const godot::NodePath& p) { clue_panel_path = p; }
     godot::NodePath get_clue_panel_path() const { return clue_panel_path; }
@@ -158,6 +195,9 @@ public:
 
     void set_main_menu_scene_path(const godot::String& p) { main_menu_scene_path = p; }
     godot::String get_main_menu_scene_path() const { return main_menu_scene_path; }
+
+    void set_map_scene_path(const godot::String& p) { map_scene_path = p; }
+    godot::String get_map_scene_path() const { return map_scene_path; }
 };
 
 #endif // HUD_CONTROLLER_HPP

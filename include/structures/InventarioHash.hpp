@@ -2,7 +2,7 @@
 #define INVENTARIO_HASH_HPP
 
 #include <string>
-#include <vector>
+#include <array.hpp>
 #include <chainedhash.hpp>
 #include <hash.hpp>
 
@@ -57,7 +57,7 @@ public:
     bool eliminar(const std::string& clave);
     bool marcarUsado(const std::string& clave);
     int contarObjetos() const;
-    std::vector<ObjetoInventario> obtenerTodos() const;
+    Designar::DynArray<ObjetoInventario> obtenerTodos() const;
     void limpiar() { tabla.clear(); }
     void mostrarInventario() const;
 };

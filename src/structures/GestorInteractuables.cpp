@@ -47,12 +47,11 @@ int GestorInteractuables::contar() const {
     return static_cast<int>(tabla.size());
 }
 
-std::vector<ObjetoInteractuable> GestorInteractuables::obtenerTodos() const {
-    std::vector<ObjetoInteractuable> resultado;
-    resultado.reserve(tabla.size());
+Designar::DynArray<ObjetoInteractuable> GestorInteractuables::obtenerTodos() const {
+    Designar::DynArray<ObjetoInteractuable> resultado;
     for (typename Designar::SeparateChainingHashTable<ObjetoInteractuable, CmpInteractuable>::Iterator it(tabla);
          it.has_current(); it.next()) {
-        resultado.push_back(it.get_current());
+        resultado.append(it.get_current());
     }
     return resultado;
 }

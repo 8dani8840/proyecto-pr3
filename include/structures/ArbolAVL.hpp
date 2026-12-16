@@ -2,7 +2,7 @@
 #define ARBOL_AVL_HPP
 
 #include "game/Pista.hpp"
-#include <vector>
+#include <array.hpp>
 #include <string>
 #include <avltree.hpp>
 
@@ -32,8 +32,8 @@ public:
     bool eliminar(int id);
     Pista* buscar(int id);
 
-    std::vector<Pista> obtenerOrdenado() const;
-    std::vector<Pista> filtrarPorCategoria(const std::string& categoria) const;
+    Designar::DynArray<Pista> obtenerOrdenado() const;
+    Designar::DynArray<Pista> filtrarPorCategoria(const std::string& categoria) const;
 
     int getTotalPistas() const { return static_cast<int>(arbol.size()); }
     bool estaVacio() const { return arbol.is_empty(); }

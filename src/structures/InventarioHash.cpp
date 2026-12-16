@@ -44,12 +44,11 @@ int InventarioHash::contarObjetos() const {
     return static_cast<int>(tabla.size());
 }
 
-std::vector<ObjetoInventario> InventarioHash::obtenerTodos() const {
-    std::vector<ObjetoInventario> resultado;
-    resultado.reserve(tabla.size());
+Designar::DynArray<ObjetoInventario> InventarioHash::obtenerTodos() const {
+    Designar::DynArray<ObjetoInventario> resultado;
     for (typename Designar::SeparateChainingHashTable<ObjetoInventario, CmpObjeto>::Iterator it(tabla);
          it.has_current(); it.next()) {
-        resultado.push_back(it.get_current());
+        resultado.append(it.get_current());
     }
     return resultado;
 }

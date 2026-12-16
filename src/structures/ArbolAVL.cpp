@@ -24,23 +24,22 @@ Pista* ArbolAVL::buscar(int id) {
     return arbol.search(dummy);
 }
 
-std::vector<Pista> ArbolAVL::obtenerOrdenado() const {
-    std::vector<Pista> resultado;
-    resultado.reserve(arbol.size());
+Designar::DynArray<Pista> ArbolAVL::obtenerOrdenado() const {
+    Designar::DynArray<Pista> resultado;
     for (typename Designar::AVLTree<Pista, CmpPista>::InorderIterator it(arbol);
          it.has_current(); it.next()) {
-        resultado.push_back(it.get_current());
+        resultado.append(it.get_current());
     }
     return resultado;
 }
 
-std::vector<Pista> ArbolAVL::filtrarPorCategoria(const std::string& categoria) const {
-    std::vector<Pista> resultado;
+Designar::DynArray<Pista> ArbolAVL::filtrarPorCategoria(const std::string& categoria) const {
+    Designar::DynArray<Pista> resultado;
     for (typename Designar::AVLTree<Pista, CmpPista>::InorderIterator it(arbol);
          it.has_current(); it.next()) {
         const auto& p = it.get_current();
         if (categoriaAString(p.categoria) == categoria) {
-            resultado.push_back(p);
+            resultado.append(p);
         }
     }
     return resultado;

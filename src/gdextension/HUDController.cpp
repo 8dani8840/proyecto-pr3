@@ -1,17 +1,31 @@
 #include "HUDController.hpp"
 #include "GameBridge.hpp"
+#include "VisorPistasController.hpp"
+#include <godot_cpp/classes/center_container.hpp>
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/input_event_key.hpp>
+#include <godot_cpp/classes/input_event_mouse_button.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/style_box_flat.hpp>
 #include <godot_cpp/classes/tree_item.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/callable.hpp>
+#include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
+#include <godot_cpp/variant/vector2.hpp>
 
 using namespace godot;
 
 HUDController::HUDController() {
     this->main_menu_scene_path = String("res://scenes/MainScene.tscn");
+    this->map_scene_path = String("res://scenes/MapaNivel.tscn");
     this->active_clue_filter = String("");
+    this->boton_usar_linterna = nullptr;
+    this->boton_usar_llave = nullptr;
+    this->pila_estados_pausa.clear();
+    this->botones_menu_pausa.clear();
+    this->overlay_pausa = nullptr;
+    this->panel_pausa = nullptr;
 }
 
 #define BIND_NODE_PATH_PROP(NAME)                                                      \
@@ -28,6 +42,7 @@ void HUDController::_bind_methods() {
     BIND_NODE_PATH_PROP(inventory_panel_path);
     BIND_NODE_PATH_PROP(inventory_toggle_button_path);
     BIND_NODE_PATH_PROP(inventory_grid_path);
+    BIND_NODE_PATH_PROP(visor_pistas_path);
     BIND_NODE_PATH_PROP(clue_panel_path);
     BIND_NODE_PATH_PROP(clue_toggle_button_path);
     BIND_NODE_PATH_PROP(clue_tree_path);
@@ -45,6 +60,11 @@ void HUDController::_bind_methods() {
     ClassDB::bind_method(D_METHOD("get_main_menu_scene_path"), &HUDController::get_main_menu_scene_path);
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "main_menu_scene_path"),
                  "set_main_menu_scene_path", "get_main_menu_scene_path");
+
+    ClassDB::bind_method(D_METHOD("set_map_scene_path", "path"), &HUDController::set_map_scene_path);
+    ClassDB::bind_method(D_METHOD("get_map_scene_path"), &HUDController::get_map_scene_path);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "map_scene_path"),
+                 "set_map_scene_path", "get_map_scene_path");
 
     // Métodos públicos
     ClassDB::bind_method(D_METHOD("refresh_all"), &HUDController::refresh_all);
@@ -71,10 +91,27 @@ void HUDController::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_decision_pressed", "id_destino"), &HUDController::_on_decision_pressed);
     ClassDB::bind_method(D_METHOD("_on_inventory_item_pressed", "key", "desc"),
                          &HUDController::_on_inventory_item_pressed);
+    ClassDB::bind_method(D_METHOD("_on_usar_linterna_pressed"),
+                         &HUDController::_on_usar_linterna_pressed);
+    ClassDB::bind_method(D_METHOD("_on_usar_llave_pressed"),
+                         &HUDController::_on_usar_llave_pressed);
     ClassDB::bind_method(D_METHOD("_on_clue_tree_item_activated"), &HUDController::_on_clue_tree_item_activated);
     ClassDB::bind_method(D_METHOD("_on_next_alert_pressed"), &HUDController::_on_next_alert_pressed);
     ClassDB::bind_method(D_METHOD("_on_reset_pressed"), &HUDController::_on_reset_pressed);
     ClassDB::bind_method(D_METHOD("_on_main_menu_pressed"), &HUDController::_on_main_menu_pressed);
+
+    ClassDB::bind_method(D_METHOD("abrir_menu_pausa"), &HUDController::abrir_menu_pausa);
+    ClassDB::bind_method(D_METHOD("cerrar_menu_pausa"), &HUDController::cerrar_menu_pausa);
+    ClassDB::bind_method(D_METHOD("esta_en_pausa"), &HUDController::esta_en_pausa);
+    ClassDB::bind_method(D_METHOD("_on_pausa_reanudar_pressed"), &HUDController::_on_pausa_reanudar_pressed);
+    ClassDB::bind_method(D_METHOD("_on_pausa_ir_mapa_pressed"), &HUDController::_on_pausa_ir_mapa_pressed);
+    ClassDB::bind_method(D_METHOD("_on_pausa_ir_menu_principal_pressed"), &HUDController::_on_pausa_ir_menu_principal_pressed);
+
+    // Señales emitidas al pulsar "Usar linterna" o "Usar llave" desde el Inventario
+    ADD_SIGNAL(MethodInfo("linterna_usada"));
+    ADD_SIGNAL(MethodInfo("llave_usada"));
+    // Señal emitida al abrir o cerrar el menú de pausa (true = pausado, false = reanudado)
+    ADD_SIGNAL(MethodInfo("pausa_cambiada", PropertyInfo(Variant::BOOL, "en_pausa")));
 }
 
 #undef BIND_NODE_PATH_PROP
@@ -100,6 +137,12 @@ void HUDController::_ready() {
     if (Engine::get_singleton()->is_editor_hint()) {
         return;
     }
+
+    // El contenedor raíz HUD debe dejar pasar clics donde no haya botones/paneles
+    // y usar PROCESS_MODE_ALWAYS para que el menú de pausa siga respondiendo
+    // mientras SceneTree::set_pause(true) congela la escena y la IA del monstruo.
+    set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
+    set_process_mode(Node::PROCESS_MODE_ALWAYS);
 
     // Conectar señales de GameBridge
     GameBridge* bridge = resolve_bridge();
@@ -149,7 +192,106 @@ void HUDController::_ready() {
         }
     }
 
+    // Ocultar paneles de Inventario, Pistas y Sospechosos al entrar a la habitación,
+    // asegurando que su contenedor padre (PanelsHBox) permanezca visible y con MOUSE_FILTER_IGNORE.
+    if (!inventory_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(inventory_panel_path))) {
+            if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+                padre->set_visible(true);
+                padre->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
+            }
+            panel->set_visible(false);
+        }
+    }
+    if (!clue_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(clue_panel_path))) {
+            if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+                padre->set_visible(true);
+                padre->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
+            }
+            panel->set_visible(false);
+        }
+    }
+    if (!suspects_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(suspects_panel_path))) {
+            if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+                padre->set_visible(true);
+                padre->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
+            }
+            panel->set_visible(false);
+        }
+    }
+    if (!suspects_label_path.is_empty()) {
+        if (Control* lbl = Object::cast_to<Control>(get_node_or_null(suspects_label_path))) {
+            lbl->set_visible(true);
+        }
+    }
+
     refresh_all();
+}
+
+void HUDController::_unhandled_input(const Ref<InputEvent>& event) {
+    if (Engine::get_singleton()->is_editor_hint() || event.is_null()) {
+        return;
+    }
+
+    // Tecla ESC: cierra el menú de pausa si está abierto, o lo abre si no hay modal de pista activo
+    Ref<InputEventKey> key = event;
+    if (key.is_valid() && key->is_pressed() && !key->is_echo() && key->get_keycode() == KEY_ESCAPE) {
+        if (esta_en_pausa()) {
+            cerrar_menu_pausa();
+            return;
+        }
+        bool modal_pista_abierto = false;
+        if (!visor_pistas_path.is_empty()) {
+            if (VisorPistasController* visor =
+                    Object::cast_to<VisorPistasController>(get_node_or_null(visor_pistas_path))) {
+                modal_pista_abierto = visor->esta_modal_abierto();
+            }
+        }
+        if (!modal_pista_abierto) {
+            abrir_menu_pausa();
+            return;
+        }
+    }
+
+    // Si estamos en pausa, no cerramos paneles por clic externo
+    if (esta_en_pausa()) {
+        return;
+    }
+
+    // Si el jugador hace clic izquierdo fuera de los paneles abiertos de Inventario o Pistas,
+    // los cerramos automáticamente (además de poder cerrarlos volviendo a pulsar su botón).
+    Ref<InputEventMouseButton> mb = event;
+    if (mb.is_null() || !mb->is_pressed() || mb->get_button_index() != MOUSE_BUTTON_LEFT) {
+        return;
+    }
+
+    Vector2 pos_clic = mb->get_global_position();
+
+    if (!inventory_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(inventory_panel_path))) {
+            if (panel->is_visible() && !panel->get_global_rect().has_point(pos_clic)) {
+                panel->set_visible(false);
+            }
+        }
+    }
+
+    if (!clue_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(clue_panel_path))) {
+            if (panel->is_visible() && !panel->get_global_rect().has_point(pos_clic)) {
+                panel->set_visible(false);
+            }
+        }
+    }
+
+    if (!suspects_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(suspects_panel_path))) {
+            if (panel->is_visible() && !panel->get_global_rect().has_point(pos_clic)) {
+                panel->set_visible(false);
+            }
+        }
+    }
 }
 
 void HUDController::refresh_all() {
@@ -232,7 +374,7 @@ void HUDController::refresh_clues() {
         if (Tree* tree = Object::cast_to<Tree>(get_node_or_null(clue_tree_path))) {
             tree->clear();
             TreeItem* root = tree->create_item();
-            root->set_text(0, String("Expediente de Pistas (AVL)"));
+            root->set_text(0, String("Pistas"));
 
             for (int i = 0; i < clues.size(); ++i) {
                 Dictionary d = clues[i];
@@ -359,10 +501,17 @@ void HUDController::_on_game_over_reached(const String& ending_title) {
 void HUDController::_on_toggle_inventory() {
     if (inventory_panel_path.is_empty()) return;
     if (Control* panel = Object::cast_to<Control>(get_node_or_null(inventory_panel_path))) {
+        // Garantizamos que el contenedor padre (PanelsHBox) esté visible al desplegar
+        if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+            padre->set_visible(true);
+        }
         bool next_vis = !panel->is_visible();
         panel->set_visible(next_vis);
         if (next_vis) {
             refresh_inventory();
+            panel->move_to_front();
+        } else {
+            ocultar_opcion_usar_linterna();
         }
     }
 }
@@ -370,10 +519,22 @@ void HUDController::_on_toggle_inventory() {
 void HUDController::_on_toggle_clues() {
     if (clue_panel_path.is_empty()) return;
     if (Control* panel = Object::cast_to<Control>(get_node_or_null(clue_panel_path))) {
+        // Garantizamos que el contenedor padre (PanelsHBox) esté visible al desplegar
+        if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+            padre->set_visible(true);
+        }
         bool next_vis = !panel->is_visible();
         panel->set_visible(next_vis);
         if (next_vis) {
             refresh_clues();
+            // Refrescamos también las pistas visuales del AVLTree de DeSiGNAR en VisorPistasController
+            if (!visor_pistas_path.is_empty()) {
+                if (VisorPistasController* visor =
+                        Object::cast_to<VisorPistasController>(get_node_or_null(visor_pistas_path))) {
+                    visor->refrescar_lista_pistas();
+                }
+            }
+            panel->move_to_front();
         }
     }
 }
@@ -381,10 +542,20 @@ void HUDController::_on_toggle_clues() {
 void HUDController::_on_toggle_suspects() {
     if (suspects_panel_path.is_empty()) return;
     if (Control* panel = Object::cast_to<Control>(get_node_or_null(suspects_panel_path))) {
+        // Garantizamos que el contenedor padre (PanelsHBox) y el Label interno estén visibles
+        if (Control* padre = Object::cast_to<Control>(panel->get_parent())) {
+            padre->set_visible(true);
+        }
+        if (!suspects_label_path.is_empty()) {
+            if (Control* lbl = Object::cast_to<Control>(get_node_or_null(suspects_label_path))) {
+                lbl->set_visible(true);
+            }
+        }
         bool next_vis = !panel->is_visible();
         panel->set_visible(next_vis);
         if (next_vis) {
             refresh_suspects();
+            panel->move_to_front();
         }
     }
 }
@@ -395,7 +566,171 @@ void HUDController::_on_decision_pressed(int id_destino) {
     }
 }
 
+void HUDController::mostrar_opcion_usar_linterna() {
+    if (this->boton_usar_linterna == nullptr) {
+        // Creamos el botón "Usar linterna" directamente dentro del panel de Inventario
+        Node* destino = nullptr;
+        if (!this->inventory_grid_path.is_empty()) {
+            if (Node* grid = get_node_or_null(this->inventory_grid_path)) {
+                destino = grid->get_parent();
+            }
+        }
+        if (destino == nullptr) {
+            destino = this;
+        }
+
+        this->boton_usar_linterna = memnew(Button);
+        this->boton_usar_linterna->set_text(String("Usar linterna"));
+        this->boton_usar_linterna->set_focus_mode(Control::FOCUS_NONE);
+        this->boton_usar_linterna->add_theme_font_size_override("font_size", 16);
+        this->boton_usar_linterna->add_theme_color_override("font_color", Color(1.0f, 0.72f, 1.0f, 1.0f));
+        this->boton_usar_linterna->connect("pressed", Callable(this, "_on_usar_linterna_pressed"));
+        destino->add_child(this->boton_usar_linterna);
+    }
+    this->boton_usar_linterna->set_visible(true);
+}
+
+void HUDController::ocultar_opcion_usar_linterna() {
+    if (this->boton_usar_linterna != nullptr) {
+        this->boton_usar_linterna->set_visible(false);
+    }
+}
+
+void HUDController::mostrar_opcion_usar_llave() {
+    if (this->boton_usar_llave == nullptr) {
+        Node* destino = nullptr;
+        if (!this->inventory_grid_path.is_empty()) {
+            if (Node* grid = get_node_or_null(this->inventory_grid_path)) {
+                destino = grid->get_parent();
+            }
+        }
+        if (destino == nullptr) {
+            destino = this;
+        }
+
+        this->boton_usar_llave = memnew(Button);
+        this->boton_usar_llave->set_text(String("Usar llave"));
+        this->boton_usar_llave->set_focus_mode(Control::FOCUS_NONE);
+        this->boton_usar_llave->add_theme_font_size_override("font_size", 16);
+        this->boton_usar_llave->add_theme_color_override("font_color", Color(0.98f, 0.85f, 0.45f, 1.0f));
+        this->boton_usar_llave->connect("pressed", Callable(this, "_on_usar_llave_pressed"));
+        destino->add_child(this->boton_usar_llave);
+    }
+    this->boton_usar_llave->set_visible(true);
+}
+
+void HUDController::ocultar_opcion_usar_llave() {
+    if (this->boton_usar_llave != nullptr) {
+        this->boton_usar_llave->set_visible(false);
+    }
+}
+
+void HUDController::_on_usar_llave_pressed() {
+    ocultar_opcion_usar_llave();
+
+    if (!this->inventory_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(this->inventory_panel_path))) {
+            panel->set_visible(false);
+        }
+    }
+    if (!this->visor_pistas_path.is_empty()) {
+        if (VisorPistasController* visor =
+                Object::cast_to<VisorPistasController>(get_node_or_null(this->visor_pistas_path))) {
+            visor->ocultar_modal();
+        }
+    }
+
+    if (GameBridge* bridge = resolve_bridge()) {
+        bridge->use_item(String("llave"));
+    }
+
+    // Notificamos a la habitación activa (ej. Habitacion4Controller) que se usó la llave
+    emit_signal("llave_usada");
+}
+
+void HUDController::_on_usar_linterna_pressed() {
+    ocultar_opcion_usar_linterna();
+
+    // Cerramos el panel de Inventario y cualquier modal abierto para volver a explorar
+    if (!this->inventory_panel_path.is_empty()) {
+        if (Control* panel = Object::cast_to<Control>(get_node_or_null(this->inventory_panel_path))) {
+            panel->set_visible(false);
+        }
+    }
+    if (!this->visor_pistas_path.is_empty()) {
+        if (VisorPistasController* visor =
+                Object::cast_to<VisorPistasController>(get_node_or_null(this->visor_pistas_path))) {
+            visor->ocultar_modal();
+        }
+    }
+
+    if (GameBridge* bridge = resolve_bridge()) {
+        bridge->use_item(String("linterna"));
+    }
+
+    // Notificamos a la habitación activa (ej. Habitacion3Controller) que la linterna LED fue activada
+    emit_signal("linterna_usada");
+}
+
 void HUDController::_on_inventory_item_pressed(const String& key, const String& desc) {
+    // Al pulsar "linterna" en Inventario, aparece la opción "Usar linterna"
+    if (key == String("linterna")) {
+        ocultar_opcion_usar_llave();
+        mostrar_opcion_usar_linterna();
+        if (!alert_label_path.is_empty()) {
+            if (Label* lbl = Object::cast_to<Label>(get_node_or_null(alert_label_path))) {
+                lbl->set_text(String("Pulsa 'Usar linterna' para encender la luz LED."));
+            }
+        }
+        return;
+    }
+
+    // Al pulsar "llave" en Inventario, mostramos su imagen y habilitamos "Usar llave"
+    if (key == String("llave")) {
+        ocultar_opcion_usar_linterna();
+        mostrar_opcion_usar_llave();
+        if (!visor_pistas_path.is_empty()) {
+            if (VisorPistasController* visor =
+                    Object::cast_to<VisorPistasController>(get_node_or_null(visor_pistas_path))) {
+                visor->mostrar_modal_imagen(
+                    String("res://assets/llave.png"),
+                    String("Llave"),
+                    desc + String(" (Cierra esta vista y pulsa 'Usar llave' en Inventario frente al cofre).")
+                );
+            }
+        }
+        if (!alert_label_path.is_empty()) {
+            if (Label* lbl = Object::cast_to<Label>(get_node_or_null(alert_label_path))) {
+                lbl->set_text(String("Pulsa 'Usar llave' en el Inventario cuando estés frente al cofre."));
+            }
+        }
+        return;
+    }
+
+    ocultar_opcion_usar_linterna();
+    ocultar_opcion_usar_llave();
+
+    if (!visor_pistas_path.is_empty()) {
+        if (VisorPistasController* visor = Object::cast_to<VisorPistasController>(get_node_or_null(visor_pistas_path))) {
+            if (key == String("aviso")) {
+                visor->mostrar_modal_imagen(
+                    String("res://assets/aviso.png"),
+                    String("Aviso"),
+                    desc
+                );
+                return;
+            }
+            if (key == String("oportunidad") || key == String("oportunidad_hab2")) {
+                visor->mostrar_modal_imagen(
+                    String("res://assets/oportunidad.png"),
+                    String("Oportunidad"),
+                    desc
+                );
+                return;
+            }
+        }
+    }
+
     if (GameBridge* bridge = resolve_bridge()) {
         bridge->use_item(key);
     }
@@ -434,9 +769,144 @@ void HUDController::_on_reset_pressed() {
     }
 }
 
-void HUDController::_on_main_menu_pressed() {
+void HUDController::construir_menu_pausa_si_es_necesario() {
+    if (this->overlay_pausa != nullptr) {
+        return;
+    }
+
+    this->botones_menu_pausa.clear();
+
+    // 1. Fondo semitransparente a pantalla completa que bloquea interacciones detrás
+    this->overlay_pausa = memnew(ColorRect);
+    this->overlay_pausa->set_name("OverlayMenuPausa");
+    this->overlay_pausa->set_anchors_preset(Control::PRESET_FULL_RECT);
+    this->overlay_pausa->set_color(Color(0.02f, 0.02f, 0.04f, 0.78f));
+    this->overlay_pausa->set_mouse_filter(Control::MOUSE_FILTER_STOP);
+    this->overlay_pausa->set_process_mode(Node::PROCESS_MODE_ALWAYS);
+    this->overlay_pausa->set_visible(false);
+    add_child(this->overlay_pausa);
+
+    // 2. Contenedor centrado para la tarjeta del menú de pausa
+    CenterContainer* centro = memnew(CenterContainer);
+    centro->set_anchors_preset(Control::PRESET_FULL_RECT);
+    centro->set_mouse_filter(Control::MOUSE_FILTER_PASS);
+    this->overlay_pausa->add_child(centro);
+
+    this->panel_pausa = memnew(PanelContainer);
+    this->panel_pausa->set_custom_minimum_size(Vector2(340.0f, 250.0f));
+    Ref<StyleBoxFlat> estilo;
+    estilo.instantiate();
+    estilo->set_bg_color(Color(0.07f, 0.06f, 0.10f, 0.96f));
+    estilo->set_border_color(Color(0.76f, 0.58f, 0.30f, 1.0f));
+    estilo->set_border_width_all(3);
+    estilo->set_corner_radius_all(10);
+    estilo->set_content_margin_all(22.0f);
+    this->panel_pausa->add_theme_stylebox_override("panel", estilo);
+    centro->add_child(this->panel_pausa);
+
+    VBoxContainer* vbox = memnew(VBoxContainer);
+    vbox->add_theme_constant_override("separation", 14);
+    this->panel_pausa->add_child(vbox);
+
+    Label* titulo = memnew(Label);
+    titulo->set_text(String("Pausa"));
+    titulo->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
+    titulo->add_theme_font_size_override("font_size", 24);
+    titulo->add_theme_color_override("font_color", Color(0.98f, 0.86f, 0.52f, 1.0f));
+    vbox->add_child(titulo);
+
+    // 3. Opciones exactas almacenadas en Designar::DynArray<Button*> (cero std::vector)
+    Button* btn_reanudar = memnew(Button);
+    btn_reanudar->set_text(String("Reanudar"));
+    btn_reanudar->set_custom_minimum_size(Vector2(0.0f, 40.0f));
+    btn_reanudar->set_focus_mode(Control::FOCUS_NONE);
+    btn_reanudar->connect("pressed", Callable(this, "_on_pausa_reanudar_pressed"));
+    vbox->add_child(btn_reanudar);
+    this->botones_menu_pausa.append(btn_reanudar);
+
+    Button* btn_mapa = memnew(Button);
+    btn_mapa->set_text(String("Ir a mapa"));
+    btn_mapa->set_custom_minimum_size(Vector2(0.0f, 40.0f));
+    btn_mapa->set_focus_mode(Control::FOCUS_NONE);
+    btn_mapa->connect("pressed", Callable(this, "_on_pausa_ir_mapa_pressed"));
+    vbox->add_child(btn_mapa);
+    this->botones_menu_pausa.append(btn_mapa);
+
+    Button* btn_menu = memnew(Button);
+    btn_menu->set_text(String("Volver a menú principal"));
+    btn_menu->set_custom_minimum_size(Vector2(0.0f, 40.0f));
+    btn_menu->set_focus_mode(Control::FOCUS_NONE);
+    btn_menu->connect("pressed", Callable(this, "_on_pausa_ir_menu_principal_pressed"));
+    vbox->add_child(btn_menu);
+    this->botones_menu_pausa.append(btn_menu);
+}
+
+void HUDController::abrir_menu_pausa() {
+    construir_menu_pausa_si_es_necesario();
+    if (esta_en_pausa()) {
+        return;
+    }
+
+    // Apilamos el estado "PAUSA" en Designar::DynStack
+    this->pila_estados_pausa.push("PAUSA");
+
+    if (this->overlay_pausa != nullptr) {
+        this->overlay_pausa->set_visible(true);
+        this->overlay_pausa->move_to_front();
+    }
+
+    // Congelamos el árbol de escena (jugador, monstruo y temporizadores) hasta pulsar Reanudar
+    if (SceneTree* tree = get_tree()) {
+        tree->set_pause(true);
+    }
+    emit_signal("pausa_cambiada", true);
+}
+
+void HUDController::cerrar_menu_pausa() {
+    if (!this->pila_estados_pausa.is_empty()) {
+        this->pila_estados_pausa.pop();
+    }
+    if (this->overlay_pausa != nullptr) {
+        this->overlay_pausa->set_visible(false);
+    }
+    if (SceneTree* tree = get_tree()) {
+        tree->set_pause(false);
+    }
+    emit_signal("pausa_cambiada", false);
+}
+
+bool HUDController::esta_en_pausa() const {
+    return !this->pila_estados_pausa.is_empty();
+}
+
+void HUDController::_on_pausa_reanudar_pressed() {
+    cerrar_menu_pausa();
+}
+
+void HUDController::_on_pausa_ir_mapa_pressed() {
+    cerrar_menu_pausa();
+    if (GameBridge* bridge = resolve_bridge()) {
+        bridge->set_current_room_id(0);
+    }
     SceneTree* tree = get_tree();
-    if (tree != nullptr && !main_menu_scene_path.is_empty()) {
-        tree->change_scene_to_file(main_menu_scene_path);
+    if (tree != nullptr && !this->map_scene_path.is_empty()) {
+        tree->change_scene_to_file(this->map_scene_path);
+    }
+}
+
+void HUDController::_on_pausa_ir_menu_principal_pressed() {
+    cerrar_menu_pausa();
+    SceneTree* tree = get_tree();
+    if (tree != nullptr && !this->main_menu_scene_path.is_empty()) {
+        tree->change_scene_to_file(this->main_menu_scene_path);
+    }
+}
+
+void HUDController::_on_main_menu_pressed() {
+    // Ya NO saca directamente al menú principal: alterna el menú/overlay de pausa
+    if (esta_en_pausa()) {
+        cerrar_menu_pausa();
+    } else {
+        abrir_menu_pausa();
     }
 }

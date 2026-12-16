@@ -1,6 +1,5 @@
 ﻿#include "structures/GestorEscenas.hpp"
 #include <iostream>
-#include <algorithm>
 
 GestorEscenas::GestorEscenas()
     : tablaEscenas(32, CmpEscena(), &GestorEscenas::hashEscena), escenaActual(0) {}
@@ -18,11 +17,16 @@ const RegistroEscena* GestorEscenas::buscarRegistro(int id) const {
 }
 
 bool GestorEscenas::cumpleCondicion(const std::string& condicion,
-                                    const std::vector<std::string>& inventarioClaves) {
+                                    const Designar::DynArray<std::string>& inventarioClaves) {
     if (condicion.empty()) {
         return true;
     }
-    return std::find(inventarioClaves.begin(), inventarioClaves.end(), condicion) != inventarioClaves.end();
+    for (Designar::nat_t i = 0; i < inventarioClaves.size(); ++i) {
+        if (inventarioClaves[i] == condicion) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void GestorEscenas::agregarNodo(const NodoNarrativo& nodo) {
@@ -46,9 +50,9 @@ NodoNarrativo* GestorEscenas::getNodo(int id) {
     return (reg != nullptr) ? &reg->escena : nullptr;
 }
 
-std::vector<AristaDecision> GestorEscenas::getDecisiones(
-    int id, const std::vector<std::string>& inventarioClaves) const {
-    std::vector<AristaDecision> disponibles;
+Designar::DynArray<AristaDecision> GestorEscenas::getDecisiones(
+    int id, const Designar::DynArray<std::string>& inventarioClaves) const {
+    Designar::DynArray<AristaDecision> disponibles;
     const RegistroEscena* reg = buscarRegistro(id);
     if (reg == nullptr) {
         return disponibles;
@@ -56,14 +60,14 @@ std::vector<AristaDecision> GestorEscenas::getDecisiones(
 
     reg->decisiones.for_each([&](const AristaDecision& decision) {
         if (cumpleCondicion(decision.condicion, inventarioClaves)) {
-            disponibles.push_back(decision);
+            disponibles.append(decision);
         }
     });
 
     return disponibles;
 }
 
-bool GestorEscenas::moverA(int idDestino, const std::vector<std::string>& inventarioClaves) {
+bool GestorEscenas::moverA(int idDestino, const Designar::DynArray<std::string>& inventarioClaves) {
     RegistroEscena* actual = buscarRegistro(escenaActual);
     RegistroEscena* destino = buscarRegistro(idDestino);
     if (actual == nullptr || destino == nullptr) {

@@ -57,7 +57,7 @@ MainWindow::MainWindow(QWidget* parent)
     , timerAlertas(new QTimer(this)) {
 
     ui->setupUi(this);
-    engine->setNombreJugadora("Sofía Ramos");
+    engine->setNombreJugadora("Elara");
 
     // Centrar ventana
     setWindowTitle("Cold Case — La Mansión Blackwood");
@@ -95,7 +95,7 @@ MainWindow::MainWindow(QWidget* parent)
         // Reiniciar el engine con una nueva partida
         delete engine;
         engine = new GameEngine;
-        engine->setNombreJugadora("Sofía Ramos");
+        engine->setNombreJugadora("Elara");
         actualizarEscena();
         actualizarDecisiones();
         refrescarInventario();
@@ -144,7 +144,7 @@ void MainWindow::actualizarEscena() {
     if (escena->esFinale) {
         timerAlertas->stop();
         QString finMsg = escena->id == 5
-            ? "✦ CASO RESUELTO ✦\n\nSofía Ramos cierra el expediente N° 2004-078.\nLa verdad sobre Eleanor Blackwood sale a la luz."
+            ? "✦ CASO RESUELTO ✦\n\nElara cierra el expediente N° 2004-078.\nLa verdad sobre Eleanor Blackwood sale a la luz."
             : "✕ EXPEDIENTE SELLADO ✕\n\nSin pruebas suficientes, el caso regresa al archivo.\nLa oscuridad de la mansión Blackwood permanece.";
         QMessageBox::information(this, "Fin de la Investigación", finMsg);
     }
@@ -165,14 +165,15 @@ void MainWindow::actualizarDecisiones() {
     if (engine->estaTerminado()) return;
 
     auto decisiones = engine->getDecisionesDisponibles();
-    if (decisiones.empty()) {
+    if (decisiones.is_empty()) {
         QLabel* lbl = new QLabel("[ Sin opciones disponibles aún ]");
         lbl->setStyleSheet("color: #555; font-family: 'Courier New'; font-size: 11px; padding: 4px;");
         ui->layoutDecisiones->addWidget(lbl);
         return;
     }
 
-    for (const auto& dec : decisiones) {
+    for (Designar::nat_t i = 0; i < decisiones.size(); ++i) {
+        const auto& dec = decisiones[i];
         QPushButton* btn = new QPushButton("▶  " + qs(dec.textoDecision));
         btn->setProperty("idDestino", dec.idDestino);
         btn->setStyleSheet(R"(
@@ -204,7 +205,8 @@ void MainWindow::refrescarInventario() {
     ui->listaInventario->clear();
     auto objetos = engine->obtenerInventario();
 
-    for (const auto& obj : objetos) {
+    for (Designar::nat_t i = 0; i < objetos.size(); ++i) {
+        const auto& obj = objetos[i];
         QString texto = QString("[%1]  %2%3")
             .arg(qs(obj.clave))
             .arg(qs(obj.nombre))
@@ -229,7 +231,7 @@ void MainWindow::actualizarExpediente() {
     ui->listaExpediente->clear();
     int idx = ui->comboCategoria->currentIndex();
 
-    std::vector<Pista> pistas;
+    Designar::DynArray<Pista> pistas;
     if (idx == 0) {
         pistas = engine->obtenerExpediente();
     } else {
@@ -238,7 +240,8 @@ void MainWindow::actualizarExpediente() {
         pistas = engine->filtrarPistasPorCategoria(cats[idx]);
     }
 
-    for (const auto& p : pistas) {
+    for (Designar::nat_t i = 0; i < pistas.size(); ++i) {
+        const auto& p = pistas[i];
         QString texto = QString("%1[ID:%2]  %3")
             .arg(iconoPista(p.categoria))
             .arg(p.id)
@@ -255,7 +258,8 @@ void MainWindow::actualizarHistorial() {
     ui->listaHistorial->clear();
     auto eventos = engine->obtenerHistorialReciente(30);
 
-    for (const auto& e : eventos) {
+    for (Designar::nat_t i = 0; i < eventos.size(); ++i) {
+        const auto& e = eventos[i];
         QString texto = iconoEvento(e.tipo) + qs(e.descripcion);
         QListWidgetItem* item = new QListWidgetItem(texto);
         item->setForeground(QColor(colorEvento(e.tipo)));

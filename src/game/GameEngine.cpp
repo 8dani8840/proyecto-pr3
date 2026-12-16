@@ -8,7 +8,7 @@
 
 GameEngine::GameEngine() {
     this->proximoIdPista = 1;
-    this->nombreJugadora = "Sofía Ramos";
+    this->nombreJugadora = "Elara";
     this->textoIntroduccion =
         "Muchas muertes se han registrado aquí y nunca me importaron, pero hoy descubriré la verdad detrás de la muerte de Eleanor.\n"
         "Debí investigar este lugar antes… mucho antes de que la oscuridad viniera por los míos.";
@@ -28,6 +28,10 @@ void GameEngine::reiniciar() {
     narrativa.limpiar();
     interactuables.limpiar();
     sospechosos.limpiar();
+    progresoHabitaciones.reiniciar();
+    gestorPoderes.limpiar();
+    // En cada reinicio de partida rotamos automáticamente al siguiente culpable
+    casoRotativo.rotarCulpable();
     this->proximoIdPista = 1;
     this->juegoTerminado = false;
 
@@ -42,7 +46,7 @@ void GameEngine::reiniciar() {
 void GameEngine::inicializarNarrativa() {
     // =========================================================
     // NARRATIVA: "ByteLock — La Mansión Blackwood"
-    // La investigadora Sofía Ramos reabre un caso de hace 20
+    // La investigadora Elara reabre un caso de hace 20
     // años: la desaparición de Eleanor Blackwood.
     // =========================================================
 
@@ -103,13 +107,13 @@ void GameEngine::inicializarNarrativa() {
 
     registrarAccion(TipoEvento::SISTEMA, "Motor de juego inicializado.");
     registrarAccion(TipoEvento::ALERTA,
-        "Sofía Ramos abre el expediente N° 2004-078. La mansión Blackwood "
+        "Elara abre el expediente N° 2004-078. La mansión Blackwood "
         "guarda secretos que nadie quiso revelar.");
 }
 
 void GameEngine::inicializarInventarioInicial() {
-    inventario.insertar("linterna", "Linterna Táctica",
-                        "Ilumina zonas oscuras. Indispensable en el sótano.");
+    // Eliminamos la linterna por defecto: ahora "foco" (linterna) se encuentra
+    // escondida en habitacion2 y se añade al inventario al pasar sobre ella.
     inventario.insertar("expediente_2004", "Expediente #2004-078",
                         "El caso original. Contiene fotos y declaraciones contradictorias.");
 }
@@ -263,9 +267,9 @@ void GameEngine::inicializarInteractuables() {
         ObjetoInteractuable obj;
         obj.id = "gargola_muro";
         obj.nombre = "Gárgola de piedra";
-        obj.descripcion = "Bajo la base de la gárgola encuentras una nota doblada con las iniciales F, E, D y K junto a la hora exacta del crimen.";
+        obj.descripcion = "Bajo la base de la gárgola encuentras una nota doblada con las iniciales K, A y D junto a la hora exacta del crimen.";
         obj.otorgaPistaTitulo = "Nota oculta bajo la gárgola";
-        obj.otorgaPistaDesc = "Contiene las iniciales de los cuatro sospechosos: Freya, Elara, Damian y Kael.";
+        obj.otorgaPistaDesc = "Contiene las iniciales de los tres sospechosos: Kael, Alice y Damián.";
         obj.otorgaPistaCat = CategoriaPista::DOCUMENTAL;
         obj.unSoloUso = true;
         interactuables.registrar(obj);
@@ -274,9 +278,9 @@ void GameEngine::inicializarInteractuables() {
         ObjetoInteractuable obj;
         obj.id = "libros_suelo";
         obj.nombre = "Libros antiguos del suelo";
-        obj.descripcion = "Entre los tomos polvorientos hallas un registro que confirma la presencia de Freya, Elara, Damian y Kael en la mansión esa noche.";
+        obj.descripcion = "Entre los tomos polvorientos hallas un registro que confirma la presencia de Kael, Alice y Damián en la mansión esa noche.";
         obj.otorgaPistaTitulo = "Registro de visitantes";
-        obj.otorgaPistaDesc = "Confirma que los cuatro sospechosos estuvieron en la mansión la noche de la muerte de Eleanor.";
+        obj.otorgaPistaDesc = "Confirma que los tres sospechosos estuvieron en la mansión la noche de la muerte de Eleanor.";
         obj.otorgaPistaCat = CategoriaPista::TESTIMONIAL;
         obj.unSoloUso = true;
         interactuables.registrar(obj);
@@ -284,14 +288,32 @@ void GameEngine::inicializarInteractuables() {
 }
 
 void GameEngine::inicializarSospechosos() {
+    // 1. Kael (Limpieza / Cerraduras)
     sospechosos.registrar(Sospechoso(
-        "freya", "Freya", "Sonríe como si ya conociera el final."));
+        "kael",
+        "Kael",
+        "Limpieza / Cerraduras",
+        "Limpiaba y revisaba una cerradura dañada. En esta casa pasan cosas extrañas, quizá paranormales.",
+        "Conoce cada rincón y mecanismo; menciona sucesos extraños."
+    ));
+
+    // 2. Alice (Prima)
     sospechosos.registrar(Sospechoso(
-        "elara", "Elara", "Finge fragilidad, pero siempre está cerca de la tragedia."));
+        "alice",
+        "Alice",
+        "Prima",
+        "Estuve en la biblioteca leyendo. No vi nada.",
+        "Prima con quien vivía; atenta a lo que ocurre en la casa."
+    ));
+
+    // 3. Damián (Invitado / Prometido)
     sospechosos.registrar(Sospechoso(
-        "damian", "Damian", "Demasiado sereno; tiene la coartada perfecta."));
-    sospechosos.registrar(Sospechoso(
-        "kael", "Kael", "No habla, pero sus silencios esconden demasiado."));
+        "damian",
+        "Damián",
+        "Invitado / Prometido",
+        "Ya me había acostado a dormir. No supe nada ni hice nada.",
+        "Invitado y prometido de Eleanor; orgulloso y tenso con su compromiso."
+    ));
 }
 
 // ---- Helpers ----
@@ -305,10 +327,11 @@ void GameEngine::registrarAccion(TipoEvento tipo, const std::string& descripcion
     }
 }
 
-std::vector<std::string> GameEngine::obtenerClavesInventario() const {
-    std::vector<std::string> claves;
-    for (const auto& obj : inventario.obtenerTodos()) {
-        claves.push_back(obj.clave);
+Designar::DynArray<std::string> GameEngine::obtenerClavesInventario() const {
+    Designar::DynArray<std::string> claves;
+    Designar::DynArray<ObjetoInventario> objetos = inventario.obtenerTodos();
+    for (Designar::nat_t i = 0; i < objetos.size(); ++i) {
+        claves.append(objetos[i].clave);
     }
     return claves;
 }
@@ -342,7 +365,7 @@ ObjetoInventario* GameEngine::consultarObjeto(const std::string& clave) {
     return inventario.buscar(clave);
 }
 
-std::vector<ObjetoInventario> GameEngine::obtenerInventario() const {
+Designar::DynArray<ObjetoInventario> GameEngine::obtenerInventario() const {
     return inventario.obtenerTodos();
 }
 
@@ -371,11 +394,11 @@ Pista* GameEngine::buscarPista(int id) {
     return expediente.buscar(id);
 }
 
-std::vector<Pista> GameEngine::obtenerExpediente() const {
+Designar::DynArray<Pista> GameEngine::obtenerExpediente() const {
     return expediente.obtenerOrdenado();
 }
 
-std::vector<Pista> GameEngine::filtrarPistasPorCategoria(const std::string& categoria) const {
+Designar::DynArray<Pista> GameEngine::filtrarPistasPorCategoria(const std::string& categoria) const {
     return expediente.filtrarPorCategoria(categoria);
 }
 
@@ -385,7 +408,7 @@ NodoNarrativo* GameEngine::getEscenaActual() {
     return narrativa.getNodo(narrativa.getNodoActual());
 }
 
-std::vector<AristaDecision> GameEngine::getDecisionesDisponibles() const {
+Designar::DynArray<AristaDecision> GameEngine::getDecisionesDisponibles() const {
     return narrativa.getDecisiones(narrativa.getNodoActual(), obtenerClavesInventario());
 }
 
@@ -491,17 +514,35 @@ ResultadoInteraccion GameEngine::interactuarCon(const std::string& id) {
     res.mensaje = obj->descripcion;
     registrarAccion(TipoEvento::ACCION, "Examinado: " + obj->nombre);
     registrarAccion(TipoEvento::ALERTA, obj->descripcion);
+
+    // Actualizar progreso de la habitación correspondiente en DeSiGNAR
+    int habResuelta = 0;
+    int habDesbloqueada = 0;
+    if (progresoHabitaciones.registrarPistaRecolectada(id, &habResuelta, &habDesbloqueada)) {
+        if (habResuelta > 0) {
+            std::string aviso = "¡Has resuelto la Habitación " + std::to_string(habResuelta) + "!";
+            if (habDesbloqueada > 0) {
+                aviso += " Se ha desbloqueado la Habitación " + std::to_string(habDesbloqueada) + " en el mapa.";
+            }
+            registrarAccion(TipoEvento::DESCUBRIMIENTO, aviso);
+        }
+    }
+
     return res;
 }
 
-// ---- Sospechosos (DLList + Tabla Hash DeSiGNAR) ----
+// ---- Sospechosos (DynArray + DLList + Tabla Hash DeSiGNAR) ----
 
-std::vector<Sospechoso> GameEngine::obtenerSospechosos() const {
+const Designar::DynArray<Sospechoso>& GameEngine::obtenerSospechosos() const {
     return sospechosos.obtenerTodos();
 }
 
 const Sospechoso* GameEngine::consultarSospechoso(const std::string& id) const {
     return sospechosos.buscar(id);
+}
+
+const Sospechoso* GameEngine::consultarSospechosoPorIndice(int indice) const {
+    return sospechosos.obtenerPorIndice(indice);
 }
 
 std::string GameEngine::obtenerTextoSospechosos() const {
@@ -516,6 +557,143 @@ std::string GameEngine::getTextoIntroduccion() const {
     return textoIntroduccion;
 }
 
+// ---- Progreso de Habitaciones 1..5 (DeSiGNAR) ----
+
+bool GameEngine::estaHabitacionDesbloqueada(int idHabitacion) const {
+    return progresoHabitaciones.estaDesbloqueada(idHabitacion);
+}
+
+bool GameEngine::estaHabitacionResuelta(int idHabitacion) const {
+    return progresoHabitaciones.estaResuelta(idHabitacion);
+}
+
+const EstadoHabitacion* GameEngine::obtenerEstadoHabitacion(int idHabitacion) const {
+    return progresoHabitaciones.obtenerHabitacion(idHabitacion);
+}
+
+const Designar::DynArray<EstadoHabitacion>& GameEngine::obtenerTodasLasHabitaciones() const {
+    return progresoHabitaciones.obtenerTodas();
+}
+
+int GameEngine::getHabitacionActualId() const {
+    return progresoHabitaciones.getHabitacionActual();
+}
+
+void GameEngine::setHabitacionActualId(int idHabitacion) {
+    progresoHabitaciones.setHabitacionActual(idHabitacion);
+}
+
+ResultadoAccesoHabitacion GameEngine::intentarEntrarHabitacion(int idHabitacion) {
+    ResultadoAccesoHabitacion res = progresoHabitaciones.intentarEntrar(idHabitacion);
+    if (res.permitido) {
+        registrarAccion(TipoEvento::DECISION, res.mensaje);
+    } else {
+        registrarAccion(TipoEvento::ALERTA, res.mensaje);
+    }
+    return res;
+}
+
+bool GameEngine::registrarPistaRequeridaHabitacion(int idHabitacion, const std::string& pistaId) {
+    return progresoHabitaciones.registrarPistaRequerida(idHabitacion, pistaId);
+}
+
+bool GameEngine::registrarPistaHabitacion(const std::string& pistaId, int* outHabitacionResuelta,
+                                          int* outHabitacionDesbloqueada) {
+    int resuelta = 0;
+    int desbloqueada = 0;
+    bool ok = progresoHabitaciones.registrarPistaRecolectada(pistaId, &resuelta, &desbloqueada);
+    if (outHabitacionResuelta != nullptr) {
+        *outHabitacionResuelta = resuelta;
+    }
+    if (outHabitacionDesbloqueada != nullptr) {
+        *outHabitacionDesbloqueada = desbloqueada;
+    }
+    if (ok && resuelta > 0) {
+        std::string aviso = "¡Habitación " + std::to_string(resuelta) + " resuelta!";
+        if (desbloqueada > 0) {
+            aviso += " Habitación " + std::to_string(desbloqueada) + " desbloqueada en el mapa.";
+        }
+        registrarAccion(TipoEvento::DESCUBRIMIENTO, aviso);
+    }
+    return ok;
+}
+
+bool GameEngine::marcarHabitacionResuelta(int idHabitacion, int* outHabitacionDesbloqueada) {
+    int desbloqueada = 0;
+    bool ok = progresoHabitaciones.marcarHabitacionResuelta(idHabitacion, &desbloqueada);
+    if (outHabitacionDesbloqueada != nullptr) {
+        *outHabitacionDesbloqueada = desbloqueada;
+    }
+    if (ok) {
+        std::string aviso = "¡Habitación " + std::to_string(idHabitacion) + " marcada como resuelta!";
+        if (desbloqueada > 0) {
+            aviso += " Ahora puedes acceder a la Habitación " + std::to_string(desbloqueada) + ".";
+        }
+        registrarAccion(TipoEvento::DESCUBRIMIENTO, aviso);
+    }
+    return ok;
+}
+
+bool GameEngine::hayMensajesMapa() const {
+    return progresoHabitaciones.hayMensajesMapa();
+}
+
+std::string GameEngine::extraerMensajeMapa() {
+    return progresoHabitaciones.extraerMensajeMapa();
+}
+
+Designar::DynArray<int> GameEngine::obtenerHistorialHabitaciones(int maxElementos) const {
+    return progresoHabitaciones.obtenerHistorialNavegacion(maxElementos);
+}
+
+int GameEngine::getMaximaHabitacionDesbloqueada() const {
+    return progresoHabitaciones.obtenerMaximaHabitacionDesbloqueada();
+}
+
+SnapshotProgreso GameEngine::exportarSnapshotProgreso() const {
+    SnapshotProgreso snap = SerializadorProgreso::extraerSnapshot(progresoHabitaciones);
+    snap.culpableActualId = this->casoRotativo.getCulpableActualId();
+    return snap;
+}
+
+bool GameEngine::aplicarSnapshotProgreso(const SnapshotProgreso& snapshot) {
+    bool ok = SerializadorProgreso::aplicarSnapshot(progresoHabitaciones, snapshot);
+    if (!ok) {
+        return false;
+    }
+
+    // Si el archivo guardado incluye un culpable válido, lo restauramos sin alterar la partida
+    if (!snapshot.culpableActualId.empty()) {
+        this->casoRotativo.establecerCulpable(snapshot.culpableActualId);
+    }
+
+    // Sincronizar los objetos interactuables, el inventario Hash y el expediente AVL
+    // con las pistas ya recolectadas en el progreso cargado desde disco.
+    const Designar::DynArray<EstadoHabitacion>& salas = progresoHabitaciones.obtenerTodas();
+    for (Designar::nat_t i = 0; i < salas.size(); ++i) {
+        const EstadoHabitacion& hab = salas[i];
+        for (Designar::DLList<std::string>::Iterator it(hab.pistasRecolectadas);
+             it.has_current(); it.next()) {
+            const std::string& pistaId = it.get_current();
+            ObjetoInteractuable* obj = interactuables.buscar(pistaId);
+            if (obj != nullptr) {
+                obj->interactuado = true;
+                if (!obj->otorgaObjetoClave.empty() && !tieneObjeto(obj->otorgaObjetoClave)) {
+                    inventario.insertar(obj->otorgaObjetoClave, obj->otorgaObjetoNombre, obj->otorgaObjetoDesc);
+                }
+                if (!obj->otorgaPistaTitulo.empty()) {
+                    agregarPista(obj->otorgaPistaTitulo, obj->otorgaPistaDesc, obj->otorgaPistaCat);
+                }
+            }
+        }
+    }
+
+    registrarAccion(TipoEvento::SISTEMA,
+        "Progreso cargado desde guardado persistente (hasta Habitación " +
+        std::to_string(progresoHabitaciones.obtenerMaximaHabitacionDesbloqueada()) + ").");
+    return true;
+}
+
 // ---- Alertas y Historial ----
 
 bool GameEngine::hayAlertasPendientes() const {
@@ -526,7 +704,7 @@ Evento GameEngine::siguienteAlerta() {
     return alertas.dequeue();
 }
 
-std::vector<Evento> GameEngine::obtenerHistorialReciente(int n) const {
+Designar::DynArray<Evento> GameEngine::obtenerHistorialReciente(int n) const {
     return historial.obtenerUltimos(n);
 }
 
@@ -551,4 +729,75 @@ void GameEngine::mostrarEstadoCompleto() const {
     historial.mostrarHistorial();
     alertas.mostrarAlertas();
     narrativa.mostrarEscenas();
+}
+
+
+// ---- Culpable Rotativo y Pistas Generales / por Culpable (DeSiGNAR) ----
+
+std::string GameEngine::getCulpableActualId() const {
+    return this->casoRotativo.getCulpableActualId();
+}
+
+std::string GameEngine::rotarCulpableCaso() {
+    std::string nuevo = this->casoRotativo.rotarCulpable();
+    registrarAccion(TipoEvento::SISTEMA, "Rotación de culpable aplicada.");
+    return nuevo;
+}
+
+std::string GameEngine::seleccionarCulpableAleatorioCaso(unsigned int semilla) {
+    std::string nuevo = this->casoRotativo.seleccionarCulpableAleatorio(semilla);
+    registrarAccion(TipoEvento::SISTEMA, "Culpable asignado automáticamente.");
+    return nuevo;
+}
+
+bool GameEngine::establecerCulpableCaso(const std::string& idCulpable) {
+    return this->casoRotativo.establecerCulpable(idCulpable);
+}
+
+bool GameEngine::registrarPistaGeneralCaso(const std::string& claveUnica, int habitacionId,
+                                           const std::string& nombre, const std::string& descripcion,
+                                           const std::string& rutaImagen) {
+    return this->casoRotativo.registrarPistaGeneral(claveUnica, habitacionId, nombre, descripcion, rutaImagen);
+}
+
+bool GameEngine::registrarPistaPorCulpableCaso(const std::string& claveUnica, int habitacionId,
+                                               const std::string& culpableId, const std::string& nombre,
+                                               const std::string& descripcion, const std::string& rutaImagen) {
+    return this->casoRotativo.registrarPistaPorCulpable(claveUnica, habitacionId, culpableId, nombre, descripcion, rutaImagen);
+}
+
+Designar::DynArray<PistaCaso> GameEngine::obtenerPistasActivasHabitacion(int habitacionId) const {
+    return this->casoRotativo.obtenerPistasActivasParaHabitacion(habitacionId);
+}
+
+// ---- Poderes Especiales (ej. "oportunidad" en Tabla Hash + DLList DeSiGNAR) ----
+
+bool GameEngine::obtenerPoder(const std::string& id, const std::string& nombre,
+                              const std::string& descripcion, const std::string& rutaImagen,
+                              int habitacionOrigen) {
+    bool nuevo = this->gestorPoderes.obtenerPoder(id, nombre, descripcion, rutaImagen, habitacionOrigen);
+    if (nuevo) {
+        registrarAccion(TipoEvento::DESCUBRIMIENTO, "Poder obtenido: " + nombre);
+    }
+    return nuevo;
+}
+
+bool GameEngine::tienePoderDisponible(const std::string& id) const {
+    return this->gestorPoderes.tienePoderDisponible(id);
+}
+
+bool GameEngine::fuePoderRecogido(const std::string& id) const {
+    return this->gestorPoderes.fuePoderRecogido(id);
+}
+
+bool GameEngine::usarPoder(const std::string& id, int habitacionUso) {
+    bool usado = this->gestorPoderes.usarPoder(id, habitacionUso);
+    if (usado) {
+        registrarAccion(TipoEvento::ACCION, "Poder utilizado: " + id);
+    }
+    return usado;
+}
+
+Designar::DynArray<PoderJugador> GameEngine::obtenerPoderesJugador() const {
+    return this->gestorPoderes.obtenerTodosLosPoderes();
 }

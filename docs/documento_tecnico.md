@@ -13,14 +13,17 @@
 
 **Cold Case** es un videojuego 2D de misterio e investigación policial diseñado bajo una separación estricta entre **lógica de negocio/estructuras de datos (C++17)** y **capa de presentación (Godot 4)**:
 
-* **Núcleo Lógico (`include/` y `src/`):** Implementa el motor del juego (`GameEngine`) y las estructuras de datos respaldadas por `DeSiGNAR` (`InventarioHash`, `ArbolAVL`, `PilaEventos`, `ColaAlertas`, `GestorEscenas` y `GestorSospechosos`). Puede compilarse de forma independiente como ejecutable de demostración en consola (`cold_case_consola`) o como biblioteca dinámica compartida (`libcoldcase.dll` / `libcoldcase.so`).
-* **Puente y Controladores Nativos GDExtension (`src/gdextension/`):** Expone `GameBridge`, `InteractableZone` y los controladores 2D en C++ (`MenuController`, `TypewriterController`, `PlayerController`, `HUDController`) mediante `ColdCaseExtension`, permitiendo gestionar navegación, narración, movimiento 2D y HUD directamente desde C++17 sin escribir lógica de juego en GDScript.
+* **Núcleo Lógico (`include/` y `src/`):** Implementa el motor del juego (`GameEngine`) y las estructuras de datos respaldadas por `DeSiGNAR` (`InventarioHash`, `ArbolAVL`, `PilaEventos`, `ColaAlertas`, `GestorEscenas`, `GestorSospechosos`, `GestorCasoRotativo`, `GestorPistasVisuales`, `GestorPoderes`, `EstadoHabitacion1`, `EstadoHabitacion2`, `EstadoHabitacion3`, `MapaPasillosHab3`, `PuzzlePiezasFoto`, `RompecabezasPalabras` y `TableroTresEnRaya`). Puede compilarse de forma independiente como ejecutable de demostración en consola (`cold_case_consola`) o como biblioteca dinámica compartida (`libcoldcase.dll` / `libcoldcase.so`).
+* **Personajes principales:**
+  * **Investigadora (jugadora):** **Elara**, encargada de esclarecer la muerte de Eleanor Blackwood.
+  * **Sospechosos / posibles culpables rotativos:** **Kael**, **Alice** y **Damián** (gestionados con `GestorSospechosos` y `GestorCasoRotativo`).
+* **Puente y Controladores Nativos GDExtension (`src/gdextension/`):** Expone `GameBridge`, `InteractableZone` y los controladores 2D en C++ (`MenuController`, `TypewriterController`, `SuspectsController`, `SelectorCulpableController`, `MapController`, `RoomController`, `PlayerController`, `HUDController`, `VisorPistasController`, `HaloAtmosferaController`, `Habitacion1Controller`, `Habitacion2Controller`, `Habitacion3Controller`, `MounstruoPersecutorController`, `MinijuegoTresEnRayaController`, `MinijuegoPuzzleFotoController` y `MinijuegoCartaPalabrasController`) mediante `ColdCaseExtension`, sin lógica en GDScript.
 * **Interfaz Gráfica 2D (`godot_project/`):** Contiene la configuración del proyecto (`project.godot`), el manifiesto nativo (`cold_case.gdextension`) y las escenas 2D en `godot_project/scenes/`:
-  * `MainScene.tscn` — Menú principal controlado por `MenuController`.
-  * `Comienzo.tscn` — Pantalla de introducción narrativa controlada por `TypewriterController`.
-  * `Sospechosos.tscn` — Pantalla de perfiles de sospechosos alimentada por `GestorSospechosos` y `TypewriterController`.
-  * `Habitacion1.tscn` — Escena jugable 2D con exploración del personaje (`PlayerController`), zonas interactuables (`InteractableZone`) y HUD en tiempo real (`HUDController`).
-  * `InvestigationPanel.tscn`, `InventoryPanel.tscn`, `CluePanel.tscn` — Paneles modulares de investigación, inventario y expediente de pistas.
+  * `MainScene.tscn` — Menú principal controlado por `MenuController` y `SelectorCulpableController`.
+  * `Comienzo.tscn` — Pantalla de introducción narrativa de la investigadora **Elara** controlada por `TypewriterController`.
+  * `Sospechosos.tscn` — Pantalla de perfiles de los sospechosos (**Kael**, **Alice** y **Damián**) alimentada por `GestorSospechosos` y `SuspectsController`.
+  * `MapaNivel.tscn` — Mapa de progreso de habitaciones controlado por `MapController`.
+  * `Habitacion1.tscn`, `Habitacion2.tscn` (biblioteca) y `Habitacion3.tscn` (pasillos con `mounstruo`, linterna LED y estrellas de `oportunidad`) — Escenas jugables 2D con exploración de **Elara**, minijuegos nativos, `HaloAtmosferaController` y HUD en tiempo real (`HUDController` + `VisorPistasController`).
 
 ---
 
@@ -36,10 +39,11 @@ Para garantizar transparencia técnica durante la evaluación, se distingue expl
 | **Historial de Acciones (`PilaEventos`)** | **[IMPLEMENTADO]** | Pila LIFO (`Designar::DynStack`) que registra cronológicamente las acciones de la investigadora. |
 | **Cola de Alertas (`ColaAlertas`)** | **[IMPLEMENTADO]** | Cola FIFO (`Designar::DynQueue`) para despachar notificaciones y descubrimientos en orden de llegada. |
 | **Gestor de Escenas (`GestorEscenas`)** | **[IMPLEMENTADO]** | Tabla Hash (`Designar::SeparateChainingHashTable`) indexada por ID de escena con lista doblemente enlazada (`Designar::DLList`) de decisiones condicionadas por objetos. |
-| **Gestor de Sospechosos (`GestorSospechosos`)** | **[IMPLEMENTADO]** | Tabla Hash (`Designar::SeparateChainingHashTable`) con `super_fast_hash` para consulta $O(1)$ por ID combinada con `Designar::DLList` para mantener el orden de presentación de los perfiles. |
+| **Gestor de Sospechosos (`GestorSospechosos`)** | **[IMPLEMENTADO]** | Tabla Hash (`Designar::SeparateChainingHashTable`) para consulta $O(1)$ por ID (`kael`, `alice`, `damian`) combinada con `Designar::DLList` y `Designar::DynArray`. |
+| **Caso Rotativo y Habitaciones 1–3** | **[IMPLEMENTADO]** | `GestorCasoRotativo` (`DynQueue` + `AVLTree`), `EstadoHabitacion1..3` (`SeparateChainingHashTable` + `DynStack`), `MapaPasillosHab3` (`DynArray` + `AVLTree` + BFS con `DynQueue`) y `MounstruoPersecutorController`. |
 | **Puente GDExtension (`GameBridge`)** | **[IMPLEMENTADO]** | Clase nativa registrada en `ClassDB` de Godot 4 y compilada en `godot_project/bin/libcoldcase.dll`. |
-| **Controladores Nativos 2D en C++** | **[IMPLEMENTADO]** | `MenuController`, `TypewriterController`, `PlayerController` y `HUDController` (junto a `InteractableZone`) compilados en C++17 sin GDScript. |
-| **Escenas 2D en Godot 4 (`godot_project/scenes/`)** | **[IMPLEMENTADO]** | Flujo completo con `MainScene.tscn`, `Comienzo.tscn`, `Sospechosos.tscn`, `Habitacion1.tscn` y paneles UI (`InvestigationPanel.tscn`, `InventoryPanel.tscn`, `CluePanel.tscn`). |
+| **Controladores Nativos 2D en C++** | **[IMPLEMENTADO]** | Controladores de menú, mapa, habitaciones 1–3, persecución de `mounstruo`, halo LED, visor de pistas y minijuegos compilados en C++17 sin GDScript. |
+| **Escenas 2D en Godot 4 (`godot_project/scenes/`)** | **[IMPLEMENTADO]** | Flujo completo con `MainScene.tscn`, `Comienzo.tscn`, `Sospechosos.tscn`, `MapaNivel.tscn`, `Habitacion1.tscn`, `Habitacion2.tscn` y `Habitacion3.tscn`. |
 | **Pruebas Unitarias Automatizadas** | **[IMPLEMENTADO]** | Suites `test_inventario`, `test_avl` y `test_pila_cola` (60 aserciones aprobadas, 0 fallos) más demo integral `cold_case_consola`. |
 | **Arte 2D Adicional y Audio Ambiental** | **[PLANIFICADO]** | Incorporación de más fondos ilustrados de la mansión Blackwood, animaciones adicionales y efectos sonoros en Godot 4. |
 | **Guardado/Carga Persistente en Disco** | **[PLANIFICADO]** | Serialización del estado de `GameEngine` a archivo externo para continuar partidas entre sesiones. |
@@ -53,19 +57,19 @@ Todas las estructuras de datos del proyecto están respaldadas por la librería 
 
 1. **Tabla Hash (`InventarioHash` y `GestorEscenas`):**
    * **Clase `DeSiGNAR`:** `Designar::SeparateChainingHashTable<Key, Cmp>` junto con `Designar::super_fast_hash` (`<chainedhash.hpp>`, `<hash.hpp>`).
-   * **Uso en el juego:** En `InventarioHash` permite verificar en tiempo constante $O(1)$ si Sofía Ramos posee un objeto clave (como `llave_b` o `grabacion_eleanor`) antes de habilitar una acción. En `GestorEscenas` almacena los registros de cada escena indexados por su `id`, acompañados de una lista doblemente enlazada `Designar::DLList<AristaDecision>` (`<list.hpp>`) con las opciones disponibles desde esa ubicación.
+   * **Uso en el juego:** En `InventarioHash` permite verificar en tiempo constante $O(1)$ si **Elara** (la investigadora) posee un objeto clave (como `linterna`, `aviso` o `grabacion_eleanor`) antes de habilitar una acción. En `GestorEscenas` almacena los registros de cada escena indexados por su `id`, acompañados de una lista doblemente enlazada `Designar::DLList<AristaDecision>` (`<list.hpp>`) con las opciones disponibles desde esa ubicación.
 2. **Gestor de Sospechosos (`GestorSospechosos`):**
-   * **Clases `DeSiGNAR`:** `Designar::SeparateChainingHashTable<Sospechoso, CmpSospechoso>` con `Designar::super_fast_hash` (`<chainedhash.hpp>`, `<hash.hpp>`) y `Designar::DLList<Sospechoso>` (`<list.hpp>`).
-   * **Uso en el juego:** Administra los perfiles narrativos de los sospechosos del caso permitiendo búsqueda directa en $O(1)$ promedio por `id` (`buscar`) y recorrido en orden de registro (`obtenerTodos`, `obtenerTextoPerfiles`) para las pantallas `Sospechosos.tscn` y el panel de sospechosos del `HUDController`.
-3. **Árbol AVL (`ArbolAVL`):**
-   * **Clase `DeSiGNAR`:** `Designar::AvlTree<Pista, CmpPista>` (`<avltree.hpp>`).
-   * **Uso en el juego:** Mantiene el expediente de pistas siempre ordenado ascendentemente por identificador único sin degradarse ante inserciones secuenciales, permitiendo recorridos ordenados inorden y filtrado por categoría (`Documental`, `Fisica`, `Testimonial`, `Digital`).
-4. **Pila LIFO (`PilaEventos`):**
-   * **Clase `DeSiGNAR`:** `Designar::DynStack<Evento>` (`<stack.hpp>`).
-   * **Uso en el juego:** Registra la bitácora de eventos y decisiones tomadas por la jugadora, permitiendo consultar los últimos $N$ movimientos realizados desde el tope de la pila.
-5. **Cola FIFO (`ColaAlertas`):**
-   * **Clase `DeSiGNAR`:** `Designar::DynQueue<Evento>` (`<queue.hpp>`).
-   * **Uso en el juego:** Gestiona la cola de mensajes y descubrimientos pendientes para mostrarlos al jugador estrictamente en el orden en que ocurrieron.
+   * **Clases `DeSiGNAR`:** `Designar::SeparateChainingHashTable` + `Designar::DynArray<Sospechoso>` + `Designar::DLList<Sospechoso>`.
+   * **Uso en el juego:** Administra los perfiles narrativos de los tres sospechosos (**Kael**, **Alice** y **Damián**) permitiendo búsqueda directa en $O(1)$ promedio por `id` (`"kael"`, `"alice"`, `"damian"`) y recorrido ordenado para `Sospechosos.tscn` y `HUDController`.
+3. **Árbol AVL (`ArbolAVL`, `GestorPistasVisuales`, `GestorCasoRotativo` y `MapaPasillosHab3`):**
+   * **Clase `DeSiGNAR`:** `Designar::AVLTree<T, Cmp>` (`<avltree.hpp>`).
+   * **Uso en el juego:** Mantiene el expediente de pistas siempre balanceado en $O(\log n)$ (incluyendo `notita`, `foto`, `carta`, `Frase`, `herencia`, `reloj`, `instantanea` y `Guante`), indexa pistas por culpable y almacena las zonas clave transitables de los pasillos de `habitacion3`.
+4. **Pilas LIFO (`PilaEventos`, `EstadoHabitacion2` y `EstadoHabitacion3`):**
+   * **Clase `DeSiGNAR`:** `Designar::DynStack<T>` (`<stack.hpp>`).
+   * **Uso en el juego:** Registra la bitácora de acciones de la investigadora **Elara** y controla las **2 estrellas de `oportunidad`** en `habitacion3` (lanzamiento con `E` / `Espacio`).
+5. **Colas FIFO (`ColaAlertas`, `GestorCasoRotativo` y `MapaPasillosHab3`):**
+   * **Clase `DeSiGNAR`:** `Designar::DynQueue<T>` (`<queue.hpp>`).
+   * **Uso en el juego:** Despacha alertas en orden de llegada, rota los culpables (**Damián -> Kael -> Alice**) y ejecuta la búsqueda BFS por los pasillos de `habitacion3` para la IA de `mounstruo`.
 
 ---
 
@@ -73,7 +77,7 @@ Todas las estructuras de datos del proyecto están respaldadas por la librería 
 
 Para cumplir la restricción de **cero lógica en GDScript**, se construyó una extensión nativa en C++17:
 
-* **`ColdCaseExtension.cpp`:** Registra el módulo ante `GDExtensionInterfaceGetProcAddress` en `MODULE_INITIALIZATION_LEVEL_SCENE` y da de alta en `ClassDB` las clases nativas: `GameBridge`, `InteractableZone`, `PlayerController`, `HUDController`, `MenuController` y `TypewriterController`.
+* **`ColdCaseExtension.cpp`:** Registra el módulo ante `GDExtensionInterfaceGetProcAddress` en `MODULE_INITIALIZATION_LEVEL_SCENE` y da de alta en `ClassDB` todas las clases nativas: `GameBridge`, `InteractableZone`, `PlayerController`, `HUDController`, `MenuController`, `TypewriterController`, `MapController`, `RoomController`, `SaveManager`, `SuspectsController`, `VisorPistasController`, `MinijuegoTresEnRayaController`, `Habitacion1Controller`, `CameraExploracionController`, `HaloAtmosferaController`, `MinijuegoPuzzleFotoController`, `MinijuegoCartaPalabrasController`, `Habitacion2Controller`, `SelectorCulpableController`, `MounstruoPersecutorController` y `Habitacion3Controller`.
 * **`GameBridge.hpp` / `GameBridge.cpp`:** Encapsula `GameEngine` y expone métodos y señales enlazados con `ClassDB::bind_method` para consultar escenas, decisiones, inventario, pistas, sospechosos, alertas e historial.
 * **Controladores Nativos 2D (`src/gdextension/`):**
   * **`MenuController` (`godot::Control`):** Gestiona el menú principal (`MainScene.tscn`), enlazando los botones *Jugar ahora* e *Info de los sospechosos* hacia `Comienzo.tscn` y `Sospechosos.tscn`.

@@ -1,0 +1,487 @@
+[gd_scene format=3 uid="uid://clr513xq5hh85"]
+
+[ext_resource type="Texture2D" uid="uid://bjx7vtr2u4gf2" path="res://assets/habitacion4.png" id="1_hab4"]
+[ext_resource type="Texture2D" uid="uid://bme8a64ycbcl7" path="res://assets/detective caminando.png" id="2_detective"]
+[ext_resource type="Texture2D" uid="uid://oxcrn8or7pqm" path="res://assets/diario_kael.png" id="3_diario_kael"]
+[ext_resource type="Texture2D" uid="uid://ban2f7eu1bqxp" path="res://assets/cofre_llave.png" id="4_cofre_llave"]
+[ext_resource type="Texture2D" uid="uid://cl8v3s3ad6cbb" path="res://assets/cofre.png" id="5_cofre"]
+[ext_resource type="Texture2D" uid="uid://dt2fqecp5afeu" path="res://assets/vestido.png" id="6_vestido"]
+[ext_resource type="Texture2D" uid="uid://1iheevab3vp8" path="res://assets/cinta.png" id="7_cinta"]
+[ext_resource type="Texture2D" uid="uid://bhnfoumnk7oho" path="res://assets/amenazas.png" id="8_amenazas"]
+
+[sub_resource type="RectangleShape2D" id="Rect_pared_trasera"]
+size = Vector2(1280, 470)
+
+[sub_resource type="RectangleShape2D" id="Rect_borde_inferior"]
+size = Vector2(1280, 24)
+
+[sub_resource type="RectangleShape2D" id="Rect_borde_lateral"]
+size = Vector2(28, 720)
+
+[sub_resource type="RectangleShape2D" id="Rect_maletas_izq"]
+size = Vector2(72, 145)
+
+[sub_resource type="RectangleShape2D" id="Rect_tocador_izq"]
+size = Vector2(178, 170)
+
+[sub_resource type="RectangleShape2D" id="Rect_armario_izq"]
+size = Vector2(102, 110)
+
+[sub_resource type="RectangleShape2D" id="Rect_chimenea_sillon"]
+size = Vector2(205, 86)
+
+[sub_resource type="RectangleShape2D" id="Rect_cama_dosel"]
+size = Vector2(198, 118)
+
+[sub_resource type="RectangleShape2D" id="Rect_escritorio_silla"]
+size = Vector2(184, 112)
+
+[sub_resource type="RectangleShape2D" id="Rect_cajas_madera"]
+size = Vector2(66, 92)
+
+[sub_resource type="RectangleShape2D" id="Rect_cofre_grande"]
+size = Vector2(140, 145)
+
+[sub_resource type="RectangleShape2D" id="Rect_librero_baul_der"]
+size = Vector2(116, 205)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player_body"]
+size = Vector2(36, 26)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player_sensor"]
+radius = 85.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.05, 0.08, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.45, 0.25, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Habitacion4" type="Node2D" unique_id=53582284]
+
+[node name="GameBridge" type="GameBridge" parent="." unique_id=529928786]
+
+[node name="RoomController" type="RoomController" parent="." unique_id=1209760013]
+room_id = 4
+game_bridge_path = NodePath("../GameBridge")
+return_map_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/MapBtn")
+room_status_label_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/RoomLabel")
+
+[node name="Habitacion4Controller" type="Habitacion4Controller" parent="." unique_id=1981477534]
+player_path = NodePath("../Player")
+walls_body_path = NodePath("../Walls")
+background_sprite_path = NodePath("../Background")
+halo_atmosfera_path = NodePath("../AtmosferaLayer/HaloAtmosfera")
+hud_controller_path = NodePath("../HUDLayer/HUD")
+visor_pistas_path = NodePath("../HUDLayer/VisorPistas")
+minijuego_candado_path = NodePath("../HUDLayer/MinijuegoCandado")
+minijuego_tocador_path = NodePath("../HUDLayer/MinijuegoTocador")
+feedback_label_path = NodePath("../HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox/AlertLabel")
+game_bridge_path = NodePath("../GameBridge")
+siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/SiguienteBtn")
+diario_kael_node_path = NodePath("../DiarioKaelOculto")
+cofre_llave_node_path = NodePath("../CofreLlaveOculto")
+cofre_node_path = NodePath("../CofreOculto")
+vestido_node_path = NodePath("../VestidoOculto")
+cinta_node_path = NodePath("../CintaOcultaHab4")
+amenazas_node_path = NodePath("../AmenazasOcultas")
+zona_tocador_node_path = NodePath("../POITocador")
+
+[node name="CameraExploracion" type="CameraExploracionController" parent="." unique_id=1810236376]
+player_path = NodePath("../Player")
+poi_paths = Array[NodePath]([NodePath("../POITocador"), NodePath("../POICama"), NodePath("../POIEscritorio"), NodePath("../POICofre")])
+
+[node name="Background" type="Sprite2D" parent="." unique_id=746586566]
+position = Vector2(640, 360)
+texture = ExtResource("1_hab4")
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1442974640]
+
+[node name="pared_trasera" type="CollisionShape2D" parent="Walls" unique_id=1091690380]
+position = Vector2(640, 235)
+shape = SubResource("Rect_pared_trasera")
+
+[node name="borde_inferior" type="CollisionShape2D" parent="Walls" unique_id=538915045]
+position = Vector2(640, 708)
+shape = SubResource("Rect_borde_inferior")
+
+[node name="borde_izquierdo" type="CollisionShape2D" parent="Walls" unique_id=235716709]
+position = Vector2(14, 360)
+shape = SubResource("Rect_borde_lateral")
+
+[node name="borde_derecho" type="CollisionShape2D" parent="Walls" unique_id=1102633982]
+position = Vector2(1266, 360)
+shape = SubResource("Rect_borde_lateral")
+
+[node name="maletas_izq" type="CollisionShape2D" parent="Walls" unique_id=898870121]
+position = Vector2(60, 592.5)
+shape = SubResource("Rect_maletas_izq")
+
+[node name="tocador_izq" type="CollisionShape2D" parent="Walls" unique_id=1864380826]
+position = Vector2(147, 540)
+shape = SubResource("Rect_tocador_izq")
+
+[node name="armario_izq" type="CollisionShape2D" parent="Walls" unique_id=235494336]
+position = Vector2(275, 510)
+shape = SubResource("Rect_armario_izq")
+
+[node name="chimenea_sillon" type="CollisionShape2D" parent="Walls" unique_id=413683062]
+position = Vector2(432.5, 498)
+shape = SubResource("Rect_chimenea_sillon")
+
+[node name="cama_dosel" type="CollisionShape2D" parent="Walls" unique_id=648265906]
+position = Vector2(641, 509)
+shape = SubResource("Rect_cama_dosel")
+
+[node name="escritorio_silla" type="CollisionShape2D" parent="Walls" unique_id=282106406]
+position = Vector2(862, 516)
+shape = SubResource("Rect_escritorio_silla")
+
+[node name="cajas_madera" type="CollisionShape2D" parent="Walls" unique_id=614028088]
+position = Vector2(1003, 514)
+shape = SubResource("Rect_cajas_madera")
+
+[node name="cofre_grande" type="CollisionShape2D" parent="Walls" unique_id=258306779]
+position = Vector2(1096, 568.5)
+shape = SubResource("Rect_cofre_grande")
+
+[node name="librero_baul_der" type="CollisionShape2D" parent="Walls" unique_id=1397470880]
+position = Vector2(1222, 562.5)
+shape = SubResource("Rect_librero_baul_der")
+
+[node name="POITocador" type="Marker2D" parent="." unique_id=1454941149]
+position = Vector2(160, 640)
+
+[node name="POICama" type="Marker2D" parent="." unique_id=633135538]
+position = Vector2(640, 588)
+
+[node name="POIEscritorio" type="Marker2D" parent="." unique_id=1366581574]
+position = Vector2(860, 595)
+
+[node name="POICofre" type="Marker2D" parent="." unique_id=1135202716]
+position = Vector2(1090, 655)
+
+[node name="DiarioKaelOculto" type="Sprite2D" parent="." unique_id=2077195334]
+visible = false
+modulate = Color(0.92, 0.9, 0.88, 0.92)
+position = Vector2(320, 625)
+scale = Vector2(0.036, 0.036)
+texture = ExtResource("3_diario_kael")
+
+[node name="CofreLlaveOculto" type="Sprite2D" parent="." unique_id=1024901424]
+visible = false
+modulate = Color(0.92, 0.9, 0.88, 0.92)
+position = Vector2(420, 635)
+scale = Vector2(0.036, 0.036)
+texture = ExtResource("4_cofre_llave")
+
+[node name="CofreOculto" type="Sprite2D" parent="." unique_id=427722694]
+visible = false
+modulate = Color(0.95, 0.92, 0.85, 0.95)
+position = Vector2(1015, 650)
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("5_cofre")
+
+[node name="VestidoOculto" type="Sprite2D" parent="." unique_id=1976350259]
+visible = false
+modulate = Color(0.95, 0.92, 0.92, 0.92)
+position = Vector2(295, 620)
+scale = Vector2(0.038, 0.038)
+texture = ExtResource("6_vestido")
+
+[node name="CintaOcultaHab4" type="Sprite2D" parent="." unique_id=1239964483]
+visible = false
+modulate = Color(0.95, 0.92, 0.95, 0.92)
+position = Vector2(890, 650)
+scale = Vector2(0.034, 0.034)
+texture = ExtResource("7_cinta")
+
+[node name="AmenazasOcultas" type="Sprite2D" parent="." unique_id=1551989378]
+visible = false
+modulate = Color(0.95, 0.92, 0.88, 0.92)
+position = Vector2(860, 625)
+scale = Vector2(0.038, 0.038)
+texture = ExtResource("8_amenazas")
+
+[node name="Player" type="PlayerController" parent="." unique_id=376248498]
+game_bridge_path = NodePath("../GameBridge")
+interaction_area_path = NodePath("InteractionArea")
+sprite_path = NodePath("Sprite2D")
+position = Vector2(640, 635)
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=1506541762]
+texture_filter = 3
+position = Vector2(0, -18)
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("2_detective")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1833535894]
+position = Vector2(0, 4)
+shape = SubResource("RectangleShape2D_player_body")
+
+[node name="InteractionArea" type="Area2D" parent="Player" unique_id=796518758]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/InteractionArea" unique_id=1437550435]
+shape = SubResource("CircleShape2D_player_sensor")
+
+[node name="AtmosferaLayer" type="CanvasLayer" parent="." unique_id=1677933139]
+layer = 0
+
+[node name="HaloAtmosfera" type="HaloAtmosferaController" parent="AtmosferaLayer" unique_id=1168420274]
+player_path = NodePath("../../Player")
+anchors_preset = -1
+anchor_left = -0.657
+anchor_top = -0.317
+anchor_right = 1.6780001
+anchor_bottom = 1.3850001
+offset_left = 840.96
+offset_top = 228.24
+offset_right = -867.8401
+offset_bottom = -277.20007
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=1000800764]
+layer = 10
+
+[node name="HUD" type="HUDController" parent="HUDLayer" unique_id=890318407]
+game_bridge_path = NodePath("../../GameBridge")
+inventory_panel_path = NodePath("PanelsHBox/InventoryPanel")
+inventory_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/InventoryBtn")
+inventory_grid_path = NodePath("PanelsHBox/InventoryPanel/VBox/ItemsGrid")
+visor_pistas_path = NodePath("../VisorPistas")
+clue_panel_path = NodePath("PanelsHBox/CluePanel")
+clue_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/CluesBtn")
+alert_label_path = NodePath("BottomMargin/FeedbackPanel/VBox/AlertLabel")
+reset_button_path = NodePath("TopBarMargin/TopBar/HBox/ResetBtn")
+suspects_panel_path = NodePath("PanelsHBox/SuspectsPanel")
+suspects_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/SuspectsBtn")
+suspects_label_path = NodePath("PanelsHBox/SuspectsPanel/VBox/SuspectsLabel")
+main_menu_button_path = NodePath("TopBarMargin/TopBar/HBox/MenuBtn")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBarMargin" type="MarginContainer" parent="HUDLayer/HUD" unique_id=1893912705]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+
+[node name="TopBar" type="PanelContainer" parent="HUDLayer/HUD/TopBarMargin" unique_id=51289917]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/HUD/TopBarMargin/TopBar" unique_id=633548353]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RoomLabel" type="Label" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1106786598]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.86, 0.64, 1)
+theme_override_font_sizes/font_size = 18
+text = "Habitación 4 — Dormitorio de Eleanor  |  Mover: WASD / Flechas"
+
+[node name="InventoryBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1086158463]
+layout_mode = 2
+focus_mode = 0
+text = "Inventario"
+
+[node name="CluesBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1018403438]
+layout_mode = 2
+focus_mode = 0
+text = "Pistas"
+
+[node name="SuspectsBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=809317279]
+layout_mode = 2
+focus_mode = 0
+text = "Sospechosos"
+
+[node name="ResetBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=583926971]
+layout_mode = 2
+focus_mode = 0
+text = "Reiniciar"
+
+[node name="MapBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1318555019]
+layout_mode = 2
+focus_mode = 0
+text = "Mapa"
+
+[node name="MenuBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=321825720]
+layout_mode = 2
+focus_mode = 0
+text = "Menú"
+
+[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=552700672]
+visible = false
+layout_mode = 2
+focus_mode = 0
+text = "Siguiente habitación"
+
+[node name="PanelsHBox" type="HBoxContainer" parent="HUDLayer/HUD" unique_id=1736145582]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1020.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = 360.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=951044717]
+visible = false
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel" unique_id=2102909225]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox" unique_id=587589247]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Inventario"
+
+[node name="ItemsGrid" type="GridContainer" parent="HUDLayer/HUD/PanelsHBox/InventoryPanel/VBox" unique_id=806094452]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CluePanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=1164959025]
+visible = false
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/CluePanel" unique_id=254880075]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox" unique_id=1512623833]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Pistas"
+
+[node name="ClueTree" type="Tree" parent="HUDLayer/HUD/PanelsHBox/CluePanel/VBox" unique_id=85683329]
+layout_mode = 2
+size_flags_vertical = 3
+select_mode = 1
+
+[node name="SuspectsPanel" type="PanelContainer" parent="HUDLayer/HUD/PanelsHBox" unique_id=484888016]
+visible = false
+custom_minimum_size = Vector2(330, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel" unique_id=962706293]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox" unique_id=1111005608]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+theme_override_font_sizes/font_size = 17
+text = "Sospechosos"
+
+[node name="SuspectsLabel" type="Label" parent="HUDLayer/HUD/PanelsHBox/SuspectsPanel/VBox" unique_id=1039282098]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.94, 0.94, 0.94, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="BottomMargin" type="MarginContainer" parent="HUDLayer/HUD" unique_id=708352790]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="FeedbackPanel" type="PanelContainer" parent="HUDLayer/HUD/BottomMargin" unique_id=1770933473]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel" unique_id=660576337]
+layout_mode = 2
+
+[node name="AlertLabel" type="Label" parent="HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox" unique_id=1528468903]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 16
+text = "Explora el Dormitorio de Eleanor rodeando los muebles y revisa tus Pistas acumuladas."
+autowrap_mode = 3
+
+[node name="VisorPistas" type="VisorPistasController" parent="HUDLayer" unique_id=336986157]
+clue_tree_path = NodePath("../HUD/PanelsHBox/CluePanel/VBox/ClueTree")
+anchors_preset = -1
+anchor_left = -0.19100001
+anchor_top = -0.09
+anchor_right = 1.093
+anchor_bottom = 1.2040001
+offset_left = 244.48001
+offset_top = 64.8
+offset_right = -119.04004
+offset_bottom = -146.88007
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MinijuegoCandado" type="MinijuegoCandadoController" parent="HUDLayer" unique_id=1395864247]
+anchors_preset = -1
+anchor_left = -0.68700004
+anchor_top = -0.407
+anchor_right = 1.7
+anchor_bottom = 1.4070001
+offset_left = 0.3600464
+offset_top = 0.040008545
+offset_bottom = -0.040039063
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MinijuegoTocador" type="MinijuegoTocadorController" parent="HUDLayer" unique_id=1314560748]
+anchors_preset = -1
+anchor_left = -0.68700004
+anchor_top = -0.39200002
+anchor_right = 1.6910001
+anchor_bottom = 1.309
+offset_left = -15.639954
+offset_top = -15.759979
+offset_right = -15.480225
+offset_bottom = 60.52002
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

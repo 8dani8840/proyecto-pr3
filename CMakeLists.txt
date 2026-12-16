@@ -61,6 +61,23 @@ set(SOURCES_ESTRUCTURAS
     src/structures/GestorEscenas.cpp
     src/structures/GestorInteractuables.cpp
     src/structures/GestorSospechosos.cpp
+    src/structures/GestorProgresoHabitaciones.cpp
+    src/structures/SerializadorProgreso.cpp
+    src/structures/GestorPistasVisuales.cpp
+    src/structures/EstadoHabitacion1.cpp
+    src/structures/TableroTresEnRaya.cpp
+    src/structures/GestorCasoRotativo.cpp
+    src/structures/GestorPoderes.cpp
+    src/structures/PuzzlePiezasFoto.cpp
+    src/structures/RompecabezasPalabras.cpp
+    src/structures/EstadoHabitacion2.cpp
+    src/structures/MapaPasillosHab3.cpp
+    src/structures/EstadoHabitacion3.cpp
+    src/structures/JuegoMemoria.cpp
+    src/structures/MapaHabitacion4.cpp
+    src/structures/CandadoTresLlaves.cpp
+    src/structures/SecuenciaEspejoTocador.cpp
+    src/structures/EstadoHabitacion4.cpp
 )
 
 set(SOURCES_GAME
@@ -112,6 +129,25 @@ if(GODOT_CPP_AVAILABLE)
         src/gdextension/HUDController.cpp
         src/gdextension/MenuController.cpp
         src/gdextension/TypewriterController.cpp
+        src/gdextension/MapController.cpp
+        src/gdextension/RoomController.cpp
+        src/gdextension/SaveManager.cpp
+        src/gdextension/SuspectsController.cpp
+        src/gdextension/VisorPistasController.cpp
+        src/gdextension/MinijuegoTresEnRayaController.cpp
+        src/gdextension/Habitacion1Controller.cpp
+        src/gdextension/CameraExploracionController.cpp
+        src/gdextension/HaloAtmosferaController.cpp
+        src/gdextension/MinijuegoPuzzleFotoController.cpp
+        src/gdextension/MinijuegoCartaPalabrasController.cpp
+        src/gdextension/Habitacion2Controller.cpp
+        src/gdextension/SelectorCulpableController.cpp
+        src/gdextension/MounstruoPersecutorController.cpp
+        src/gdextension/Habitacion3Controller.cpp
+        src/gdextension/MinijuegoMemoryController.cpp
+        src/gdextension/MinijuegoCandadoController.cpp
+        src/gdextension/MinijuegoTocadorController.cpp
+        src/gdextension/Habitacion4Controller.cpp
         ${SOURCES_ESTRUCTURAS}
         ${SOURCES_GAME}
     )

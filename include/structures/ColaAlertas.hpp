@@ -2,7 +2,7 @@
 #define COLA_ALERTAS_HPP
 
 #include "game/Evento.hpp"
-#include <vector>
+#include <array.hpp>
 #include <stdexcept>
 #include <queue.hpp>
 
@@ -35,7 +35,7 @@ public:
     int tamano() const { return static_cast<int>(cola.size()); }
 
     // Retorna todas las alertas pendientes (sin eliminarlas)
-    std::vector<Evento> obtenerPendientes() const;
+    Designar::DynArray<Evento> obtenerPendientes() const;
 
     void limpiar() { cola.clear(); }
     void mostrarAlertas() const;
