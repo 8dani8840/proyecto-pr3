@@ -1,6 +1,6 @@
 ﻿# Cold Case - Thriller de Investigacion 2D
 
-**Enigma Byte Studio** | Programacion 3 - Escuela de Ingenieria de Sistemas, Universidad de Los Andes (ULA)
+**Bytelock** | Programacion 3 - Escuela de Ingenieria de Sistemas, Universidad de Los Andes (ULA)
 
 Videojuego 2D de misterio e investigacion policial desarrollado en **C++17** con **Godot Engine 4.7** (mediante **GDExtension** nativo, sin logica en GDScript) y la libreria de estructuras de datos **DeSiGNAR**.
 

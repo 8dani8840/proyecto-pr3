@@ -12,7 +12,7 @@ int main(int argc, char* argv[]) {
     // ---- Identidad de la aplicacion ----
     QApplication::setApplicationName("Cold Case");
     QApplication::setApplicationVersion("1.0");
-    QApplication::setOrganizationName("Enigma Byte Studio");
+    QApplication::setOrganizationName("Bytelock");
 
     // ---- Paleta oscura global ----
     QPalette paleta;

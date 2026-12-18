@@ -87,7 +87,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->actionAcercaDe, &QAction::triggered, this, [this]() {
         QMessageBox::about(this, "Acerca de Cold Case",
             "<b>Cold Case - La Mansion Blackwood</b><br>"
-            "Version 1.0 | Enigma Byte Studio<br><br>"
+            "Version 1.0 | Bytelock<br><br>"
             "Proyecto academico - Programacion 3<br>"
             "Implementa: Tabla Hash, Arbol AVL, Pila, Cola y Grafo con Backtracking.<br><br>"
             "<i>C++17 + Qt6</i>");

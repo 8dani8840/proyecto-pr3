@@ -1,6 +1,6 @@
 ﻿# Documento Técnico — Cold Case
 
-**Equipo:** Enigma Byte Studio  
+**Equipo:** Bytelock  
 **Asignatura:** Programación 3 — Escuela de Ingeniería de Sistemas (ULA)  
 **Lenguaje y Estándar:** C++17  
 **Motor Gráfico:** Godot Engine 4 (vía GDExtension / `godot-cpp`, sin lógica en GDScript)  

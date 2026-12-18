@@ -2,7 +2,7 @@
 #include "structures/InventarioHash.hpp"
 
 int main() {
-    std::cout << "Inicializando Cold Case - Enigma Byte Studio...\n";
+    std::cout << "Inicializando Cold Case - Bytelock...\n";
 
     InventarioHash inventario;
     inventario.insertar("llave_oxida", "Llave Oxidadas", "Abre la puerta del despacho principal.");

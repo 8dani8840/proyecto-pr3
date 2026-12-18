@@ -9,7 +9,7 @@
 
 int main() {
     std::cout << "╔══════════════════════════════════════╗\n";
-    std::cout << "║   COLD CASE - Enigma Byte Studio     ║\n";
+    std::cout << "║   COLD CASE - Bytelock               ║\n";
     std::cout << "║   Thriller de Investigacion 2D       ║\n";
     std::cout << "╚══════════════════════════════════════╝\n\n";
 
