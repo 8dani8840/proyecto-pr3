@@ -118,6 +118,8 @@ O indicando el binario mediante `GODOT_BIN`:
 GODOT_BIN=/ruta/a/Godot_v4.7.2-stable_linux.x86_64 ./jugar.sh
 ```
 
+> **Nota sobre audio en Linux/WSL:** si en un entorno Linux o WSL sin servidor de audio activo Godot muestra el aviso `dummy driver`, el proyecto igual compila y ejecuta con normalidad, unicamente sin salida de sonido.
+
 ### 5. Ejecutar pruebas unitarias (opcional)
 
 ```bash

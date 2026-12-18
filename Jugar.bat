@@ -78,7 +78,10 @@ if not exist "%PROJECT_DIR%\bin\libcoldcase.dll" (
     exit /b 1
 )
 
-if not exist "%PROJECT_DIR%\.godot\extension_list.cfg" (
+set "NECESITA_IMPORT=0"
+if not exist "%PROJECT_DIR%\.godot\extension_list.cfg" set "NECESITA_IMPORT=1"
+if not exist "%PROJECT_DIR%\.godot\imported" set "NECESITA_IMPORT=1"
+if "%NECESITA_IMPORT%"=="1" (
     echo [Cold Case] Detectado clon limpio: importando recursos y registrando GDExtension...
     "%GODOT_EXE%" --headless --import --path "%PROJECT_DIR%"
 )
