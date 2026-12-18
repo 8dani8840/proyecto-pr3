@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://1u5bolgu0isn"]
 
-[ext_resource type="Texture2D" uid="uid://377mf5235xme" path="res://assets/habitacion2.jpeg" id="1_hab2"]
+[ext_resource type="Texture2D" uid="uid://c4tq788vbm4fa" path="res://assets/habitacion2.png" id="1_hab2"]
 [ext_resource type="Texture2D" uid="uid://bme8a64ycbcl7" path="res://assets/detective caminando.png" id="2_detective"]
 [ext_resource type="Texture2D" uid="uid://g2g52pnf6302" path="res://assets/foco.png" id="3_foco"]
 [ext_resource type="Texture2D" uid="uid://p3mgs43rxxd" path="res://assets/oportunidad.png" id="4_oportunidad"]
 [ext_resource type="Texture2D" uid="uid://yykowrbiigkd" path="res://assets/sobre.png" id="5_sobre"]
 [ext_resource type="Texture2D" uid="uid://cipymv0wbystq" path="res://assets/pergamino.png" id="6_pergamino"]
-[ext_resource type="Texture2D" path="res://assets/notita.png" id="7_notita"]
-[ext_resource type="Texture2D" path="res://assets/envoltorio.png" id="8_envoltorio"]
+[ext_resource type="Texture2D" path="res://assets/nota.png" id="7_nota"]
+[ext_resource type="Texture2D" uid="uid://dpgbe8wv5iof2" path="res://assets/envoltorio.png" id="8_envoltorio"]
 [ext_resource type="Texture2D" uid="uid://b32u2y6j8qqk0" path="res://assets/mapa_joyas.png" id="9_mapa_joyas"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_top_wall"]
@@ -41,6 +41,25 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next_btn"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.05, 0.06, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.22, 0.2, 0.96)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
 [node name="Habitacion2" type="Node2D" unique_id=548920656]
 
 [node name="GameBridge" type="GameBridge" parent="." unique_id=1460126974]
@@ -58,14 +77,14 @@ oportunidad_node_path = NodePath("../OportunidadOculta")
 sobre_node_path = NodePath("../SobreOculto")
 pergamino_node_path = NodePath("../PergaminoOculto")
 envoltorio_node_path = NodePath("../EnvoltorioOculto")
-notita_node_path = NodePath("../NotitaOculta")
+nota_node_path = NodePath("../NotaOculta")
 mapa_joyas_node_path = NodePath("../MapaJoyasOculto")
 visor_pistas_path = NodePath("../HUDLayer/VisorPistas")
 puzzle_foto_path = NodePath("../HUDLayer/MinijuegoPuzzleFoto")
 puzzle_carta_path = NodePath("../HUDLayer/MinijuegoCarta")
 feedback_label_path = NodePath("../HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox/AlertLabel")
 game_bridge_path = NodePath("../GameBridge")
-siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/SiguienteBtn")
+siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/SiguienteBtn")
 ruta_siguiente_escena = "res://scenes/Habitacion3.tscn"
 
 [node name="CameraExploracion" type="CameraExploracionController" parent="." unique_id=1044335192]
@@ -74,6 +93,7 @@ poi_paths = Array[NodePath]([NodePath("../FocoOculto"), NodePath("../Oportunidad
 
 [node name="Background" type="Sprite2D" parent="." unique_id=529534533]
 position = Vector2(640, 360)
+scale = Vector2(0.475483, 0.478723)
 texture = ExtResource("1_hab2")
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=2015845371]
@@ -107,30 +127,35 @@ scale = Vector2(0.04, 0.04)
 texture = ExtResource("4_oportunidad")
 
 [node name="SobreOculto" type="Sprite2D" parent="." unique_id=71557062]
+visible = false
 modulate = Color(1, 0.96, 0.9, 0.95)
 position = Vector2(1006, 509.5)
 scale = Vector2(0.026278399, 0.024088554)
 texture = ExtResource("5_sobre")
 
 [node name="PergaminoOculto" type="Sprite2D" parent="." unique_id=1192016001]
+visible = false
 modulate = Color(1, 0.96, 0.9, 0.95)
 position = Vector2(670, 477)
 scale = Vector2(0.026278416, 0.018229181)
 texture = ExtResource("6_pergamino")
 
-[node name="NotitaOculta" type="Sprite2D" parent="." unique_id=1192016009]
+[node name="NotaOculta" type="Sprite2D" parent="." unique_id=1192016009]
+visible = false
 modulate = Color(1, 0.96, 0.9, 0.95)
 position = Vector2(670, 477)
 scale = Vector2(0.03, 0.03)
-texture = ExtResource("7_notita")
+texture = ExtResource("7_nota")
 
 [node name="EnvoltorioOculto" type="Sprite2D" parent="." unique_id=1192016010]
+visible = false
 modulate = Color(1, 0.96, 0.9, 0.95)
 position = Vector2(1006, 509.5)
 scale = Vector2(0.03, 0.03)
 texture = ExtResource("8_envoltorio")
 
 [node name="MapaJoyasOculto" type="Sprite2D" parent="." unique_id=1192016011]
+visible = false
 modulate = Color(1, 0.96, 0.9, 0.95)
 position = Vector2(1006, 509.5)
 scale = Vector2(0.03, 0.03)
@@ -181,7 +206,6 @@ visor_pistas_path = NodePath("../VisorPistas")
 clue_panel_path = NodePath("PanelsHBox/CluePanel")
 clue_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/CluesBtn")
 alert_label_path = NodePath("BottomMargin/FeedbackPanel/VBox/AlertLabel")
-reset_button_path = NodePath("TopBarMargin/TopBar/HBox/ResetBtn")
 suspects_panel_path = NodePath("PanelsHBox/SuspectsPanel")
 suspects_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/SuspectsBtn")
 suspects_label_path = NodePath("PanelsHBox/SuspectsPanel/VBox/SuspectsLabel")
@@ -217,7 +241,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.86, 0.64, 1)
 theme_override_font_sizes/font_size = 18
-text = "Habitación 2 — Biblioteca Oculta  |  Mover: WASD / Flechas"
+text = "Habitacion 2 - habitacion biblioteca  |  Mover: WASD / Flechas"
 
 [node name="InventoryBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1531797106]
 layout_mode = 2
@@ -234,11 +258,6 @@ layout_mode = 2
 focus_mode = 0
 text = "Sospechosos"
 
-[node name="ResetBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=595496807]
-layout_mode = 2
-focus_mode = 0
-text = "Reiniciar"
-
 [node name="MapBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1647993425]
 layout_mode = 2
 focus_mode = 0
@@ -247,13 +266,7 @@ text = "Mapa"
 [node name="MenuBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1794575794]
 layout_mode = 2
 focus_mode = 0
-text = "Menú"
-
-[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1794575799]
-visible = false
-layout_mode = 2
-focus_mode = 0
-text = "Siguiente habitación"
+text = "Menu"
 
 [node name="PanelsHBox" type="HBoxContainer" parent="HUDLayer/HUD" unique_id=1263667293]
 layout_mode = 1
@@ -358,8 +371,32 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
 theme_override_font_sizes/font_size = 16
-text = "Explora cada rincón de la Habitación 2 con WASD o flechas para descubrir pistas y objetos ocultos."
+text = "Explora cada rincon de la Habitacion 2 con WASD o flechas para descubrir pistas y objetos ocultos."
 autowrap_mode = 3
+
+[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD" unique_id=1794575799]
+visible = false
+z_index = 25
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = -130.0
+offset_right = -24.0
+offset_bottom = -74.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_next_btn")
+disabled = true
+text = "Siguiente habitacion"
 
 [node name="VisorPistas" type="VisorPistasController" parent="HUDLayer" unique_id=2062096910]
 clue_tree_path = NodePath("../HUD/PanelsHBox/CluePanel/VBox/ClueTree")
@@ -389,3 +426,16 @@ offset_bottom = -46.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = true

@@ -12,7 +12,7 @@
 // ============================================================
 class PilaEventos {
 private:
-    static const int CAPACIDAD_MAX = 100; // Límite de historial visible
+    static const int CAPACIDAD_MAX = 100; // Limite de historial visible
     Designar::DynStack<Evento> pila;
 
 public:
@@ -34,7 +34,7 @@ public:
     bool estaVacia() const { return pila.is_empty(); }
     int tamano() const { return static_cast<int>(pila.size()); }
 
-    // Retorna los últimos N eventos (para mostrar historial en la UI)
+    // Retorna los ultimos N eventos (para mostrar historial en la UI)
     Designar::DynArray<Evento> obtenerUltimos(int n) const;
 
     // Retorna todos los eventos en orden LIFO

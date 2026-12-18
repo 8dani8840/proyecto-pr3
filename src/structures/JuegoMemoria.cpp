@@ -1,7 +1,7 @@
 #include "structures/JuegoMemoria.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 CartaMemoria::CartaMemoria() {
@@ -57,7 +57,7 @@ MovimientoMemoria::MovimientoMemoria(TurnoMemoria p_quien, int p_a, int p_b, boo
 }
 
 // ============================================================================
-// Implementación de JuegoMemoria (100% DeSiGNAR)
+// Implementacion de JuegoMemoria (100% DeSiGNAR)
 // ============================================================================
 
 Designar::nat_t JuegoMemoria::hashRecuerdoIA(const RecuerdoCartaIA& rec) {
@@ -74,6 +74,10 @@ JuegoMemoria::JuegoMemoria()
     this->primeraCartaSeleccionada = -1;
     this->segundaCartaSeleccionada = -1;
     this->esperandoCierreNoCoincide = false;
+    this->esperandoResolucionParJugador = false;
+    this->parJugadorPendienteEsLupa = false;
+    this->esperandoResolucionParIA = false;
+    this->parIAPendienteEsLupa = false;
     this->victoriaJugador = false;
     this->paresLupasJugador = 0;
     this->paresLupasIA = 0;
@@ -126,8 +130,8 @@ int JuegoMemoria::contarLupasActivasEnTablero() const {
 }
 
 bool JuegoMemoria::puedeIAEmparejarLupa() const {
-    // REGLA ESTRICTA DE PROTECCIÓN DE LUPAS:
-    // Existen 2 pares de lupas (4 cartas) al iniciar. La IA JAMÁS puede encontrar
+    // REGLA ESTRICTA DE PROTECCION DE LUPAS:
+    // Existen 2 pares de lupas (4 cartas) al iniciar. La IA JAMAS puede encontrar
     // ambos pares ni dejar a Elara con menos de 1 par de lupas disponible.
     int paresDisponibles = contarLupasActivasEnTablero() / 2;
     return (this->paresLupasIA == 0) && (paresDisponibles >= 2);
@@ -145,6 +149,10 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
     this->primeraCartaSeleccionada = -1;
     this->segundaCartaSeleccionada = -1;
     this->esperandoCierreNoCoincide = false;
+    this->esperandoResolucionParJugador = false;
+    this->parJugadorPendienteEsLupa = false;
+    this->esperandoResolucionParIA = false;
+    this->parIAPendienteEsLupa = false;
     this->victoriaJugador = false;
     this->paresLupasJugador = 0;
     this->paresLupasIA = 0;
@@ -156,9 +164,9 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
     this->colaTurnos.put(TurnoMemoria::IA);
     this->turnoActual = this->colaTurnos.front();
 
-    // Definición exacta de los 12 pares presentes en `res://assets/memory.png` (4 filas x 6 cols):
+    // Definicion exacta de los 12 pares presentes en `res://assets/memory.png` (4 filas x 6 cols):
     //   - 2 pares de LUPA (simbolo = 0, esLupa = true) -> celdas (0,0), (1,2), (2,1), (3,4)
-    //   - 10 pares de otros símbolos (simbolo = 1..10, esLupa = false)
+    //   - 10 pares de otros simbolos (simbolo = 1..10, esLupa = false)
     Designar::DynArray<CartaMemoria> mazo;
 
     // Par 1 y Par 2: LUPAS (4 cartas)
@@ -179,7 +187,7 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
     // Par 6: Cuervo
     mazo.append(CartaMemoria(10, 4, false, 0, 4));
     mazo.append(CartaMemoria(11, 4, false, 0, 5));
-    // Par 7: Poción veneno
+    // Par 7: Pocion veneno
     mazo.append(CartaMemoria(12, 5, false, 1, 0));
     mazo.append(CartaMemoria(13, 5, false, 1, 5));
     // Par 8: Llave antigua
@@ -188,7 +196,7 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
     // Par 9: Reloj de arena
     mazo.append(CartaMemoria(16, 7, false, 1, 4));
     mazo.append(CartaMemoria(17, 7, false, 2, 2));
-    // Par 10: Murciélago
+    // Par 10: Murcielago
     mazo.append(CartaMemoria(18, 8, false, 2, 3));
     mazo.append(CartaMemoria(19, 8, false, 3, 2));
     // Par 11: Vela
@@ -206,7 +214,7 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
         mazo[static_cast<Designar::nat_t>(j)] = tmp;
     }
 
-    // Asignamos el idCarta definitivo según su posición final en el tablero (0..23)
+    // Asignamos el idCarta definitivo segun su posicion final en el tablero (0..23)
     for (Designar::nat_t i = 0; i < mazo.size(); ++i) {
         CartaMemoria c = mazo[i];
         c.idCarta = static_cast<int>(i);
@@ -217,7 +225,8 @@ void JuegoMemoria::inicializar(unsigned int semilla) {
 }
 
 ResultadoVolteoMemoria JuegoMemoria::voltearCartaJugador(int indiceCarta) {
-    if (this->victoriaJugador || this->esperandoCierreNoCoincide) {
+    if (this->victoriaJugador || this->esperandoCierreNoCoincide ||
+        this->esperandoResolucionParJugador || this->esperandoResolucionParIA) {
         return ResultadoVolteoMemoria::INVALIDO;
     }
     if (this->turnoActual != TurnoMemoria::JUGADOR) {
@@ -247,32 +256,14 @@ ResultadoVolteoMemoria JuegoMemoria::voltearCartaJugador(int indiceCarta) {
     this->totalTurnosJugados = this->totalTurnosJugados + 1;
 
     if (primera.tipoSimbolo == carta.tipoSimbolo) {
-        primera.eliminada = true;
-        carta.eliminada = true;
-        this->paresTotalesEliminados = this->paresTotalesEliminados + 1;
-        this->simbolosEliminadosAVL.insert(carta.tipoSimbolo);
-
-        bool fueLupa = carta.esLupa;
-        this->historialTurnos.push(MovimientoMemoria(
-            TurnoMemoria::JUGADOR,
-            this->primeraCartaSeleccionada,
-            this->segundaCartaSeleccionada,
-            true,
-            fueLupa
-        ));
-
-        this->primeraCartaSeleccionada = -1;
-        this->segundaCartaSeleccionada = -1;
-
-        if (fueLupa) {
-            this->paresLupasJugador = this->paresLupasJugador + 1;
-            this->victoriaJugador = true;
-            return ResultadoVolteoMemoria::PAR_LUPA_VICTORIA_JUGADOR;
-        }
-
-        // Par de otro símbolo: se retira del tablero, pero NO termina el juego -> turno de la IA
-        avanzarTurnoEnCola();
-        return ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO;
+        // Mantenemos ambas cartas boca arriba (eliminada = false) durante una breve
+        // pausa visible para que el jugador vea claramente el par antes de retirarlo
+        // mediante resolverParJugadorPendiente().
+        this->esperandoResolucionParJugador = true;
+        this->parJugadorPendienteEsLupa = carta.esLupa;
+        return this->parJugadorPendienteEsLupa
+                   ? ResultadoVolteoMemoria::PAR_LUPA_VICTORIA_JUGADOR
+                   : ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO;
     }
 
     // No coinciden: quedan visibles brevemente hasta llamar a cerrarCartasNoCoincidentes()
@@ -291,7 +282,8 @@ bool JuegoMemoria::elegirJugadaIA(int& outCartaA, int& outCartaB) {
     outCartaA = -1;
     outCartaB = -1;
 
-    if (this->victoriaJugador || this->turnoActual != TurnoMemoria::IA) {
+    if (this->victoriaJugador || this->esperandoResolucionParJugador ||
+        this->esperandoResolucionParIA || this->turnoActual != TurnoMemoria::IA) {
         return false;
     }
 
@@ -309,7 +301,7 @@ bool JuegoMemoria::elegirJugadaIA(int& outCartaA, int& outCartaB) {
 
     bool iaPuedeLupa = puedeIAEmparejarLupa();
 
-    // 1. Revisamos si la IA recuerda en su Tabla Hash un par de OTROS símbolos (prioridad segura)
+    // 1. Revisamos si la IA recuerda en su Tabla Hash un par de OTROS simbolos (prioridad segura)
     for (Designar::nat_t i = 0; i < disponibles.size(); ++i) {
         int idA = disponibles[i];
         RecuerdoCartaIA claveA(idA, 0, false);
@@ -329,8 +321,8 @@ bool JuegoMemoria::elegirJugadaIA(int& outCartaA, int& outCartaB) {
         }
     }
 
-    // 2. Si no conoce un par de otros símbolos, elige dos cartas disponibles al azar
-    //    garantizando ESTRICTAMENTE que si !iaPuedeLupa, jamás elija 2 lupas.
+    // 2. Si no conoce un par de otros simbolos, elige dos cartas disponibles al azar
+    //    garantizando ESTRICTAMENTE que si !iaPuedeLupa, jamas elija 2 lupas.
     Designar::DynArray<int> candidatasA;
     for (Designar::nat_t i = 0; i < disponibles.size(); ++i) {
         int id = disponibles[i];
@@ -356,7 +348,7 @@ bool JuegoMemoria::elegirJugadaIA(int& outCartaA, int& outCartaB) {
             continue;
         }
         const CartaMemoria& infoB = this->cartas[static_cast<Designar::nat_t>(id)];
-        // Protección absoluta: si iaPuedeLupa es false, JAMÁS permitir par de lupas
+        // Proteccion absoluta: si iaPuedeLupa es false, JAMAS permitir par de lupas
         if (!iaPuedeLupa && infoA.esLupa && infoB.esLupa) {
             continue;
         }
@@ -377,8 +369,27 @@ bool JuegoMemoria::elegirJugadaIA(int& outCartaA, int& outCartaB) {
     return true;
 }
 
+bool JuegoMemoria::revelarPrimeraCartaIA(int cartaA) {
+    if (this->victoriaJugador || this->esperandoCierreNoCoincide ||
+        this->esperandoResolucionParIA || this->turnoActual != TurnoMemoria::IA) {
+        return false;
+    }
+    if (cartaA < 0 || cartaA >= static_cast<int>(this->cartas.size())) {
+        return false;
+    }
+    CartaMemoria& cA = this->cartas[static_cast<Designar::nat_t>(cartaA)];
+    if (cA.eliminada) {
+        return false;
+    }
+    cA.bocaArriba = true;
+    this->primeraCartaSeleccionada = cartaA;
+    registrarCartaEnMemoriaIA(cartaA);
+    return true;
+}
+
 ResultadoVolteoMemoria JuegoMemoria::ejecutarJugadaIA(int cartaA, int cartaB) {
-    if (this->victoriaJugador || this->esperandoCierreNoCoincide || this->turnoActual != TurnoMemoria::IA) {
+    if (this->victoriaJugador || this->esperandoCierreNoCoincide ||
+        this->esperandoResolucionParIA || this->turnoActual != TurnoMemoria::IA) {
         return ResultadoVolteoMemoria::INVALIDO;
     }
     if (cartaA < 0 || cartaB < 0 || cartaA == cartaB ||
@@ -395,7 +406,7 @@ ResultadoVolteoMemoria JuegoMemoria::ejecutarJugadaIA(int cartaA, int cartaB) {
         return ResultadoVolteoMemoria::INVALIDO;
     }
 
-    // Doble barrera de seguridad: la IA nunca puede emparejar lupas si no está permitido
+    // Doble barrera de seguridad: la IA nunca puede emparejar lupas si no esta permitido
     if (cA.esLupa && cB.esLupa && !puedeIAEmparejarLupa()) {
         avanzarTurnoEnCola();
         return ResultadoVolteoMemoria::INVALIDO;
@@ -410,25 +421,13 @@ ResultadoVolteoMemoria JuegoMemoria::ejecutarJugadaIA(int cartaA, int cartaB) {
     this->totalTurnosJugados = this->totalTurnosJugados + 1;
 
     if (cA.tipoSimbolo == cB.tipoSimbolo) {
-        cA.eliminada = true;
-        cB.eliminada = true;
-        this->paresTotalesEliminados = this->paresTotalesEliminados + 1;
-        this->simbolosEliminadosAVL.insert(cA.tipoSimbolo);
-
-        bool fueLupa = cA.esLupa;
-        if (fueLupa) {
-            this->paresLupasIA = this->paresLupasIA + 1;
-        }
-
-        this->historialTurnos.push(MovimientoMemoria(
-            TurnoMemoria::IA, cartaA, cartaB, true, fueLupa
-        ));
-
-        this->primeraCartaSeleccionada = -1;
-        this->segundaCartaSeleccionada = -1;
-        avanzarTurnoEnCola();
-        return fueLupa ? ResultadoVolteoMemoria::PAR_LUPA_IA
-                       : ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO;
+        // Mantenemos ambas cartas boca arriba (eliminada = false) durante una breve
+        // pausa visible para que el jugador vea el par descubierto por la IA antes
+        // de retirarlo mediante resolverParIAPendiente().
+        this->esperandoResolucionParIA = true;
+        this->parIAPendienteEsLupa = cA.esLupa;
+        return this->parIAPendienteEsLupa ? ResultadoVolteoMemoria::PAR_LUPA_IA
+                                          : ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO;
     }
 
     this->esperandoCierreNoCoincide = true;
@@ -462,6 +461,78 @@ void JuegoMemoria::cerrarCartasNoCoincidentes() {
     avanzarTurnoEnCola();
 }
 
+void JuegoMemoria::resolverParJugadorPendiente() {
+    if (!this->esperandoResolucionParJugador) {
+        return;
+    }
+
+    int cartaA = this->primeraCartaSeleccionada;
+    int cartaB = this->segundaCartaSeleccionada;
+    bool fueLupa = this->parJugadorPendienteEsLupa;
+
+    if (cartaA >= 0 && cartaA < static_cast<int>(this->cartas.size()) &&
+        cartaB >= 0 && cartaB < static_cast<int>(this->cartas.size())) {
+        CartaMemoria& cA = this->cartas[static_cast<Designar::nat_t>(cartaA)];
+        CartaMemoria& cB = this->cartas[static_cast<Designar::nat_t>(cartaB)];
+        cA.eliminada = true;
+        cB.eliminada = true;
+        this->paresTotalesEliminados = this->paresTotalesEliminados + 1;
+        this->simbolosEliminadosAVL.insert(cA.tipoSimbolo);
+
+        fueLupa = cA.esLupa;
+        this->historialTurnos.push(MovimientoMemoria(
+            TurnoMemoria::JUGADOR, cartaA, cartaB, true, fueLupa
+        ));
+    }
+
+    this->primeraCartaSeleccionada = -1;
+    this->segundaCartaSeleccionada = -1;
+    this->esperandoResolucionParJugador = false;
+    this->parJugadorPendienteEsLupa = false;
+
+    if (fueLupa) {
+        this->paresLupasJugador = this->paresLupasJugador + 1;
+        this->victoriaJugador = true;
+        return;
+    }
+
+    // Par de otro simbolo: se retira del tablero y cede el turno a la IA en DynQueue
+    avanzarTurnoEnCola();
+}
+
+void JuegoMemoria::resolverParIAPendiente() {
+    if (!this->esperandoResolucionParIA) {
+        return;
+    }
+
+    int cartaA = this->primeraCartaSeleccionada;
+    int cartaB = this->segundaCartaSeleccionada;
+    if (cartaA >= 0 && cartaA < static_cast<int>(this->cartas.size()) &&
+        cartaB >= 0 && cartaB < static_cast<int>(this->cartas.size())) {
+        CartaMemoria& cA = this->cartas[static_cast<Designar::nat_t>(cartaA)];
+        CartaMemoria& cB = this->cartas[static_cast<Designar::nat_t>(cartaB)];
+        cA.eliminada = true;
+        cB.eliminada = true;
+        this->paresTotalesEliminados = this->paresTotalesEliminados + 1;
+        this->simbolosEliminadosAVL.insert(cA.tipoSimbolo);
+
+        bool fueLupa = cA.esLupa;
+        if (fueLupa) {
+            this->paresLupasIA = this->paresLupasIA + 1;
+        }
+
+        this->historialTurnos.push(MovimientoMemoria(
+            TurnoMemoria::IA, cartaA, cartaB, true, fueLupa
+        ));
+    }
+
+    this->primeraCartaSeleccionada = -1;
+    this->segundaCartaSeleccionada = -1;
+    this->esperandoResolucionParIA = false;
+    this->parIAPendienteEsLupa = false;
+    avanzarTurnoEnCola();
+}
+
 const CartaMemoria* JuegoMemoria::getCarta(int indice) const {
     if (indice < 0 || indice >= static_cast<int>(this->cartas.size())) {
         return nullptr;
@@ -472,6 +543,10 @@ const CartaMemoria* JuegoMemoria::getCarta(int indice) const {
 int JuegoMemoria::getTotalCartas() const { return static_cast<int>(this->cartas.size()); }
 TurnoMemoria JuegoMemoria::getTurnoActual() const { return this->turnoActual; }
 bool JuegoMemoria::estaEsperandoCierre() const { return this->esperandoCierreNoCoincide; }
+bool JuegoMemoria::estaEsperandoResolucionParJugador() const { return this->esperandoResolucionParJugador; }
+bool JuegoMemoria::esParJugadorPendienteLupa() const { return this->parJugadorPendienteEsLupa; }
+bool JuegoMemoria::estaEsperandoResolucionParIA() const { return this->esperandoResolucionParIA; }
+bool JuegoMemoria::esParIAPendienteLupa() const { return this->parIAPendienteEsLupa; }
 bool JuegoMemoria::ganoJugador() const { return this->victoriaJugador; }
 int JuegoMemoria::getParesLupasJugador() const { return this->paresLupasJugador; }
 int JuegoMemoria::getParesLupasIA() const { return this->paresLupasIA; }

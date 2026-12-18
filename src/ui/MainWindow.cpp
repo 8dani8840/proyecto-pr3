@@ -1,5 +1,6 @@
 #include "ui/MainWindow.hpp"
-#include "ui_MainWindow.h"   // Generado por uic (Qt Designer → C++)
+#include "ui_MainWindow.h"   // Generado por uic (Qt Designer C++)
+#include <array.hpp>
 
 #include <QListWidgetItem>
 #include <QPushButton>
@@ -28,21 +29,21 @@ static QString colorEvento(TipoEvento tipo) {
 static QString iconoEvento(TipoEvento tipo) {
     switch (tipo) {
         case TipoEvento::ACCION:          return "▶ ";
-        case TipoEvento::ALERTA:          return "⚠ ";
-        case TipoEvento::DESCUBRIMIENTO:  return "✦ ";
+        case TipoEvento::ALERTA:          return " ";
+        case TipoEvento::DESCUBRIMIENTO:  return " ";
         case TipoEvento::DECISION:        return "◈ ";
         default:                          return "· ";
     }
 }
 
-// Icono por categoría de pista
+// Icono por categoria de pista
 static QString iconoPista(CategoriaPista cat) {
     switch (cat) {
-        case CategoriaPista::FISICA:      return "🔬 ";
-        case CategoriaPista::DOCUMENTAL:  return "📄 ";
-        case CategoriaPista::TESTIMONIAL: return "🎙 ";
-        case CategoriaPista::DIGITAL:     return "💾 ";
-        default:                          return "❓ ";
+        case CategoriaPista::FISICA:      return " ";
+        case CategoriaPista::DOCUMENTAL:  return " ";
+        case CategoriaPista::TESTIMONIAL: return " ";
+        case CategoriaPista::DIGITAL:     return " ";
+        default:                          return " ";
     }
 }
 
@@ -60,12 +61,12 @@ MainWindow::MainWindow(QWidget* parent)
     engine->setNombreJugadora("Elara");
 
     // Centrar ventana
-    setWindowTitle("Cold Case — La Mansión Blackwood");
+    setWindowTitle("Cold Case - La Mansion Blackwood");
     resize(1100, 720);
 
     // ---- Conectar Signals & Slots ----
 
-    // Inventario: clic en un ítem
+    // Inventario: clic en un item
     connect(ui->listaInventario, &QListWidget::itemClicked,
             this, &MainWindow::onInventarioItemClicked);
 
@@ -73,7 +74,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->listaExpediente, &QListWidget::itemClicked,
             this, &MainWindow::onExpedienteItemClicked);
 
-    // Expediente: cambio de filtro por categoría
+    // Expediente: cambio de filtro por categoria
     connect(ui->comboCategoria, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &MainWindow::onFiltrarCategoria);
 
@@ -81,14 +82,14 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->tabWidget, &QTabWidget::currentChanged,
             this, &MainWindow::onTabChanged);
 
-    // Acciones del menú
+    // Acciones del menu
     connect(ui->actionSalir, &QAction::triggered, this, &QMainWindow::close);
     connect(ui->actionAcercaDe, &QAction::triggered, this, [this]() {
         QMessageBox::about(this, "Acerca de Cold Case",
-            "<b>Cold Case — La Mansión Blackwood</b><br>"
-            "Versión 1.0 | Enigma Byte Studio<br><br>"
-            "Proyecto académico — Programación 3<br>"
-            "Implementa: Tabla Hash, Árbol AVL, Pila, Cola y Grafo con Backtracking.<br><br>"
+            "<b>Cold Case - La Mansion Blackwood</b><br>"
+            "Version 1.0 | Enigma Byte Studio<br><br>"
+            "Proyecto academico - Programacion 3<br>"
+            "Implementa: Tabla Hash, Arbol AVL, Pila, Cola y Grafo con Backtracking.<br><br>"
             "<i>C++17 + Qt6</i>");
     });
     connect(ui->actionNuevoJuego, &QAction::triggered, this, [this]() {
@@ -101,7 +102,7 @@ MainWindow::MainWindow(QWidget* parent)
         refrescarInventario();
         actualizarExpediente();
         actualizarHistorial();
-        ui->statusBar->showMessage("Nueva investigación iniciada.", 3000);
+        ui->statusBar->showMessage("Nueva investigacion iniciada.", 3000);
     });
 
     // Timer de alertas: procesa la cola FIFO cada 2.5 segundos
@@ -144,9 +145,9 @@ void MainWindow::actualizarEscena() {
     if (escena->esFinale) {
         timerAlertas->stop();
         QString finMsg = escena->id == 5
-            ? "✦ CASO RESUELTO ✦\n\nElara cierra el expediente N° 2004-078.\nLa verdad sobre Eleanor Blackwood sale a la luz."
-            : "✕ EXPEDIENTE SELLADO ✕\n\nSin pruebas suficientes, el caso regresa al archivo.\nLa oscuridad de la mansión Blackwood permanece.";
-        QMessageBox::information(this, "Fin de la Investigación", finMsg);
+            ? " CASO RESUELTO \n\nElara cierra el expediente N° 2004-078.\nLa verdad sobre Eleanor Blackwood sale a la luz."
+            : " EXPEDIENTE SELLADO \n\nSin pruebas suficientes, el caso regresa al archivo.\nLa oscuridad de la mansion Blackwood permanece.";
+        QMessageBox::information(this, "Fin de la Investigacion", finMsg);
     }
 
     // Cargar objetos/pistas de la nueva escena
@@ -166,7 +167,7 @@ void MainWindow::actualizarDecisiones() {
 
     auto decisiones = engine->getDecisionesDisponibles();
     if (decisiones.is_empty()) {
-        QLabel* lbl = new QLabel("[ Sin opciones disponibles aún ]");
+        QLabel* lbl = new QLabel("[ Sin opciones disponibles aun ]");
         lbl->setStyleSheet("color: #555; font-family: 'Courier New'; font-size: 11px; padding: 4px;");
         ui->layoutDecisiones->addWidget(lbl);
         return;
@@ -213,18 +214,18 @@ void MainWindow::refrescarInventario() {
             .arg(obj.usado ? "  (usado)" : "");
 
         QListWidgetItem* item = new QListWidgetItem(texto);
-        item->setData(Qt::UserRole, qs(obj.clave)); // Guardar clave para búsqueda O(1)
+        item->setData(Qt::UserRole, qs(obj.clave)); // Guardar clave para busqueda O(1)
         if (obj.usado) {
             item->setForeground(QColor("#666655"));
         }
         ui->listaInventario->addItem(item);
     }
 
-    // Si está en la tab de inventario, actualizar el estado también
+    // Si esta en la tab de inventario, actualizar el estado tambien
     ui->lblEstado->setText(QString("Pistas: %1  |  Objetos: %2  |  Escena: %3")
         .arg(engine->getTotalPistas())
         .arg(engine->getTotalObjetos())
-        .arg(engine->getEscenaActual() ? qs(engine->getEscenaActual()->titulo) : "—"));
+        .arg(engine->getEscenaActual() ? qs(engine->getEscenaActual()->titulo) : "-"));
 }
 
 void MainWindow::actualizarExpediente() {
@@ -235,7 +236,7 @@ void MainWindow::actualizarExpediente() {
     if (idx == 0) {
         pistas = engine->obtenerExpediente();
     } else {
-        // Mapeo de índice → categoría string
+        // Mapeo de indice categoria string
         const char* cats[] = {"", "Fisica", "Documental", "Testimonial", "Digital"};
         pistas = engine->filtrarPistasPorCategoria(cats[idx]);
     }
@@ -248,7 +249,7 @@ void MainWindow::actualizarExpediente() {
             .arg(qs(p.titulo));
 
         QListWidgetItem* item = new QListWidgetItem(texto);
-        item->setData(Qt::UserRole, p.id); // ID para búsqueda AVL O(log n)
+        item->setData(Qt::UserRole, p.id); // ID para busqueda AVL O(log n)
         item->setForeground(p.analizada ? QColor("#556655") : QColor("#d4c5a9"));
         ui->listaExpediente->addItem(item);
     }
@@ -289,8 +290,8 @@ void MainWindow::mostrarDetallePista(int id) {
     if (!p) return;
 
     QString detalle = QString(
-        "PISTA #%1 — %2\n"
-        "CATEGORÍA: %3\n"
+        "PISTA #%1 - %2\n"
+        "CATEGORIA: %3\n"
         "ESTADO: %4\n\n"
         "%5"
     ).arg(p->id)
@@ -307,50 +308,95 @@ void MainWindow::mostrarDetallePista(int id) {
 // ============================================================
 
 void MainWindow::cargarObjetosEscena(int idEscena) {
-    // Cada escena tiene objetos específicos para recoger
-    struct ItemEscena { std::string clave, nombre, desc; };
-    static const std::map<int, std::vector<ItemEscena>> objetosPorEscena = {
-        {2, {{"llave_b",     "Llave con sello 'B'",       "Hallada entre las páginas del diario. Abre el estudio del Sr. Blackwood."},
-             {"diario_roto", "Diario con páginas arrancadas", "Fechas borradas en el período de la desaparición."}}},
-        {4, {{"grabacion_eleanor", "Grabación de Eleanor", "Voz de Eleanor: 'No pueden saberlo... el acuerdo...' La cinta está dañada."},
-             {"nota_sotano",       "Nota del sótano",       "Escrita a mano. Dice: 'Si algo me pasa, busca la caja bajo el roble.'"}}},
-        {3, {{"registros_fin",    "Registros Financieros", "Transferencias millonarias el día de la desaparición. Cuenta en Suiza."}}}
+    // Cada escena tiene objetos especificos para recoger usando Designar::DynArray
+    struct ItemEscena {
+        int escenaId;
+        std::string clave;
+        std::string nombre;
+        std::string desc;
+        ItemEscena() {
+            this->escenaId = 0;
+            this->clave = "";
+            this->nombre = "";
+            this->desc = "";
+        }
+        ItemEscena(int id, const std::string& c, const std::string& n, const std::string& d) {
+            this->escenaId = id;
+            this->clave = c;
+            this->nombre = n;
+            this->desc = d;
+        }
     };
 
-    auto it = objetosPorEscena.find(idEscena);
-    if (it == objetosPorEscena.end()) return;
+    Designar::DynArray<ItemEscena> catalogo;
+    catalogo.append(ItemEscena(2, "llave_b", "Llave con sello 'B'",
+                               "Hallada entre las paginas del diario. Abre el estudio del Sr. Blackwood."));
+    catalogo.append(ItemEscena(2, "diario_roto", "Diario con paginas arrancadas",
+                               "Fechas borradas en el periodo de la desaparicion."));
+    catalogo.append(ItemEscena(4, "grabacion_eleanor", "Grabacion de Eleanor",
+                               "Voz de Eleanor: 'No pueden saberlo... el acuerdo...' La cinta esta danada."));
+    catalogo.append(ItemEscena(4, "nota_sotano", "Nota del sotano",
+                               "Escrita a mano. Dice: 'Si algo me pasa, busca la caja bajo el roble.'"));
+    catalogo.append(ItemEscena(3, "registros_fin", "Registros Financieros",
+                               "Transferencias millonarias el dia de la desaparicion. Cuenta en Suiza."));
 
-    for (const auto& item : it->second) {
-        engine->recogerObjeto(item.clave, item.nombre, item.desc);
+    bool huboCambios = false;
+    for (Designar::nat_t i = 0; i < catalogo.size(); ++i) {
+        if (catalogo[i].escenaId == idEscena) {
+            engine->recogerObjeto(catalogo[i].clave, catalogo[i].nombre, catalogo[i].desc);
+            huboCambios = true;
+        }
     }
-    refrescarInventario();
+    if (huboCambios) {
+        refrescarInventario();
+    }
 }
 
 void MainWindow::agregarPistasEscena(int idEscena) {
-    // Pistas que se descubren automáticamente al llegar a cada escena
-    struct PistaEscena { std::string titulo, desc; CategoriaPista cat; };
-    static const std::map<int, std::vector<PistaEscena>> pistasPorEscena = {
-        {2, {{"Diario con páginas arrancadas",
-              "Las fechas borradas coinciden exactamente con la semana de la desaparición de Eleanor.",
-              CategoriaPista::DOCUMENTAL}}},
-        {4, {{"Grabación de voz de Eleanor",
-              "Menciona 'el acuerdo' con angustia. La voz está temblorosa. Grabada 3 días antes de desaparecer.",
-              CategoriaPista::TESTIMONIAL}}},
-        {3, {{"Registros financieros sospechosos",
-              "Transferencias de $2.4M al exterior. Fecha: 14/08/2004. Día de la desaparición de Eleanor.",
-              CategoriaPista::DOCUMENTAL},
-             {"Cajón forzado en el escritorio",
-              "Marcas de palanca recientes. Los documentos removidos recientemente.",
-              CategoriaPista::FISICA}}}
+    // Pistas que se descubren automaticamente al llegar a cada escena usando Designar::DynArray
+    struct PistaEscena {
+        int escenaId;
+        std::string titulo;
+        std::string desc;
+        CategoriaPista cat;
+        PistaEscena() {
+            this->escenaId = 0;
+            this->titulo = "";
+            this->desc = "";
+            this->cat = CategoriaPista::DOCUMENTAL;
+        }
+        PistaEscena(int id, const std::string& t, const std::string& d, CategoriaPista c) {
+            this->escenaId = id;
+            this->titulo = t;
+            this->desc = d;
+            this->cat = c;
+        }
     };
 
-    auto it = pistasPorEscena.find(idEscena);
-    if (it == pistasPorEscena.end()) return;
+    Designar::DynArray<PistaEscena> catalogo;
+    catalogo.append(PistaEscena(2, "Diario con paginas arrancadas",
+                                "Las fechas borradas coinciden exactamente con la semana de la desaparicion de Eleanor.",
+                                CategoriaPista::DOCUMENTAL));
+    catalogo.append(PistaEscena(4, "Grabacion de voz de Eleanor",
+                                "Menciona 'el acuerdo' con angustia. La voz esta temblorosa. Grabada 3 dias antes de desaparecer.",
+                                CategoriaPista::TESTIMONIAL));
+    catalogo.append(PistaEscena(3, "Registros financieros sospechosos",
+                                "Transferencias de $2.4M al exterior. Fecha: 14/08/2004. Dia de la desaparicion de Eleanor.",
+                                CategoriaPista::DOCUMENTAL));
+    catalogo.append(PistaEscena(3, "Cajon forzado en el escritorio",
+                                "Marcas de palanca recientes. Los documentos removidos recientemente.",
+                                CategoriaPista::FISICA));
 
-    for (const auto& p : it->second) {
-        engine->agregarPista(p.titulo, p.desc, p.cat);
+    bool huboCambios = false;
+    for (Designar::nat_t i = 0; i < catalogo.size(); ++i) {
+        if (catalogo[i].escenaId == idEscena) {
+            engine->agregarPista(catalogo[i].titulo, catalogo[i].desc, catalogo[i].cat);
+            huboCambios = true;
+        }
     }
-    actualizarExpediente();
+    if (huboCambios) {
+        actualizarExpediente();
+    }
 }
 
 // ============================================================
@@ -368,7 +414,7 @@ void MainWindow::onDecisionClicked() {
         // El jugador no tiene el objeto requerido
         QMessageBox::warning(this, "Acceso bloqueado",
             "No tienes los elementos necesarios para avanzar por esta ruta.\n"
-            "Busca más pistas antes de continuar.");
+            "Busca mas pistas antes de continuar.");
         return;
     }
 
@@ -383,14 +429,14 @@ void MainWindow::onInventarioItemClicked() {
     QListWidgetItem* item = ui->listaInventario->currentItem();
     if (!item) return;
     QString clave = item->data(Qt::UserRole).toString();
-    mostrarDetalleObjeto(clave.toStdString()); // Búsqueda O(1) en Tabla Hash
+    mostrarDetalleObjeto(clave.toStdString()); // Busqueda O(1) en Tabla Hash
 }
 
 void MainWindow::onExpedienteItemClicked() {
     QListWidgetItem* item = ui->listaExpediente->currentItem();
     if (!item) return;
     int id = item->data(Qt::UserRole).toInt();
-    mostrarDetallePista(id); // Búsqueda O(log n) en Árbol AVL
+    mostrarDetallePista(id); // Busqueda O(log n) en Arbol AVL
 }
 
 void MainWindow::onFiltrarCategoria(int index) {

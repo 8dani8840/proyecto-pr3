@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs6qc35fqspnc"
-path="res://.godot/imported/habitacion1.jpg-35c41889a188b629844fcbf354a67fee.ctex"
+uid="uid://cfk7pgr6cl5ey"
+path="res://.godot/imported/retrato.png-35b57b7e0df93edb90d44c7525dd00a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/habitacion1.jpg"
-dest_files=["res://.godot/imported/habitacion1.jpg-35c41889a188b629844fcbf354a67fee.ctex"]
+source_file="res://assets/retrato.png"
+dest_files=["res://.godot/imported/retrato.png-35b57b7e0df93edb90d44c7525dd00a3.ctex"]
 
 [params]
 

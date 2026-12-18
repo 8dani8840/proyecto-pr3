@@ -6,9 +6,23 @@ reloadable = true
 [libraries]
 windows.debug.x86_64 = "res://bin/libcoldcase.dll"
 windows.release.x86_64 = "res://bin/libcoldcase.dll"
+windows.debug.arm64 = "res://bin/libcoldcase.dll"
+windows.release.arm64 = "res://bin/libcoldcase.dll"
+macos.debug = "res://bin/libcoldcase.dylib"
+macos.release = "res://bin/libcoldcase.dylib"
 linux.debug.x86_64 = "res://bin/libcoldcase.so"
 linux.release.x86_64 = "res://bin/libcoldcase.so"
+linux.debug.arm64 = "res://bin/libcoldcase.so"
+linux.release.arm64 = "res://bin/libcoldcase.so"
 
 [dependencies]
 windows.debug.x86_64 = {}
 windows.release.x86_64 = {}
+windows.debug.arm64 = {}
+windows.release.arm64 = {}
+macos.debug = {}
+macos.release = {}
+linux.debug.x86_64 = {}
+linux.release.x86_64 = {}
+linux.debug.arm64 = {}
+linux.release.arm64 = {}

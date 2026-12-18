@@ -1,7 +1,7 @@
 #include "structures/GestorPoderes.hpp"
 
 // ============================================================================
-// Implementación de PoderJugador con asignaciones explícitas
+// Implementacion de PoderJugador con asignaciones explicitas
 // ============================================================================
 
 PoderJugador::PoderJugador() {
@@ -32,7 +32,7 @@ bool PoderJugador::operator==(const PoderJugador& otro) const {
 }
 
 // ============================================================================
-// Implementación de GestorPoderes (100% DeSiGNAR)
+// Implementacion de GestorPoderes (100% DeSiGNAR)
 // ============================================================================
 
 Designar::nat_t GestorPoderes::hashPoder(const PoderJugador& poder) {

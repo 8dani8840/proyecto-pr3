@@ -2,7 +2,7 @@
 #include <iostream>
 
 // ============================================================
-// ArbolAVL — Implementación con DeSiGNAR::AVLTree
+// ArbolAVL - Implementacion con DeSiGNAR::AVLTree
 // ============================================================
 
 void ArbolAVL::insertar(const Pista& pista) {
@@ -46,7 +46,7 @@ Designar::DynArray<Pista> ArbolAVL::filtrarPorCategoria(const std::string& categ
 }
 
 void ArbolAVL::mostrarExpediente() const {
-    std::cout << "\n=== EXPEDIENTE DE PISTAS (AVL — DeSiGNAR) ===\n";
+    std::cout << "\n=== EXPEDIENTE DE PISTAS (AVL - DeSiGNAR) ===\n";
     if (arbol.is_empty()) {
         std::cout << "  (El expediente esta vacio)\n";
         return;

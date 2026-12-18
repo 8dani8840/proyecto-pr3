@@ -3,27 +3,27 @@
 
 // ============================================================================
 // JuegoMemoria.hpp
-// Motor lógico 100% C++17 + DeSiGNAR para el minijuego de memoria (`memory`)
+// Motor logico 100% C++17 + DeSiGNAR para el minijuego de memoria (`memory`)
 // de la pista `llave` en habitacion3 (exclusivo cuando Kael es el culpable).
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   1) Designar::DynArray<CartaMemoria>:
-//        Tablero de 24 cartas (4 filas x 6 columnas) con acceso O(1) por índice.
+//        Tablero de 24 cartas (4 filas x 6 columnas) con acceso O(1) por indice.
 //        Contiene exactamente 2 pares de lupas (4 cartas) y 10 pares de otros
-//        símbolos extraídos de `res://assets/memory.png`.
+//        simbolos extraidos de `res://assets/memory.png`.
 //   2) Designar::DynQueue<TurnoMemoria>:
 //        Cola FIFO que alterna estrictamente los turnos: JUGADOR -> IA -> JUGADOR.
 //   3) Designar::SeparateChainingHashTable<RecuerdoCartaIA, CmpRecuerdoCartaIA>:
 //        Memoria O(1) de la IA que registra las cartas ya volteadas para elegir
-//        pares válidos sin violar nunca la restricción de protección de lupas.
+//        pares validos sin violar nunca la restriccion de proteccion de lupas.
 //   4) Designar::AVLTree<int>:
-//        Árbol AVL autobalanceado con los IDs de símbolos ya emparejados y
+//        Arbol AVL autobalanceado con los IDs de simbolos ya emparejados y
 //        retirados del tablero en O(log n).
 //   5) Designar::DynStack<MovimientoMemoria>:
 //        Pila LIFO con el historial de jugadas realizadas por Elara y la IA.
 //
-// Regla de victoria y restricción de la IA:
-//   - Los pares de otros símbolos se retiran del tablero, pero NO terminan el juego.
+// Regla de victoria y restriccion de la IA:
+//   - Los pares de otros simbolos se retiran del tablero, pero NO terminan el juego.
 //   - Elara gana inmediatamente al encontrar al menos 1 par de lupas.
 //   - La IA tiene ESTRICTAMENTE PROHIBIDO encontrar los 2 pares de lupas:
 //     nunca puede dejar a Elara con 0 pares de lupas disponibles en el tablero.
@@ -52,12 +52,12 @@ enum class ResultadoVolteoMemoria {
 
 // Modelo de cada carta del tablero 4x6 (24 cartas)
 struct CartaMemoria {
-    int idCarta;       // Posición en el tablero (0..23)
-    int tipoSimbolo;   // 0 = LUPA, 1..10 = otros símbolos
+    int idCarta;       // Posicion en el tablero (0..23)
+    int tipoSimbolo;   // 0 = LUPA, 1..10 = otros simbolos
     bool esLupa;       // true para las 4 cartas de lupa (2 pares)
     int srcFila;       // Fila de origen (0..3) dentro de memory.png
     int srcCol;        // Columna de origen (0..5) dentro de memory.png
-    bool bocaArriba;   // true mientras está volteada en el turno actual
+    bool bocaArriba;   // true mientras esta volteada en el turno actual
     bool eliminada;    // true cuando su par fue encontrado y retirado del tablero
 
     CartaMemoria();
@@ -112,6 +112,10 @@ private:
     int primeraCartaSeleccionada;
     int segundaCartaSeleccionada;
     bool esperandoCierreNoCoincide;
+    bool esperandoResolucionParJugador;
+    bool parJugadorPendienteEsLupa;
+    bool esperandoResolucionParIA;
+    bool parIAPendienteEsLupa;
     bool victoriaJugador;
     int paresLupasJugador;
     int paresLupasIA;
@@ -130,24 +134,36 @@ public:
     JuegoMemoria();
     ~JuegoMemoria() = default;
 
-    // Inicializa las 24 cartas (2 pares de lupas + 10 pares de otros símbolos) y baraja
+    // Inicializa las 24 cartas (2 pares de lupas + 10 pares de otros simbolos) y baraja
     void inicializar(unsigned int semilla);
 
     // Acciones del jugador (Elara)
     ResultadoVolteoMemoria voltearCartaJugador(int indiceCarta);
 
-    // Selección de jugada de la IA respetando la prohibición de tomar los 2 pares de lupas
+    // Seleccion de jugada de la IA respetando la prohibicion de tomar los 2 pares de lupas
     bool elegirJugadaIA(int& outCartaA, int& outCartaB);
+    // Voltea visiblemente la primera carta elegida por la IA antes de descubrir la segunda
+    bool revelarPrimeraCartaIA(int cartaA);
     ResultadoVolteoMemoria ejecutarJugadaIA(int cartaA, int cartaB);
 
     // Voltea boca abajo las 2 cartas cuando no coincidieron y cede el turno
     void cerrarCartasNoCoincidentes();
+
+    // Resuelve y retira del tablero el par descubierto por el jugador tras mostrarlo visiblemente
+    void resolverParJugadorPendiente();
+
+    // Resuelve y retira del tablero el par descubierto por la IA tras mostrarlo visiblemente
+    void resolverParIAPendiente();
 
     // Consultas de estado
     const CartaMemoria* getCarta(int indice) const;
     int getTotalCartas() const;
     TurnoMemoria getTurnoActual() const;
     bool estaEsperandoCierre() const;
+    bool estaEsperandoResolucionParJugador() const;
+    bool esParJugadorPendienteLupa() const;
+    bool estaEsperandoResolucionParIA() const;
+    bool esParIAPendienteLupa() const;
     bool ganoJugador() const;
     int getParesLupasJugador() const;
     int getParesLupasIA() const;

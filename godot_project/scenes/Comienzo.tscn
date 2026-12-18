@@ -83,5 +83,18 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.72, 0.45, 1)
 theme_override_font_sizes/font_size = 16
-text = "Presiona cualquier tecla para continuar al mapa de la mansión..."
+text = "Presiona cualquier tecla para continuar al mapa de la mansion..."
 horizontal_alignment = 2
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = false

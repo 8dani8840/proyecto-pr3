@@ -1,4 +1,4 @@
-﻿// ColdCaseExtension.cpp — Punto de entrada de la GDExtension ByteLock / Cold Case
+﻿// ColdCaseExtension.cpp - Punto de entrada de la GDExtension ByteLock / Cold Case
 #include "ColdCaseExtension.hpp"
 #include "GameBridge.hpp"
 #include "InteractableZone.hpp"
@@ -24,7 +24,10 @@
 #include "MinijuegoMemoryController.hpp"
 #include "MinijuegoCandadoController.hpp"
 #include "MinijuegoTocadorController.hpp"
+#include "MinijuegoRetratoController.hpp"
 #include "Habitacion4Controller.hpp"
+#include "Habitacion5Controller.hpp"
+#include "MusicaAmbienteController.hpp"
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
@@ -57,7 +60,10 @@ void initialize_coldcase_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<MinijuegoMemoryController>();
     ClassDB::register_class<MinijuegoCandadoController>();
     ClassDB::register_class<MinijuegoTocadorController>();
+    ClassDB::register_class<MinijuegoRetratoController>();
     ClassDB::register_class<Habitacion4Controller>();
+    ClassDB::register_class<Habitacion5Controller>();
+    ClassDB::register_class<MusicaAmbienteController>();
 }
 
 void uninitialize_coldcase_module(ModuleInitializationLevel p_level) {

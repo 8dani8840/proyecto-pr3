@@ -1,7 +1,7 @@
 #ifndef INTERACTABLE_ZONE_HPP
 #define INTERACTABLE_ZONE_HPP
 
-// InteractableZone.hpp — Zona Area2D en el mapa de la mansión enlazada a GestorInteractuables (C++ / DeSiGNAR)
+// InteractableZone.hpp - Zona Area2D en el mapa de la mansion enlazada a GestorInteractuables (C++ / DeSiGNAR)
 #include <godot_cpp/classes/area2d.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/string.hpp>

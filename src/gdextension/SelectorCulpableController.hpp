@@ -3,21 +3,21 @@
 
 // ============================================================================
 // SelectorCulpableController.hpp
-// Módulo temporal y desacoplado (C++17 + GDExtension, Godot 4.7) para elegir
-// manualmente el culpable al inicio del juego (Kael, Alice, Damián o
-// Automático) durante la etapa de pruebas de pistas.
+// Modulo temporal y desacoplado (C++17 + GDExtension, Godot 4.7) para elegir
+// manualmente el culpable al inicio del juego (Kael, Alice, Damian o
+// Automatico) durante la etapa de pruebas de pistas.
 //
-// Cómo desactivarlo al terminar las pruebas (2 opciones ultra-simples):
+// Como desactivarlo al terminar las pruebas (2 opciones ultra-simples):
 //   1) Cambiar ConfigCulpable::PERMITIR_SELECCION_MANUAL_CULPABLE a `false`
 //      en include/game/ConfigCulpable.hpp (un solo cambio global), O
 //   2) Desmarcar `permitir_seleccion_manual` en el Inspector de MainScene.tscn
 //      (o eliminar el nodo SelectorCulpable de MainScene.tscn).
 //
-// Cuando está desactivado, se oculta automáticamente y asigna/rota el culpable
+// Cuando esta desactivado, se oculta automaticamente y asigna/rota el culpable
 // en secreto mediante Designar::DynQueue sin mostrarlo al jugador.
 //
 // Estructura DeSiGNAR utilizada:
-//   - Designar::DynArray<OpcionCulpable>: catálogo indexado de opciones del
+//   - Designar::DynArray<OpcionCulpable>: catalogo indexado de opciones del
 //     selector (cero std::vector ni arreglos crudos).
 // ============================================================================
 
@@ -32,7 +32,7 @@
 
 class GameBridge;
 
-// Registro de una opción del selector almacenado en Designar::DynArray
+// Registro de una opcion del selector almacenado en Designar::DynArray
 struct OpcionCulpable {
     std::string id;       // "auto", "kael", "alice", "damian"
     std::string etiqueta; // Texto visible en el desplegable

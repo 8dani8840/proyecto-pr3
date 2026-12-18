@@ -4,8 +4,8 @@
 // ============================================================================
 // HaloAtmosferaController.hpp
 // Efecto visual nativo en C++17 (GDExtension, Godot 4.7) que proyecta un
-// oscurecimiento suave en los bordes / lejanía y un halo luminoso centrado
-// dinámicamente sobre la posición del jugador en pantalla.
+// oscurecimiento suave en los bordes / lejania y un halo luminoso centrado
+// dinamicamente sobre la posicion del jugador en pantalla.
 //
 // Construye su ShaderMaterial directamente en C++ (sin archivos externos ni
 // GDScript) y deja pasar todos los clics del mouse (MOUSE_FILTER_IGNORE).
@@ -29,7 +29,8 @@ private:
 
     // Estado de linterna LED (tono rosa / morado claro alrededor del detective)
     bool linterna_led_activa;
-    float aclarado_ambiental_linterna; // Reducción mínima de oscuridad ambiental (0.01 = 1%)
+    bool halo_jugador_apagado;
+    float aclarado_ambiental_linterna; // Reduccion minima de oscuridad ambiental (0.01 = 1%)
     godot::Color color_linterna_led;
 
     // Ventana de visibilidad limpia para distinguir a `mounstruo` en habitacion3
@@ -56,9 +57,11 @@ public:
     void _ready() override;
     void _process(double delta) override;
 
-    // Métodos públicos para habitacion3 (linterna LED rosa/morado claro y aro del monstruo)
+    // Metodos publicos para habitacion3 (linterna LED, parpadeo a oscuras y aro del monstruo)
     void activar_linterna_led(bool activa);
     bool esta_linterna_led_activa() const;
+    void establecer_halo_jugador_apagado(bool apagado);
+    bool esta_halo_jugador_apagado() const;
     void activar_halo_mounstruo(bool activo);
     bool esta_halo_mounstruo_activo() const;
 

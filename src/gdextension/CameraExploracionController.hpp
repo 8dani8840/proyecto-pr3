@@ -3,12 +3,12 @@
 
 // ============================================================================
 // CameraExploracionController.hpp
-// Cámara 2D nativa en C++17 (GDExtension, Godot 4.7) que:
-//   1) Sigue suavemente al jugador dentro de los límites de la habitación.
-//   2) Almacena los puntos de interés (pistas, cofre, poder oculto) en un
+// Camara 2D nativa en C++17 (GDExtension, Godot 4.7) que:
+//   1) Sigue suavemente al jugador dentro de los limites de la habitacion.
+//   2) Almacena los puntos de interes (pistas, cofre, poder oculto) en un
 //      Designar::DynArray<godot::NodePath> (cero std::vector).
-//   3) Aplica un zoom suave (lerp) al acercarse a cualquier punto de interés
-//      para que caminar y explorar cada rincón valga la pena visualmente.
+//   3) Aplica un zoom suave (lerp) al acercarse a cualquier punto de interes
+//      para que caminar y explorar cada rincon valga la pena visualmente.
 // ============================================================================
 
 #include <array.hpp>
@@ -30,7 +30,7 @@ private:
     int limite_ancho;
     int limite_alto;
 
-    // Lista de puntos de interés almacenada en DynArray de DeSiGNAR
+    // Lista de puntos de interes almacenada en DynArray de DeSiGNAR
     Designar::DynArray<godot::NodePath> puntos_interes;
 
     godot::Node2D* resolver_jugador() const;
@@ -46,9 +46,12 @@ public:
     void _ready() override;
     void _process(double delta) override;
 
-    // Agrega un punto de interés al DynArray de DeSiGNAR
+    // Agrega un punto de interes al DynArray de DeSiGNAR
     void agregar_punto_interes(const godot::NodePath& path);
     void limpiar_puntos_interes();
+
+    // Actualiza en caliente los limites de la camara segun el tamaño real encuadrado
+    void actualizar_limites_habitacion(int ancho, int alto);
 
     // Getters / Setters expuestos al Inspector de Godot
     void set_player_path(const godot::NodePath& path);

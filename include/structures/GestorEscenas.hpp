@@ -16,7 +16,7 @@ struct NodoNarrativo {
     std::string descripcion;   // Texto narrativo completo
     bool desbloqueado;         // Si el jugador puede acceder
     bool esFinale;             // Si es un final del juego
-    std::string condicion;     // Clave de pista/objeto requerido (vacío = libre)
+    std::string condicion;     // Clave de pista/objeto requerido (vacio = libre)
 
     NodoNarrativo()
         : id(-1), titulo(""), descripcion(""), desbloqueado(false), esFinale(false), condicion("") {}
@@ -31,12 +31,12 @@ struct NodoNarrativo {
 using EscenaNarrativa = NodoNarrativo;
 
 // ============================================================
-// AristaDecision / OpcionDecision: opción elegible en una escena.
+// AristaDecision / OpcionDecision: opcion elegible en una escena.
 // ============================================================
 struct AristaDecision {
     int idDestino;
-    std::string textoDecision;    // Texto del botón de elección
-    std::string condicion;        // Clave de objeto/pista requerida (vacío = libre)
+    std::string textoDecision;    // Texto del boton de eleccion
+    std::string condicion;        // Clave de objeto/pista requerida (vacio = libre)
 
     AristaDecision() : idDestino(-1), textoDecision(""), condicion("") {}
     AristaDecision(int dest, const std::string& texto, const std::string& cond = "")
@@ -96,7 +96,7 @@ public:
     void agregarNodo(const NodoNarrativo& nodo);
     void agregarArista(int idOrigen, const AristaDecision& arista);
 
-    // Navegación
+    // Navegacion
     int getNodoActual() const { return escenaActual; }
     void setNodoActual(int id) { escenaActual = id; }
     bool moverA(int idDestino, const Designar::DynArray<std::string>& inventarioClaves);

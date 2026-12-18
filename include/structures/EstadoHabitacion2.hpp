@@ -8,20 +8,20 @@
 //   - Generales (siempre presentes para cualquier culpable):
 //       "foco" (linterna) y "oportunidad_hab2" (poder oculto).
 //   - Exclusivos por culpable en biblioteca (sin cruces):
-//       * Damián: "sobre" -> puzzle de piezas "foto",
+//       * Damian: "sobre" -> puzzle de piezas "foto",
 //                 "pergamino" -> rompecabezas de palabras "carta".
 //       * Alice:  "envoltorio" -> rompecabezas de palabras "Frase",
 //                 "pergamino" -> puzzle de piezas "herencia".
-//       * Kael:   "notita" -> rompecabezas de palabras "notita",
+//       * Kael:   "nota" -> rompecabezas de palabras "nota",
 //                 "mapa_joyas" -> puzzle de piezas "mapa_joyas".
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   - Designar::SeparateChainingHashTable<ObjetoEstadoHab2, CmpObjetoEstadoHab2>:
-//       Consulta y actualización O(1) del estado de cada objeto por id.
+//       Consulta y actualizacion O(1) del estado de cada objeto por id.
 //   - Designar::DynStack<AccionHab2>:
 //       Historial LIFO de descubrimientos e interacciones en habitacion2.
 //   - Designar::DynArray<AccionHab2>:
-//       Arreglo dinámico para exportar el historial reciente sin std::vector.
+//       Arreglo dinamico para exportar el historial reciente sin std::vector.
 // ============================================================================
 
 #include <array.hpp>
@@ -66,7 +66,7 @@ private:
     bool cartaCompletada;
     bool fraseCompletada;
     bool herenciaCompletada;
-    bool notitaCompletada;
+    bool notaCompletada;
     bool mapaJoyasCompletado;
 
     static Designar::nat_t hashObjetoEstado(const ObjetoEstadoHab2& obj);
@@ -83,7 +83,7 @@ public:
     bool marcarFocoRecogido();
     bool marcarOportunidadRecogida();
 
-    // Pistas exclusivas de Damián en habitacion2
+    // Pistas exclusivas de Damian en habitacion2
     void marcarSobreDescubierto();
     bool marcarFotoCompletada();
     void marcarPergaminoDescubierto();
@@ -94,20 +94,20 @@ public:
     bool marcarFraseCompletada();
     bool marcarHerenciaCompletada();
 
-    // Pistas exclusivas de Kael en biblioteca ("notita" -> palabras, "mapa_joyas" -> puzzle de piezas)
-    void marcarNotitaDescubierta();
-    bool marcarNotitaCompletada();
+    // Pistas exclusivas de Kael en biblioteca ("nota" -> palabras, "mapa_joyas" -> puzzle de piezas)
+    void marcarNotaDescubierta();
+    bool marcarNotaCompletada();
     void marcarMapaJoyasDescubierto();
     bool marcarMapaJoyasCompletado();
 
-    // Consultas rápidas
+    // Consultas rapidas
     bool estaFocoRecogido() const;
     bool estaOportunidadRecogida() const;
     bool estaFotoCompletada() const;
     bool estaCartaCompletada() const;
     bool estaFraseCompletada() const;
     bool estaHerenciaCompletada() const;
-    bool estaNotitaCompletada() const;
+    bool estaNotaCompletada() const;
     bool estaMapaJoyasCompletado() const;
     bool estaCompletaParaCulpable(const std::string& culpableId) const;
 

@@ -43,7 +43,7 @@ void RompecabezasPalabras::cargarFrase(const std::string& frase, unsigned int se
         this->palabrasOriginales.append(actual);
     }
 
-    // 2. Creamos un DynArray de índices 0..n-1 y lo barajamos (Fisher-Yates)
+    // 2. Creamos un DynArray de indices 0..n-1 y lo barajamos (Fisher-Yates)
     int total = getTotalPalabras();
     Designar::DynArray<int> indices;
     for (int i = 0; i < total; ++i) {
@@ -56,7 +56,7 @@ void RompecabezasPalabras::cargarFrase(const std::string& frase, unsigned int se
         indices[static_cast<Designar::nat_t>(j)] = tmp;
     }
 
-    // 3. Si quedó en el orden original, rotamos una posición para garantizar desorden
+    // 3. Si quedo en el orden original, rotamos una posicion para garantizar desorden
     bool mismoOrden = true;
     for (int i = 0; i < total; ++i) {
         if (indices[static_cast<Designar::nat_t>(i)] != i) {
@@ -96,7 +96,7 @@ std::string RompecabezasPalabras::getPalabra(int indice) const {
 }
 
 bool RompecabezasPalabras::seleccionarDelBanco(int indicePalabra) {
-    // Reconstruimos la DLList sin la palabra elegida (eliminación por valor)
+    // Reconstruimos la DLList sin la palabra elegida (eliminacion por valor)
     bool encontrada = false;
     Designar::DLList<int> nuevoBanco;
     for (Designar::DLList<int>::Iterator it(this->banco); it.has_current(); it.next()) {
@@ -122,7 +122,7 @@ bool RompecabezasPalabras::devolverAlBanco(int posicion) {
         return false;
     }
 
-    // Reconstruimos la respuesta sin la posición indicada
+    // Reconstruimos la respuesta sin la posicion indicada
     int palabraDevuelta = this->respuesta[static_cast<Designar::nat_t>(posicion)];
     Designar::DynArray<int> nuevaRespuesta;
     for (Designar::nat_t i = 0; i < this->respuesta.size(); ++i) {
@@ -153,7 +153,7 @@ bool RompecabezasPalabras::esCorrecta() const {
     if (!estaCompleta()) {
         return false;
     }
-    // Comparamos por TEXTO (no por índice) por si la frase tuviera palabras repetidas
+    // Comparamos por TEXTO (no por indice) por si la frase tuviera palabras repetidas
     for (Designar::nat_t i = 0; i < this->respuesta.size(); ++i) {
         const std::string& elegida = this->palabrasOriginales[static_cast<Designar::nat_t>(this->respuesta[i])];
         const std::string& correcta = this->palabrasOriginales[i];

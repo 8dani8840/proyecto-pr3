@@ -1,7 +1,7 @@
 #include "structures/EstadoHabitacion1.hpp"
 
 // ============================================================================
-// Implementación de ObjetoEstadoHab1 y AccionHab1
+// Implementacion de ObjetoEstadoHab1 y AccionHab1
 // ============================================================================
 
 ObjetoEstadoHab1::ObjetoEstadoHab1() {
@@ -33,7 +33,7 @@ AccionHab1::AccionHab1(const std::string& idObjeto, const std::string& descripci
 }
 
 // ============================================================================
-// Implementación de EstadoHabitacion1 (Hash Table + DynStack de DeSiGNAR)
+// Implementacion de EstadoHabitacion1 (Hash Table + DynStack de DeSiGNAR)
 // ============================================================================
 
 Designar::nat_t EstadoHabitacion1::hashObjetoEstado(const ObjetoEstadoHab1& obj) {
@@ -47,13 +47,17 @@ Designar::nat_t EstadoHabitacion1::hashObjetoEstado(const ObjetoEstadoHab1& obj)
 }
 
 // Nota: SeparateChainingHashTable de DeSiGNAR exige el tamaño de cubetas, el funtor
-// y la función hash en su constructor; el resto de atributos se asigna explícitamente
+// y la funcion hash en su constructor; el resto de atributos se asigna explicitamente
 // en el cuerpo del constructor.
 EstadoHabitacion1::EstadoHabitacion1()
     : estadosObjetos(11, CmpObjetoEstadoHab1(), &EstadoHabitacion1::hashObjetoEstado) {
+    this->culpableActivoId = "damian";
     this->faseCofre = FaseCofreHab1::OCULTO;
     this->pista1Recolectada = false;
+    this->picaporteRecolectado = false;
+    this->jarronRecolectado = false;
     this->dagaObtenida = false;
+    this->pistasRecolectadasAVL.clear();
     this->historialAcciones.clear();
 
     reiniciar();
@@ -74,15 +78,26 @@ const ObjetoEstadoHab1* EstadoHabitacion1::buscarObjeto(const std::string& id) c
 
 void EstadoHabitacion1::reiniciar() {
     this->estadosObjetos.clear();
+    this->pistasRecolectadasAVL.clear();
     this->historialAcciones.clear();
     this->faseCofre = FaseCofreHab1::OCULTO;
     this->pista1Recolectada = false;
+    this->picaporteRecolectado = false;
+    this->jarronRecolectado = false;
     this->dagaObtenida = false;
 
-    // Registramos en la Tabla Hash de DeSiGNAR los tres objetos clave de habitacion1
+    // Registramos en la Tabla Hash de DeSiGNAR todos los objetos posibles de habitacion1
     this->estadosObjetos.insert(ObjetoEstadoHab1(
         "pista1",
-        "Una copa tirada con líquido morado y un anillo brillante junto al podio."
+        "Una copa tirada con liquido morado y un anillo brillante junto al podio."
+    ));
+    this->estadosObjetos.insert(ObjetoEstadoHab1(
+        "picaporte",
+        "Un picaporte metalico oculto en las sombras de habitacion1."
+    ));
+    this->estadosObjetos.insert(ObjetoEstadoHab1(
+        "jarron",
+        "Un jarron oculto encontrado en habitacion1."
     ));
     this->estadosObjetos.insert(ObjetoEstadoHab1(
         "cofre",
@@ -93,18 +108,30 @@ void EstadoHabitacion1::reiniciar() {
         "Daga oculta tras el sello de la pared."
     ));
 
-    this->historialAcciones.push(AccionHab1("habitacion1", "Inicio de investigación en la Sala del Podio."));
+    this->historialAcciones.push(AccionHab1("habitacion1", "Inicio de investigacion en la Sala del Podio."));
+}
+
+void EstadoHabitacion1::configurarParaCulpable(const std::string& culpableId) {
+    std::string normalizado = culpableId.empty() ? "damian" : culpableId;
+    if (this->culpableActivoId != normalizado) {
+        this->culpableActivoId = normalizado;
+        reiniciar();
+    }
+}
+
+std::string EstadoHabitacion1::getCulpableActivoId() const {
+    return this->culpableActivoId;
 }
 
 bool EstadoHabitacion1::registrarInspeccionPista1() {
     ObjetoEstadoHab1* obj = buscarObjeto("pista1");
     if (obj != nullptr) {
         obj->clics = obj->clics + 1;
-        obj->ultimoMensaje = "Eleanor bebió de esta copa antes de caer. Dejaron un anillo junto a ella.";
+        obj->ultimoMensaje = "Eleanor bebio de esta copa antes de caer. Dejaron un anillo junto a ella.";
     }
 
     if (this->pista1Recolectada) {
-        this->historialAcciones.push(AccionHab1("pista1", "Reinspección de la copa y el anillo brillante."));
+        this->historialAcciones.push(AccionHab1("pista1", "Reinspeccion de la copa y el anillo brillante."));
         return false;
     }
 
@@ -112,8 +139,59 @@ bool EstadoHabitacion1::registrarInspeccionPista1() {
     if (obj != nullptr) {
         obj->recolectado = true;
     }
+    if (this->pistasRecolectadasAVL.search(std::string("pista1")) == nullptr) {
+        this->pistasRecolectadasAVL.insert(std::string("pista1"));
+    }
 
     this->historialAcciones.push(AccionHab1("pista1", "Pista recolectada: Copa y anillo brillante."));
+    return true;
+}
+
+bool EstadoHabitacion1::registrarInspeccionPicaporte() {
+    ObjetoEstadoHab1* obj = buscarObjeto("picaporte");
+    if (obj != nullptr) {
+        obj->clics = obj->clics + 1;
+        obj->ultimoMensaje = "Picaporte oculto hallado en habitacion1.";
+    }
+
+    if (this->picaporteRecolectado) {
+        this->historialAcciones.push(AccionHab1("picaporte", "Reinspeccion del picaporte oculto."));
+        return false;
+    }
+
+    this->picaporteRecolectado = true;
+    if (obj != nullptr) {
+        obj->recolectado = true;
+    }
+    if (this->pistasRecolectadasAVL.search(std::string("picaporte")) == nullptr) {
+        this->pistasRecolectadasAVL.insert(std::string("picaporte"));
+    }
+
+    this->historialAcciones.push(AccionHab1("picaporte", "Pista recolectada: picaporte (caso Kael)."));
+    return true;
+}
+
+bool EstadoHabitacion1::registrarInspeccionJarron() {
+    ObjetoEstadoHab1* obj = buscarObjeto("jarron");
+    if (obj != nullptr) {
+        obj->clics = obj->clics + 1;
+        obj->ultimoMensaje = "Jarron oculto hallado en habitacion1.";
+    }
+
+    if (this->jarronRecolectado) {
+        this->historialAcciones.push(AccionHab1("jarron", "Reinspeccion del jarron oculto."));
+        return false;
+    }
+
+    this->jarronRecolectado = true;
+    if (obj != nullptr) {
+        obj->recolectado = true;
+    }
+    if (this->pistasRecolectadasAVL.search(std::string("jarron")) == nullptr) {
+        this->pistasRecolectadasAVL.insert(std::string("jarron"));
+    }
+
+    this->historialAcciones.push(AccionHab1("jarron", "Pista recolectada: jarron (caso Alice)."));
     return true;
 }
 
@@ -135,14 +213,14 @@ FaseCofreHab1 EstadoHabitacion1::registrarClicCofre() {
         if (obj != nullptr) {
             obj->ultimoMensaje = "Pista encontrada: cofre escondido en la mazmorra.";
         }
-        this->historialAcciones.push(AccionHab1("cofre", "Primer clic en el cofre: inspección en grande."));
+        this->historialAcciones.push(AccionHab1("cofre", "Primer clic en el cofre: inspeccion en grande."));
         return this->faseCofre;
     }
 
     // Segundo clic (o clic posterior tras cerrar el modal): abrir el minijuego 3 en raya
     this->faseCofre = FaseCofreHab1::MINIJUEGO_ACTIVO;
     if (obj != nullptr) {
-        obj->ultimoMensaje = "Sello activado: combina 3 o más fichas iguales para romperlo.";
+        obj->ultimoMensaje = "Sello activado: combina 3 o mas fichas iguales para romperlo.";
     }
     this->historialAcciones.push(AccionHab1("cofre", "Segundo clic en el cofre: apertura del minijuego 3 en raya."));
     return this->faseCofre;
@@ -179,9 +257,9 @@ void EstadoHabitacion1::reiniciarFaseCofrePorFallo() {
     this->faseCofre = FaseCofreHab1::OCULTO;
     ObjetoEstadoHab1* obj = buscarObjeto("cofre");
     if (obj != nullptr) {
-        obj->ultimoMensaje = "El sello se cerró sin mover fichas. Toca el cofre para reintentar.";
+        obj->ultimoMensaje = "El sello se cerro sin mover fichas. Toca el cofre para reintentar.";
     }
-    this->historialAcciones.push(AccionHab1("cofre", "Minijuego fallido sin movimientos válidos; fase reiniciada."));
+    this->historialAcciones.push(AccionHab1("cofre", "Minijuego fallido sin movimientos validos; fase reiniciada."));
 }
 
 bool EstadoHabitacion1::marcarMinijuegoCompletado() {
@@ -205,11 +283,32 @@ bool EstadoHabitacion1::marcarMinijuegoCompletado() {
         objDaga->ultimoMensaje = "Pista encontrada: Daga.";
     }
 
-    this->historialAcciones.push(AccionHab1("daga", "Minijuego completado: Daga guardada en el Árbol AVL."));
+    if (this->pistasRecolectadasAVL.search(std::string("daga")) == nullptr) {
+        this->pistasRecolectadasAVL.insert(std::string("daga"));
+    }
+    this->historialAcciones.push(AccionHab1("daga", "Minijuego completado: Daga guardada en el Arbol AVL."));
     return true;
 }
 
 bool EstadoHabitacion1::estaPista1Recolectada() const {
+    return this->pista1Recolectada;
+}
+
+bool EstadoHabitacion1::estaPicaporteRecolectado() const {
+    return this->picaporteRecolectado;
+}
+
+bool EstadoHabitacion1::estaJarronRecolectado() const {
+    return this->jarronRecolectado;
+}
+
+bool EstadoHabitacion1::estaPistaPrincipalCulpableRecolectada() const {
+    if (this->culpableActivoId == "kael") {
+        return this->picaporteRecolectado;
+    }
+    if (this->culpableActivoId == "alice") {
+        return this->jarronRecolectado;
+    }
     return this->pista1Recolectada;
 }
 

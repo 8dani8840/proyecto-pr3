@@ -4,19 +4,19 @@
 // ============================================================================
 // MinijuegoTocadorController.hpp
 // Controlador GDExtension (C++17, Godot 4.7) del minijuego del espejo del
-// tocador en habitacion4 cuando Damián es el culpable.
+// tocador en habitacion4 cuando Damian es el culpable.
 //
 // Flujo exacto:
 //   1) Vista previa inicial (`abrir_vista_previa_tocador()`):
-//        Al pasar cerca del tocador (NO de la cama), muestra únicamente la
+//        Al pasar cerca del tocador (NO de la cama), muestra unicamente la
 //        imagen `res://assets/tocador.png` en grande y clicable.
 //   2) Entrada al minijuego por clic sobre `tocador`:
 //        Usa `tocador.png` como marco/fondo y carga directamente los 4 archivos
 //        individuales (`perfum.png`, `arana.png`, `pintalabios.png`, `calabera.png`)
 //        en un Designar::DynArray<Ref<Texture2D>>.
-//   3) Fase 1 (Espejo — Designar::DynQueue):
-//        Reproduce uno por uno en el espejo los implementos extraídos de la cola.
-//   4) Fase 2 (Respuesta — Designar::DynArray + SeparateChainingHashTable):
+//   3) Fase 1 (Espejo - Designar::DynQueue):
+//        Reproduce uno por uno en el espejo los implementos extraidos de la cola.
+//   4) Fase 2 (Respuesta - Designar::DynArray + SeparateChainingHashTable):
 //        El jugador hace clic en los 4 implementos en el orden y cantidad exactos.
 //        Si falla, se cierra el minijuego y debe volver a pasar por el tocador.
 //        Si acierta, emite `tocador_completado` -> `diario_damian` en Pistas (AVLTree).
@@ -46,7 +46,7 @@ private:
     godot::String ruta_imagen_pintalabios;
     godot::String ruta_imagen_calabera;
 
-    // Modelo lógico 100% DeSiGNAR (DynQueue + DynArray + SeparateChainingHashTable)
+    // Modelo logico 100% DeSiGNAR (DynQueue + DynArray + SeparateChainingHashTable)
     SecuenciaEspejoTocador secuencia;
     bool activo;
     bool en_vista_previa;
@@ -91,7 +91,7 @@ public:
     void _ready() override;
     void _process(double delta) override;
 
-    // Paso 1: muestra únicamente la imagen clicable de `tocador`
+    // Paso 1: muestra unicamente la imagen clicable de `tocador`
     void abrir_vista_previa_tocador();
 
     // Paso 2: al hacer clic en `tocador`, inicia el minijuego del espejo

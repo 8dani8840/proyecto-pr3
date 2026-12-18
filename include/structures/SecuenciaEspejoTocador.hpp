@@ -3,19 +3,19 @@
 
 // ============================================================================
 // SecuenciaEspejoTocador.hpp
-// Motor lógico 100% C++17 + DeSiGNAR para el minijuego del espejo del tocador
-// de Damián en habitacion4 (`res://assets/tocador.png`).
+// Motor logico 100% C++17 + DeSiGNAR para el minijuego del espejo del tocador
+// de Damian en habitacion4 (`res://assets/tocador.png`).
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   1) Designar::DynQueue<ImplementoTocador>:
-//        Cola FIFO de reproducción de la demostración en el espejo: extrae
+//        Cola FIFO de reproduccion de la demostracion en el espejo: extrae
 //        uno por uno (`get()`) los implementos (`perfume`, `araña`,
-//        `pintalabios`, `calavera`) en su orden exacto de aparición.
+//        `pintalabios`, `calavera`) en su orden exacto de aparicion.
 //   2) Designar::DynArray<ImplementoTocador>:
 //        Almacena la secuencia esperada completa y las selecciones del jugador
 //        para validar orden exacto y cantidad exacta en O(1).
 //   3) Designar::SeparateChainingHashTable<ConteoImplemento, CmpConteoImplemento>:
-//        Tabla Hash O(1) con el conteo de cuántas veces salió cada implemento.
+//        Tabla Hash O(1) con el conteo de cuantas veces salio cada implemento.
 // ============================================================================
 
 #include <array.hpp>

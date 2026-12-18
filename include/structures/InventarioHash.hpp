@@ -7,12 +7,12 @@
 #include <hash.hpp>
 
 // ============================================================
-// ObjetoInventario: representa un ítem recogible en el juego.
+// ObjetoInventario: representa un item recogible en el juego.
 // ============================================================
 struct ObjetoInventario {
-    std::string clave;       // ID único, ej: "llave_oxida"
-    std::string nombre;      // Nombre visible, ej: "Llave de Latón Antiguo"
-    std::string descripcion; // Descripción narrativa
+    std::string clave;       // ID unico, ej: "llave_oxida"
+    std::string nombre;      // Nombre visible, ej: "Llave de Laton Antiguo"
+    std::string descripcion; // Descripcion narrativa
     bool usado;              // Si ya fue utilizado en una escena
 
     ObjetoInventario()

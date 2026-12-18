@@ -3,17 +3,17 @@
 
 // ============================================================================
 // PuzzlePiezasFoto.hpp
-// Motor lógico 100% C++17 + DeSiGNAR del puzzle de piezas de "foto" en
-// habitacion2 (pista exclusiva cuando Damián es el culpable).
+// Motor logico 100% C++17 + DeSiGNAR del puzzle de piezas de "foto" en
+// habitacion2 (pista exclusiva cuando Damian es el culpable).
 //
 // Idea: la imagen foto.png llega ARMADA. El tablero la divide en
-// filas x columnas piezas (cada pieza tiene un id = su posición correcta).
+// filas x columnas piezas (cada pieza tiene un id = su posicion correcta).
 // Luego se barajan las piezas en las "ranuras" y el jugador intercambia
 // dos ranuras a la vez hasta que cada ranura contenga su pieza correcta.
 //
 // Estructuras de DeSiGNAR utilizadas:
 //   - Designar::DynArray<int>:
-//       ranuras[i] = id de la pieza que está actualmente en la ranura i.
+//       ranuras[i] = id de la pieza que esta actualmente en la ranura i.
 //       Acceso O(1) para dibujar e intercambiar.
 //   - Designar::DynStack<MovimientoPuzzle>:
 //       Historial LIFO de intercambios realizados por el jugador.
@@ -53,10 +53,10 @@ public:
     // Divide la imagen en f x c piezas y las baraja (garantiza que no quede resuelto)
     void inicializar(int numFilas, int numColumnas, unsigned int semilla);
 
-    // Intercambia las piezas de dos ranuras. Devuelve true si el intercambio fue válido.
+    // Intercambia las piezas de dos ranuras. Devuelve true si el intercambio fue valido.
     bool intercambiar(int ranuraA, int ranuraB);
 
-    // Devuelve el id de la pieza en la ranura indicada (o -1 si es inválida)
+    // Devuelve el id de la pieza en la ranura indicada (o -1 si es invalida)
     int getPiezaEnRanura(int ranura) const;
 
     // true cuando cada ranura i contiene la pieza i (foto armada)

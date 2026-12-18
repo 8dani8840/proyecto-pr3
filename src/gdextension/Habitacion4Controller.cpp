@@ -3,6 +3,8 @@
 #include "HUDController.hpp"
 #include "HaloAtmosferaController.hpp"
 #include "MinijuegoCandadoController.hpp"
+#include "MinijuegoPuzzleFotoController.hpp"
+#include "MinijuegoRetratoController.hpp"
 #include "MinijuegoTocadorController.hpp"
 #include "VisorPistasController.hpp"
 
@@ -23,7 +25,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 Habitacion4Controller::Habitacion4Controller() {
     this->player_path = NodePath();
@@ -34,6 +36,8 @@ Habitacion4Controller::Habitacion4Controller() {
     this->visor_pistas_path = NodePath();
     this->minijuego_candado_path = NodePath();
     this->minijuego_tocador_path = NodePath();
+    this->puzzle_vestido_path = NodePath();
+    this->minijuego_retrato_path = NodePath();
     this->feedback_label_path = NodePath();
     this->game_bridge_path = NodePath();
     this->siguiente_habitacion_button_path = NodePath();
@@ -44,18 +48,22 @@ Habitacion4Controller::Habitacion4Controller() {
     this->vestido_node_path = NodePath();
     this->cinta_node_path = NodePath();
     this->amenazas_node_path = NodePath();
+    this->retrato_node_path = NodePath();
     this->zona_tocador_node_path = NodePath();
     this->zona_cama_node_path = NodePath();
 
     this->ruta_fondo_hab4 = String("res://assets/habitacion4.png");
-    this->ruta_siguiente_escena = String("res://scenes/MapaNivel.tscn");
+    this->ruta_siguiente_escena = String("res://scenes/Habitacion5.tscn");
 
     this->radio_proximidad_pista = 58.0f;
     this->radio_proximidad_cofre = 86.0f;
     this->radio_proximidad_tocador = 78.0f;
     this->estaba_en_cofre = false;
     this->estaba_en_tocador_cama = false;
+    this->estaba_en_vestido = false;
+    this->estaba_en_retrato = false;
     this->cooldown_reabrir = 0.0;
+    this->boton_siguiente_cache = nullptr;
 }
 
 #define BIND_H4_PATH(NAME)                                                               \
@@ -72,6 +80,8 @@ void Habitacion4Controller::_bind_methods() {
     BIND_H4_PATH(visor_pistas_path);
     BIND_H4_PATH(minijuego_candado_path);
     BIND_H4_PATH(minijuego_tocador_path);
+    BIND_H4_PATH(puzzle_vestido_path);
+    BIND_H4_PATH(minijuego_retrato_path);
     BIND_H4_PATH(feedback_label_path);
     BIND_H4_PATH(game_bridge_path);
     BIND_H4_PATH(siguiente_habitacion_button_path);
@@ -82,6 +92,7 @@ void Habitacion4Controller::_bind_methods() {
     BIND_H4_PATH(vestido_node_path);
     BIND_H4_PATH(cinta_node_path);
     BIND_H4_PATH(amenazas_node_path);
+    BIND_H4_PATH(retrato_node_path);
     BIND_H4_PATH(zona_tocador_node_path);
     BIND_H4_PATH(zona_cama_node_path);
 
@@ -105,6 +116,16 @@ void Habitacion4Controller::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_tocador_completado"), &Habitacion4Controller::_on_tocador_completado);
     ClassDB::bind_method(D_METHOD("_on_tocador_fallado"), &Habitacion4Controller::_on_tocador_fallado);
     ClassDB::bind_method(D_METHOD("_on_tocador_cancelado"), &Habitacion4Controller::_on_tocador_cancelado);
+    ClassDB::bind_method(D_METHOD("_on_visor_imagen_pulsada", "contexto", "doble_clic"),
+                         &Habitacion4Controller::_on_visor_imagen_pulsada);
+    ClassDB::bind_method(D_METHOD("_on_puzzle_vestido_completado", "movimientos"),
+                         &Habitacion4Controller::_on_puzzle_vestido_completado);
+    ClassDB::bind_method(D_METHOD("_on_puzzle_vestido_cancelado"),
+                         &Habitacion4Controller::_on_puzzle_vestido_cancelado);
+    ClassDB::bind_method(D_METHOD("_on_retrato_restaurado"),
+                         &Habitacion4Controller::_on_retrato_restaurado);
+    ClassDB::bind_method(D_METHOD("_on_retrato_cancelado"),
+                         &Habitacion4Controller::_on_retrato_cancelado);
     ClassDB::bind_method(D_METHOD("_on_siguiente_habitacion_pressed"),
                          &Habitacion4Controller::_on_siguiente_habitacion_pressed);
 }
@@ -150,6 +171,36 @@ MinijuegoTocadorController* Habitacion4Controller::resolver_tocador() const {
     return Object::cast_to<MinijuegoTocadorController>(get_node_or_null(this->minijuego_tocador_path));
 }
 
+MinijuegoPuzzleFotoController* Habitacion4Controller::resolver_puzzle_vestido() const {
+    if (!this->puzzle_vestido_path.is_empty()) {
+        if (MinijuegoPuzzleFotoController* p =
+                Object::cast_to<MinijuegoPuzzleFotoController>(get_node_or_null(this->puzzle_vestido_path))) {
+            return p;
+        }
+    }
+    if (get_parent() != nullptr) {
+        return Object::cast_to<MinijuegoPuzzleFotoController>(
+            get_parent()->get_node_or_null(NodePath("HUDLayer/MinijuegoPuzzleVestido"))
+        );
+    }
+    return nullptr;
+}
+
+MinijuegoRetratoController* Habitacion4Controller::resolver_minijuego_retrato() const {
+    if (!this->minijuego_retrato_path.is_empty()) {
+        if (MinijuegoRetratoController* r =
+                Object::cast_to<MinijuegoRetratoController>(get_node_or_null(this->minijuego_retrato_path))) {
+            return r;
+        }
+    }
+    if (get_parent() != nullptr) {
+        return Object::cast_to<MinijuegoRetratoController>(
+            get_parent()->get_node_or_null(NodePath("HUDLayer/MinijuegoRetrato"))
+        );
+    }
+    return nullptr;
+}
+
 String Habitacion4Controller::obtener_culpable_actual() const {
     if (GameBridge* bridge = resolver_bridge()) {
         return bridge->get_culprit_id().to_lower();
@@ -159,17 +210,27 @@ String Habitacion4Controller::obtener_culpable_actual() const {
 
 Ref<Texture2D> Habitacion4Controller::cargar_textura_con_respaldo(const String& ruta_principal,
                                                                   const String& ruta_respaldo) const {
-    ResourceLoader* loader = ResourceLoader::get_singleton();
-    String rutas[2] = { ruta_principal, ruta_respaldo };
+    // Usamos Designar::DynArray (cero arreglos crudos o std::vector) para
+    // intentar la ruta principal y su respaldo por ResourceLoader y disco.
+    Designar::DynArray<String> rutas;
+    if (!ruta_principal.is_empty()) {
+        rutas.append(ruta_principal);
+    }
+    if (!ruta_respaldo.is_empty()) {
+        rutas.append(ruta_respaldo);
+    }
 
-    for (int i = 0; i < 2; ++i) {
-        if (rutas[i].is_empty()) continue;
-        if (loader != nullptr && loader->exists(rutas[i])) {
-            Ref<Texture2D> tex = loader->load(rutas[i]);
+    ResourceLoader* loader = ResourceLoader::get_singleton();
+    ProjectSettings* ps = ProjectSettings::get_singleton();
+
+    for (Designar::nat_t i = 0; i < rutas.size(); ++i) {
+        const String& ruta = rutas[i];
+        if (loader != nullptr && loader->exists(ruta)) {
+            Ref<Texture2D> tex = loader->load(ruta);
             if (tex.is_valid()) return tex;
         }
-        if (ProjectSettings* ps = ProjectSettings::get_singleton()) {
-            Ref<Image> img = Image::load_from_file(ps->globalize_path(rutas[i]));
+        if (ps != nullptr) {
+            Ref<Image> img = Image::load_from_file(ps->globalize_path(ruta));
             if (img.is_valid() && !img->is_empty()) {
                 return ImageTexture::create_from_image(img);
             }
@@ -180,8 +241,8 @@ Ref<Texture2D> Habitacion4Controller::cargar_textura_con_respaldo(const String& 
 
 String Habitacion4Controller::resolver_ruta_amenazas() const {
     ResourceLoader* loader = ResourceLoader::get_singleton();
-    if (loader != nullptr && loader->exists(String("res://assets/amenzas.png"))) {
-        return String("res://assets/amenzas.png");
+    if (loader != nullptr && loader->exists(String("res://assets/amenazas.png"))) {
+        return String("res://assets/amenazas.png");
     }
     return String("res://assets/amenazas.png");
 }
@@ -196,14 +257,33 @@ void Habitacion4Controller::configurar_fondo_habitacion4() {
     }
     if (bg == nullptr) return;
 
-    Ref<Texture2D> tex = cargar_textura_con_respaldo(this->ruta_fondo_hab4);
-    if (tex.is_valid()) {
-        bg->set_texture(tex);
-        Vector2 tam = tex->get_size();
-        if (tam.x > 0.0f && tam.y > 0.0f) {
-            bg->set_position(Vector2(640.0f, 360.0f));
-            bg->set_scale(Vector2(1280.0f / tam.x, 720.0f / tam.y));
+    // Resolvemos habitacion4 con fallback de extensiones (.png/.jpeg/.jpg/.webp)
+    // mediante GestorFondosHabitacion (AVLTree + DynArray + HashTable DeSiGNAR).
+    CharString pref_utf8 = this->ruta_fondo_hab4.utf8();
+    std::string pref_std(pref_utf8.get_data() != nullptr ? pref_utf8.get_data() : "");
+    Designar::DynArray<std::string> candidatas =
+        this->gestor_fondos_hab4.generarRutasCandidatas(4, pref_std);
+
+    Ref<Texture2D> tex;
+    std::string ruta_cargada = "";
+    for (Designar::nat_t i = 0; i < candidatas.size(); ++i) {
+        String ruta_gd = String::utf8(candidatas[i].c_str());
+        tex = cargar_textura_con_respaldo(ruta_gd);
+        if (tex.is_valid()) {
+            ruta_cargada = candidatas[i];
+            break;
         }
+    }
+
+    if (tex.is_valid()) {
+        Vector2 tam = tex->get_size();
+        RegistroFondoResuelto encuadre = this->gestor_fondos_hab4.calcularEncuadreYRegistrar(
+            4, ruta_cargada, tam.x, tam.y, 1280.0f, 720.0f
+        );
+        bg->set_texture(tex);
+        bg->set_centered(true);
+        bg->set_position(Vector2(encuadre.anchoMundo * 0.5f, encuadre.altoMundo * 0.5f));
+        bg->set_scale(Vector2(encuadre.escalaX, encuadre.escalaY));
     }
 }
 
@@ -260,9 +340,76 @@ void Habitacion4Controller::configurar_objetos_por_culpable() {
     cargar_sprite(this->diario_kael_node_path, String("res://assets/diario_kael.png"));
     cargar_sprite(this->cofre_llave_node_path, String("res://assets/cofre_llave.png"));
     cargar_sprite(this->cofre_node_path, String("res://assets/cofre.png"));
-    cargar_sprite(this->vestido_node_path, String("res://assets/vestido.png"));
+    // En habitacion4 se oculta `vestido_doblado.png`; al hacer doble clic en su modal se arma `vestido.png`
+    cargar_sprite(this->vestido_node_path, String("res://assets/vestido_doblado.png"), String("res://assets/vestido.png"));
     cargar_sprite(this->cinta_node_path, String("res://assets/cinta.png"));
-    cargar_sprite(this->amenazas_node_path, String("res://assets/amenzas.png"), String("res://assets/amenazas.png"));
+    cargar_sprite(this->amenazas_node_path, String("res://assets/amenazas.png"));
+
+    // Cuando Kael es el culpable, ocultamos mejor `diario_kael` y `cofre_llave`
+    // en sombras discretas consultadas desde el AVLTree de MapaHabitacion4,
+    // con escala y opacidad reducidas para que no queden demasiado a la vista.
+    if (this->estado_hab4.getCulpableActivoId() == "kael") {
+        if (!this->diario_kael_node_path.is_empty()) {
+            if (Sprite2D* sp_dk = Object::cast_to<Sprite2D>(get_node_or_null(this->diario_kael_node_path))) {
+                if (const ZonaInteresHab4* z_dk = this->mapa_hab4.buscarZonaInteres("pista_kael_diario")) {
+                    sp_dk->set_global_position(Vector2(z_dk->x, z_dk->y));
+                }
+                sp_dk->set_scale(Vector2(0.022f, 0.022f));
+                sp_dk->set_modulate(Color(0.54f, 0.50f, 0.46f, 0.58f));
+            }
+        }
+        if (!this->cofre_llave_node_path.is_empty()) {
+            if (Sprite2D* sp_cl = Object::cast_to<Sprite2D>(get_node_or_null(this->cofre_llave_node_path))) {
+                if (const ZonaInteresHab4* z_cl = this->mapa_hab4.buscarZonaInteres("pista_kael_cofre_llave")) {
+                    sp_cl->set_global_position(Vector2(z_cl->x, z_cl->y));
+                }
+                sp_cl->set_scale(Vector2(0.022f, 0.022f));
+                sp_cl->set_modulate(Color(0.54f, 0.50f, 0.46f, 0.58f));
+            }
+        }
+    }
+
+    // Unicamente cuando Alice es la culpable, ocultamos mejor `amenazas`
+    // en la esquina discreta entre la cama y el escritorio y colocamos oculto
+    // `retrato` en la pared trasera transitable (consultados en Designar::AVLTree).
+    if (this->estado_hab4.getCulpableActivoId() == "alice") {
+        if (!this->amenazas_node_path.is_empty()) {
+            if (Sprite2D* sp_am = Object::cast_to<Sprite2D>(get_node_or_null(this->amenazas_node_path))) {
+                if (const ZonaInteresHab4* z_am = this->mapa_hab4.buscarZonaInteres("pista_alice_amenazas")) {
+                    sp_am->set_global_position(Vector2(z_am->x, z_am->y));
+                }
+                sp_am->set_scale(Vector2(0.022f, 0.022f));
+                sp_am->set_modulate(Color(0.56f, 0.50f, 0.44f, 0.62f));
+            }
+        }
+
+        Sprite2D* sp_ret = nullptr;
+        if (!this->retrato_node_path.is_empty()) {
+            sp_ret = Object::cast_to<Sprite2D>(get_node_or_null(this->retrato_node_path));
+        }
+        if (sp_ret == nullptr && get_parent() != nullptr) {
+            sp_ret = Object::cast_to<Sprite2D>(get_parent()->get_node_or_null(NodePath("RetratoOculto")));
+            if (sp_ret == nullptr) {
+                sp_ret = memnew(Sprite2D);
+                sp_ret->set_name("RetratoOculto");
+                get_parent()->add_child(sp_ret);
+            }
+            this->retrato_node_path = NodePath("../RetratoOculto");
+        }
+        if (sp_ret != nullptr) {
+            Ref<Texture2D> tex_ret = cargar_textura_con_respaldo(String("res://assets/retrato.png"));
+            if (tex_ret.is_valid()) {
+                sp_ret->set_texture(tex_ret);
+            }
+            if (const ZonaInteresHab4* z_ret = this->mapa_hab4.buscarZonaInteres("pista_alice_retrato")) {
+                sp_ret->set_global_position(Vector2(z_ret->x, z_ret->y));
+            } else {
+                sp_ret->set_global_position(Vector2(335.0f, 448.0f));
+            }
+            sp_ret->set_scale(Vector2(0.028f, 0.028f));
+            sp_ret->set_modulate(Color(0.62f, 0.56f, 0.52f, 0.68f));
+        }
+    }
 }
 
 void Habitacion4Controller::actualizar_visibilidad_objetos() const {
@@ -283,21 +430,30 @@ void Habitacion4Controller::actualizar_visibilidad_objetos() const {
     set_vis(this->cofre_llave_node_path, es_kael && !this->estado_hab4.estaPistaCompletada("cofre_llave"));
     set_vis(this->cofre_node_path, es_kael && !this->estado_hab4.estaPistaCompletada("joya_kael"));
 
-    // Damián: vestido y cinta (el tocador/cama activa el minijuego directamente)
+    // Damian: vestido y cinta (el tocador/cama activa el minijuego directamente)
     set_vis(this->vestido_node_path, es_damian && !this->estado_hab4.estaPistaCompletada("vestido"));
     set_vis(this->cinta_node_path, es_damian && !this->estado_hab4.estaPistaCompletada("cinta"));
 
-    // Alice: amenazas / amenzas
+    // Alice: amenazas y retrato oculto en pared (solo Alice)
     set_vis(this->amenazas_node_path, es_alice && !this->estado_hab4.estaPistaCompletada("amenazas"));
+    set_vis(this->retrato_node_path, es_alice && !this->estado_hab4.estaPistaCompletada("retrato"));
 }
 
-void Habitacion4Controller::actualizar_visibilidad_siguiente_habitacion() const {
-    if (this->siguiente_habitacion_button_path.is_empty()) return;
-    BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+BaseButton* Habitacion4Controller::resolver_boton_siguiente() const {
+    if (this->boton_siguiente_cache != nullptr) {
+        return this->boton_siguiente_cache;
+    }
+    if (this->siguiente_habitacion_button_path.is_empty()) {
+        return nullptr;
+    }
+    return Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+}
+
+void Habitacion4Controller::actualizar_visibilidad_siguiente_habitacion() {
+    BaseButton* btn = resolver_boton_siguiente();
     if (btn == nullptr) return;
     bool completa = this->estado_hab4.estaHabitacion4Completa();
-    btn->set_visible(completa);
-    btn->set_disabled(!completa);
+    this->estilizador_boton_siguiente.actualizar_visibilidad(btn, completa);
 }
 
 void Habitacion4Controller::mostrar_mensaje_feedback(const String& mensaje) const {
@@ -313,13 +469,16 @@ void Habitacion4Controller::_ready() {
     }
 
     configurar_fondo_habitacion4();
-    generar_colisiones_muebles_desde_designar();
 
     // Inicializamos el estado de habitacion4 exclusivamente para el culpable activo (DeSiGNAR DLList)
     String culp_gd = obtener_culpable_actual();
     CharString culp_utf8 = culp_gd.utf8();
     std::string culp_std(culp_utf8.get_data() ? culp_utf8.get_data() : "damian");
     this->estado_hab4.inicializarParaCulpable(culp_std);
+
+    // Aplicamos ajuste de colision de cama/mesa (solo para Alice) antes de generar StaticBody2D
+    this->mapa_hab4.aplicarAjusteCulpable(culp_std);
+    generar_colisiones_muebles_desde_designar();
 
     // Spawn de Elara desde el AVLTree de MapaHabitacion4 + incremento de escala del +2% (* 1.02f)
     static constexpr float FACTOR_ESCALA_HAB4 = 1.02f;
@@ -351,7 +510,7 @@ void Habitacion4Controller::_ready() {
         }
     }
 
-    // Conectar señales de HUD ("Usar llave"), Candado, Tocador y Siguiente habitación
+    // Conectar señales de HUD ("Usar llave"), Candado, Tocador y Siguiente habitacion
     if (HUDController* hud = resolver_hud()) {
         hud->connect("llave_usada", Callable(this, "_on_llave_usada"));
     }
@@ -364,15 +523,42 @@ void Habitacion4Controller::_ready() {
         tocador->connect("tocador_fallado", Callable(this, "_on_tocador_fallado"));
         tocador->connect("tocador_cancelado", Callable(this, "_on_tocador_cancelado"));
     }
+    if (VisorPistasController* visor = resolver_visor()) {
+        visor->connect("modal_imagen_pulsada", Callable(this, "_on_visor_imagen_pulsada"));
+    }
+    if (MinijuegoPuzzleFotoController* puzzle_vestido = resolver_puzzle_vestido()) {
+        puzzle_vestido->connect("puzzle_foto_completado", Callable(this, "_on_puzzle_vestido_completado"));
+        puzzle_vestido->connect("puzzle_foto_cancelado", Callable(this, "_on_puzzle_vestido_cancelado"));
+    }
+    MinijuegoRetratoController* mj_retrato = resolver_minijuego_retrato();
+    if (mj_retrato == nullptr && get_parent() != nullptr) {
+        if (Node* hud_layer = get_parent()->get_node_or_null(NodePath("HUDLayer"))) {
+            mj_retrato = memnew(MinijuegoRetratoController);
+            mj_retrato->set_name("MinijuegoRetrato");
+            hud_layer->add_child(mj_retrato);
+            this->minijuego_retrato_path = NodePath("../HUDLayer/MinijuegoRetrato");
+        }
+    }
+    if (mj_retrato != nullptr) {
+        mj_retrato->connect("retrato_restaurado", Callable(this, "_on_retrato_restaurado"));
+        mj_retrato->connect("retrato_cancelado", Callable(this, "_on_retrato_cancelado"));
+    }
     if (!this->siguiente_habitacion_button_path.is_empty()) {
         if (BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path))) {
+            this->boton_siguiente_cache = btn;
+            // Reubica/ancla el boton unicamente en la esquina inferior derecha con alto contraste
+            this->estilizador_boton_siguiente.configurar_en_esquina_inferior_derecha(btn, resolver_hud());
             btn->connect("pressed", Callable(this, "_on_siguiente_habitacion_pressed"));
         }
     }
 
     if (GameBridge* bridge = resolver_bridge()) {
         bridge->set_current_room_id(4);
-        UtilityFunctions::print("[Habitacion4] Culpable activo: ", bridge->get_culprit_id());
+        // Descartamos cualquier alerta residual heredada (como la de linterna) al entrar a habitacion4
+        while (bridge->has_pending_alerts()) {
+            bridge->pop_next_alert();
+        }
+        UtilityFunctions::print("[Habitacion4] Sala inicializada con culpable sorpresa.");
     }
 
     configurar_objetos_por_culpable();
@@ -380,7 +566,7 @@ void Habitacion4Controller::_ready() {
     actualizar_visibilidad_siguiente_habitacion();
 
     mostrar_mensaje_feedback(
-        String("Habitación 4 — Dormitorio de Elara. Explora cada rincón rodeando los muebles.")
+        String("Habitacion 4 - Dormitorio de Eleanor. Explora cada rincon rodeando los muebles.")
     );
 }
 
@@ -394,13 +580,19 @@ void Habitacion4Controller::_process(double delta) {
         if (this->cooldown_reabrir < 0.0) this->cooldown_reabrir = 0.0;
     }
 
+    this->estilizador_boton_siguiente.actualizar_pulso(resolver_boton_siguiente(), delta);
+
     VisorPistasController* visor = resolver_visor();
     MinijuegoCandadoController* candado = resolver_candado();
     MinijuegoTocadorController* tocador = resolver_tocador();
+    MinijuegoPuzzleFotoController* puzzle_vestido = resolver_puzzle_vestido();
+    MinijuegoRetratoController* mj_retrato = resolver_minijuego_retrato();
 
     if ((visor != nullptr && visor->esta_modal_abierto()) ||
         (candado != nullptr && candado->esta_activo()) ||
-        (tocador != nullptr && tocador->esta_activo())) {
+        (tocador != nullptr && tocador->esta_activo()) ||
+        (puzzle_vestido != nullptr && puzzle_vestido->esta_activo()) ||
+        (mj_retrato != nullptr && mj_retrato->esta_activo())) {
         return;
     }
 
@@ -426,12 +618,12 @@ void Habitacion4Controller::_process(double delta) {
                         visor->agregar_pista_visual(
                             String("diario"),
                             String("res://assets/diario_kael.png"),
-                            String("Diario oculto encontrado en la Habitación 4.")
+                            String("Diario oculto encontrado en la Habitacion 4.")
                         );
                         visor->mostrar_modal_imagen(
                             String("res://assets/diario_kael.png"),
                             String("Pista encontrada: diario"),
-                            String("Guardado en Pistas (AVLTree de DeSiGNAR).")
+                            String("guardada en pistas...")
                         );
                     }
                     mostrar_mensaje_feedback(String("Pista encontrada: diario (guardada en Pistas)."));
@@ -440,20 +632,26 @@ void Habitacion4Controller::_process(double delta) {
             }
         }
 
-        // 2. `cofre_llave` (cerca de diario_kael) -> imagen en grande
+        // 2. `cofre_llave` -> imagen en grande + guardado en Pistas (AVLTree) como `cofre_llave`
         if (!this->estado_hab4.estaPistaCompletada("cofre_llave") && !this->cofre_llave_node_path.is_empty()) {
             if (Node2D* n = Object::cast_to<Node2D>(get_node_or_null(this->cofre_llave_node_path))) {
                 if (pos_j.distance_to(n->get_global_position()) <= this->radio_proximidad_pista) {
                     this->estado_hab4.registrarPistaCompletada("cofre_llave");
                     actualizar_visibilidad_objetos();
+                    actualizar_visibilidad_siguiente_habitacion();
                     if (visor != nullptr) {
+                        visor->agregar_pista_visual(
+                            String("cofre_llave"),
+                            String("res://assets/cofre_llave.png"),
+                            String("Indicio sobre el cofre cerrado con llave en la Habitacion 4.")
+                        );
                         visor->mostrar_modal_imagen(
                             String("res://assets/cofre_llave.png"),
-                            String("Pista visual: cofre_llave"),
-                            String("El cofre oculto en esta habitación requiere la llave que encontraste en la Habitación 3.")
+                            String("Pista encontrada: cofre_llave"),
+                            String("guardada en pistas...")
                         );
                     }
-                    mostrar_mensaje_feedback(String("Has hallado un indicio sobre el cofre cerrado con llave."));
+                    mostrar_mensaje_feedback(String("Pista encontrada: cofre_llave (guardada en pistas...)."));
                     return;
                 }
             }
@@ -472,7 +670,7 @@ void Habitacion4Controller::_process(double delta) {
                         visor->mostrar_modal_imagen(
                             String("res://assets/cofre.png"),
                             String("Cofre cerrado con candado"),
-                            String("Necesitas utilizar la llave encontrada en la Habitación 3. Abre tu Inventario y pulsa 'Usar llave'.")
+                            String("Necesitas utilizar la llave encontrada en la Habitacion 3. Abre tu Inventario y pulsa 'Usar llave'.")
                         );
                     }
                     mostrar_mensaje_feedback(String("Abre el Inventario y pulsa 'Usar llave' para abrir el candado del cofre."));
@@ -485,31 +683,30 @@ void Habitacion4Controller::_process(double delta) {
     }
 
     // ========================================================================
-    // B. FLUJO DE DAMIÁN: vestido, cinta y minijuego tocador -> diario_damian
+    // B. FLUJO DE DAMIAN: vestido_doblado -> puzzle vestido, cinta y tocador
     // ========================================================================
     if (culp == "damian") {
-        // 1. `vestido` -> en grande + Pistas (AVLTree)
+        // 1. `vestido_doblado` -> al pasar encima se abre en grande;
+        //    al hacer doble clic abre el puzzle de piezas de `vestido.png`.
         if (!this->estado_hab4.estaPistaCompletada("vestido") && !this->vestido_node_path.is_empty()) {
             if (Node2D* n = Object::cast_to<Node2D>(get_node_or_null(this->vestido_node_path))) {
-                if (pos_j.distance_to(n->get_global_position()) <= this->radio_proximidad_pista) {
-                    this->estado_hab4.registrarPistaCompletada("vestido");
-                    actualizar_visibilidad_objetos();
-                    actualizar_visibilidad_siguiente_habitacion();
+                bool cerca_vestido = pos_j.distance_to(n->get_global_position()) <= this->radio_proximidad_pista;
+                if (cerca_vestido && !this->estaba_en_vestido && this->cooldown_reabrir <= 0.0) {
+                    this->estaba_en_vestido = true;
                     if (visor != nullptr) {
-                        visor->agregar_pista_visual(
-                            String("vestido"),
-                            String("res://assets/vestido.png"),
-                            String("Vestido hallado oculto en el dormitorio de Elara.")
-                        );
-                        visor->mostrar_modal_imagen(
-                            String("res://assets/vestido.png"),
-                            String("Pista encontrada: vestido"),
-                            String("Guardado en Pistas (AVLTree de DeSiGNAR).")
+                        visor->mostrar_modal_imagen_con_contexto(
+                            String("res://assets/vestido_doblado.png"),
+                            String("Vestido doblado"),
+                            String("Haz doble clic sobre la imagen para armar el rompecabezas del vestido."),
+                            String("vestido_doblado_hab4")
                         );
                     }
-                    mostrar_mensaje_feedback(String("Pista encontrada: vestido (guardada en Pistas)."));
+                    mostrar_mensaje_feedback(
+                        String("Encontraste un vestido doblado. Haz doble clic en la imagen para armarlo.")
+                    );
                     return;
                 }
+                this->estaba_en_vestido = cerca_vestido;
             }
         }
 
@@ -524,12 +721,12 @@ void Habitacion4Controller::_process(double delta) {
                         visor->agregar_pista_visual(
                             String("cinta de cabello"),
                             String("res://assets/cinta.png"),
-                            String("Cinta de cabello encontrada oculta en la Habitación 4.")
+                            String("Cinta de cabello encontrada oculta en la Habitacion 4.")
                         );
                         visor->mostrar_modal_imagen(
                             String("res://assets/cinta.png"),
                             String("Pista encontrada: cinta de cabello"),
-                            String("Guardada en Pistas (AVLTree de DeSiGNAR).")
+                            String("guardada en pistas...")
                         );
                     }
                     mostrar_mensaje_feedback(String("Pista encontrada: cinta de cabello (guardada en Pistas)."));
@@ -538,7 +735,7 @@ void Habitacion4Controller::_process(double delta) {
             }
         }
 
-        // 3. Zona del tocador ÚNICAMENTE (NO desde la cama):
+        // 3. Zona del tocador UNICAMENTE (NO desde la cama):
         //    Al pasar cerca del tocador, muestra primero la imagen clicable de `tocador`
         //    y al hacer clic entra al minijuego del espejo con arana, pintalabios, calabera y perfum.
         if (!this->estado_hab4.estaPistaCompletada("diario_damian") && !this->zona_tocador_node_path.is_empty()) {
@@ -562,9 +759,10 @@ void Habitacion4Controller::_process(double delta) {
     }
 
     // ========================================================================
-    // C. FLUJO DE ALICE: `amenazas` / `amenzas` -> en grande + Pistas (AVLTree)
+    // C. FLUJO DE ALICE: `amenazas` + `retrato` oculto en pared (minijuego)
     // ========================================================================
     if (culp == "alice") {
+        // 1. `amenazas` -> en grande + Pistas (AVLTree)
         if (!this->estado_hab4.estaPistaCompletada("amenazas") && !this->amenazas_node_path.is_empty()) {
             if (Node2D* n = Object::cast_to<Node2D>(get_node_or_null(this->amenazas_node_path))) {
                 if (pos_j.distance_to(n->get_global_position()) <= this->radio_proximidad_pista) {
@@ -576,24 +774,46 @@ void Habitacion4Controller::_process(double delta) {
                         visor->agregar_pista_visual(
                             String("amenazas"),
                             ruta_am,
-                            String("Notas de amenazas halladas ocultas en la Habitación 4.")
+                            String("Notas de amenazas halladas ocultas en la Habitacion 4.")
                         );
                         visor->mostrar_modal_imagen(
                             ruta_am,
                             String("Pista encontrada: amenazas"),
-                            String("Guardada en Pistas (AVLTree de DeSiGNAR). ¡Ya puedes avanzar!")
+                            String("guardada en pistas...")
                         );
                     }
-                    mostrar_mensaje_feedback(String("Pista encontrada: amenazas. ¡Habitación 4 completada!"));
+                    if (this->estado_hab4.estaHabitacion4Completa()) {
+                        mostrar_mensaje_feedback(String("Pista encontrada: amenazas. Habitacion 4 completada."));
+                    } else {
+                        mostrar_mensaje_feedback(String("Pista encontrada: amenazas. Busca el retrato oculto en las paredes."));
+                    }
                     return;
                 }
+            }
+        }
+
+        // 2. `retrato` oculto en pared -> abre minijuego de restauracion con controles deslizantes
+        if (!this->estado_hab4.estaPistaCompletada("retrato") && !this->retrato_node_path.is_empty()) {
+            if (Node2D* n = Object::cast_to<Node2D>(get_node_or_null(this->retrato_node_path))) {
+                bool cerca_retrato = pos_j.distance_to(n->get_global_position()) <= this->radio_proximidad_pista;
+                if (cerca_retrato && !this->estaba_en_retrato && this->cooldown_reabrir <= 0.0) {
+                    this->estaba_en_retrato = true;
+                    if (mj_retrato != nullptr) {
+                        mj_retrato->iniciar_restauracion();
+                    }
+                    mostrar_mensaje_feedback(
+                        String("Encontraste un retrato danado en la pared. Ajusta los controles para restaurarlo.")
+                    );
+                    return;
+                }
+                this->estaba_en_retrato = cerca_retrato;
             }
         }
     }
 }
 
 // ============================================================================
-// Callbacks de señales: Usar llave, Candado, Tocador y Siguiente habitación
+// Callbacks de señales: Usar llave, Candado, Tocador y Siguiente habitacion
 // ============================================================================
 void Habitacion4Controller::_on_llave_usada() {
     if (this->estado_hab4.getCulpableActivoId() != "kael" ||
@@ -601,11 +821,21 @@ void Habitacion4Controller::_on_llave_usada() {
         return;
     }
 
-    // Verificamos si Elara está cerca del cofre o ya lo inspeccionó
-    bool permitido = this->estado_hab4.consultarHito("en_rango_cofre") ||
+    // Verificamos en tiempo real si el jugador esta encima/cerca del cofre
+    bool encima_cofre_ahora = false;
+    Node2D* jugador = resolver_jugador();
+    if (jugador != nullptr && !this->cofre_node_path.is_empty()) {
+        if (Node2D* nodo_cofre = Object::cast_to<Node2D>(get_node_or_null(this->cofre_node_path))) {
+            float dist = jugador->get_global_position().distance_to(nodo_cofre->get_global_position());
+            encima_cofre_ahora = (dist <= (this->radio_proximidad_cofre + 32.0f));
+        }
+    }
+
+    bool permitido = encima_cofre_ahora ||
+                     this->estado_hab4.consultarHito("en_rango_cofre") ||
                      this->estado_hab4.consultarHito("cofre_inspeccionado");
     if (!permitido) {
-        mostrar_mensaje_feedback(String("Acércate primero al cofre oculto para usar la llave."));
+        mostrar_mensaje_feedback(String("Colocate encima del cofre oculto antes de pulsar 'usar llave'."));
         return;
     }
 
@@ -630,14 +860,14 @@ void Habitacion4Controller::_on_candado_resuelto(int /*giros*/) {
         visor->mostrar_modal_imagen(
             String("res://assets/joya_kael.png"),
             String("Pista encontrada: joya"),
-            String("¡Candado abierto! Has hallado una joya. Guardada en Pistas (AVLTree de DeSiGNAR).")
+            String("Candado abierto. Has hallado una joya. guardada en pistas...")
         );
     }
 
     if (this->estado_hab4.estaHabitacion4Completa()) {
-        mostrar_mensaje_feedback(String("¡Has obtenido la joya! Habitación 4 completa: pulsa Siguiente habitación."));
+        mostrar_mensaje_feedback(String("¡Has obtenido la joya! Habitacion 4 completa: pulsa Siguiente habitacion."));
     } else {
-        mostrar_mensaje_feedback(String("¡Has obtenido la joya! Busca las pistas restantes de la Habitación 4."));
+        mostrar_mensaje_feedback(String("¡Has obtenido la joya! Busca las pistas restantes de la Habitacion 4."));
     }
 }
 
@@ -662,12 +892,12 @@ void Habitacion4Controller::_on_tocador_completado() {
         visor->mostrar_modal_imagen(
             String("res://assets/diario_damian.png"),
             String("Pista encontrada: diario"),
-            String("¡Secuencia correcta! Has encontrado un diario. Guardado en Pistas (AVLTree de DeSiGNAR).")
+            String("Secuencia correcta. Has encontrado un diario. guardada en pistas...")
         );
     }
 
     if (this->estado_hab4.estaHabitacion4Completa()) {
-        mostrar_mensaje_feedback(String("¡Secuencia correcta! diario guardado en Pistas. Pulsa Siguiente habitación."));
+        mostrar_mensaje_feedback(String("¡Secuencia correcta! diario guardado en Pistas. Pulsa Siguiente habitacion."));
     } else {
         mostrar_mensaje_feedback(String("¡Secuencia correcta! diario guardado en Pistas. Busca las pistas restantes."));
     }
@@ -685,6 +915,91 @@ void Habitacion4Controller::_on_tocador_cancelado() {
     this->estaba_en_tocador_cama = true;
     this->cooldown_reabrir = 0.6;
     mostrar_mensaje_feedback(String("Saliste del tocador. Vuelve a acercarte al tocador cuando quieras."));
+}
+
+void Habitacion4Controller::_on_visor_imagen_pulsada(const String& contexto, bool doble_clic) {
+    // Doble clic sobre la imagen ampliada de `vestido_doblado` -> abre el rompecabezas de `vestido.png`
+    // respaldado por PuzzlePiezasFoto (Designar::DynArray).
+    if (!doble_clic || contexto != String("vestido_doblado_hab4")) {
+        return;
+    }
+    if (this->estado_hab4.estaPistaCompletada("vestido")) {
+        return;
+    }
+
+    if (VisorPistasController* visor = resolver_visor()) {
+        visor->ocultar_modal();
+    }
+
+    if (MinijuegoPuzzleFotoController* puzzle = resolver_puzzle_vestido()) {
+        puzzle->iniciar_puzzle_con_imagen(
+            String("res://assets/vestido.png"),
+            String("Arma el vestido intercambiando las piezas")
+        );
+        mostrar_mensaje_feedback(String("Arma el rompecabezas del vestido colocando todas las piezas en su lugar."));
+    }
+}
+
+void Habitacion4Controller::_on_puzzle_vestido_completado(int /*movimientos*/) {
+    // Registramos la pista en EstadoHabitacion4 (DeSiGNAR DLList + AVLTree)
+    this->estado_hab4.registrarPistaCompletada("vestido");
+    actualizar_visibilidad_objetos();
+    actualizar_visibilidad_siguiente_habitacion();
+
+    const String mensaje_exacto("encontraste la pista: vestido de novia");
+    if (VisorPistasController* visor = resolver_visor()) {
+        // Guardamos en Pistas (Designar::AVLTree) con el nombre exacto "vestido de novia"
+        visor->agregar_pista_visual(
+            String("vestido de novia"),
+            String("res://assets/vestido.png"),
+            mensaje_exacto
+        );
+        // Mostramos `vestido.png` en grande con el mensaje exacto requerido
+        visor->mostrar_modal_imagen(
+            String("res://assets/vestido.png"),
+            String("vestido de novia"),
+            mensaje_exacto
+        );
+    }
+
+    mostrar_mensaje_feedback(mensaje_exacto);
+}
+
+void Habitacion4Controller::_on_puzzle_vestido_cancelado() {
+    this->estaba_en_vestido = true;
+    this->cooldown_reabrir = 0.6;
+    mostrar_mensaje_feedback(String("Saliste del rompecabezas. Acercate al vestido doblado para intentarlo de nuevo."));
+}
+
+void Habitacion4Controller::_on_retrato_restaurado() {
+    this->estado_hab4.registrarPistaCompletada("retrato");
+    actualizar_visibilidad_objetos();
+    actualizar_visibilidad_siguiente_habitacion();
+
+    if (VisorPistasController* visor = resolver_visor()) {
+        visor->agregar_pista_visual(
+            String("retrato"),
+            String("res://assets/retrato.png"),
+            String("Retrato oculto en la pared de la Habitacion 4, restaurado con enfoque, color y sintonia.")
+        );
+        visor->mostrar_modal_imagen(
+            String("res://assets/retrato.png"),
+            String("Pista encontrada: retrato"),
+            String("guardada en pistas...")
+        );
+    }
+
+    if (this->estado_hab4.estaHabitacion4Completa()) {
+        mostrar_mensaje_feedback(String("Retrato restaurado y guardado en pistas. Habitacion 4 completada."));
+    } else {
+        mostrar_mensaje_feedback(String("Retrato restaurado y guardado en pistas. Busca las pistas restantes."));
+    }
+}
+
+void Habitacion4Controller::_on_retrato_cancelado() {
+    this->estaba_en_retrato = true;
+    this->cooldown_reabrir = 0.6;
+    mostrar_mensaje_feedback(String("Saliste de la restauracion del retrato. Acercate a la pared para reintentar."));
 }
 
 void Habitacion4Controller::_on_siguiente_habitacion_pressed() {
@@ -727,6 +1042,12 @@ NodePath Habitacion4Controller::get_minijuego_candado_path() const { return this
 void Habitacion4Controller::set_minijuego_tocador_path(const NodePath& path) { this->minijuego_tocador_path = path; }
 NodePath Habitacion4Controller::get_minijuego_tocador_path() const { return this->minijuego_tocador_path; }
 
+void Habitacion4Controller::set_puzzle_vestido_path(const NodePath& path) { this->puzzle_vestido_path = path; }
+NodePath Habitacion4Controller::get_puzzle_vestido_path() const { return this->puzzle_vestido_path; }
+
+void Habitacion4Controller::set_minijuego_retrato_path(const NodePath& path) { this->minijuego_retrato_path = path; }
+NodePath Habitacion4Controller::get_minijuego_retrato_path() const { return this->minijuego_retrato_path; }
+
 void Habitacion4Controller::set_feedback_label_path(const NodePath& path) { this->feedback_label_path = path; }
 NodePath Habitacion4Controller::get_feedback_label_path() const { return this->feedback_label_path; }
 
@@ -757,6 +1078,9 @@ NodePath Habitacion4Controller::get_cinta_node_path() const { return this->cinta
 
 void Habitacion4Controller::set_amenazas_node_path(const NodePath& path) { this->amenazas_node_path = path; }
 NodePath Habitacion4Controller::get_amenazas_node_path() const { return this->amenazas_node_path; }
+
+void Habitacion4Controller::set_retrato_node_path(const NodePath& path) { this->retrato_node_path = path; }
+NodePath Habitacion4Controller::get_retrato_node_path() const { return this->retrato_node_path; }
 
 void Habitacion4Controller::set_zona_tocador_node_path(const NodePath& path) { this->zona_tocador_node_path = path; }
 NodePath Habitacion4Controller::get_zona_tocador_node_path() const { return this->zona_tocador_node_path; }

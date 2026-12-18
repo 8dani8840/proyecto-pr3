@@ -1,7 +1,7 @@
 #include "structures/GestorProgresoHabitaciones.hpp"
 
 // ============================================================================
-// Implementación de EstadoHabitacion
+// Implementacion de EstadoHabitacion
 // ============================================================================
 
 EstadoHabitacion::EstadoHabitacion() {
@@ -59,7 +59,7 @@ int EstadoHabitacion::contarPistasRecolectadas() const {
 }
 
 // ============================================================================
-// Implementación de IndiceHabitacion y ResultadoAccesoHabitacion
+// Implementacion de IndiceHabitacion y ResultadoAccesoHabitacion
 // ============================================================================
 
 IndiceHabitacion::IndiceHabitacion() {
@@ -84,19 +84,19 @@ ResultadoAccesoHabitacion::ResultadoAccesoHabitacion() {
 }
 
 // ============================================================================
-// Implementación de GestorProgresoHabitaciones (100% DeSiGNAR)
+// Implementacion de GestorProgresoHabitaciones (100% DeSiGNAR)
 // ============================================================================
 
 GestorProgresoHabitaciones::GestorProgresoHabitaciones()
     : indicePorId(11, CmpIndiceHabitacion(), &GestorProgresoHabitaciones::hashIndiceHabitacion) {
-    // Inicialización explícita del estado interno
+    // Inicializacion explicita del estado interno
     this->habitacionActual = 0;
     this->habitaciones.clear();
     this->historialNavegacion.clear();
     this->colaMensajesMapa.clear();
 
     // Poblar las 5 habitaciones del mapa con la regla de partida nueva:
-    // solo la habitación 1 inicia desbloqueada.
+    // solo la habitacion 1 inicia desbloqueada.
     reiniciar();
 }
 
@@ -105,7 +105,7 @@ void GestorProgresoHabitaciones::registrarHabitacionInterna(const EstadoHabitaci
     Designar::nat_t posicion = this->habitaciones.size();
     this->habitaciones.append(habitacion);
 
-    // 2. Registramos la asociación id -> índice en la SeparateChainingHashTable
+    // 2. Registramos la asociacion id -> indice en la SeparateChainingHashTable
     IndiceHabitacion entrada(habitacion.id, posicion);
     this->indicePorId.insert(entrada);
 }
@@ -127,15 +127,15 @@ void GestorProgresoHabitaciones::reiniciar() {
 
     // ------------------------------------------------------------------------
     // Habitaciones 1 a 5 del mapa:
-    // - Solo la Habitación 1 inicia DESBLOQUEADA.
+    // - Solo la Habitacion 1 inicia DESBLOQUEADA.
     // - Las Habitaciones 2..5 inician BLOQUEADAS.
-    // - pistasRequeridas inicia vacía (DLList vacía) para que agregues tus
+    // - pistasRequeridas inicia vacia (DLList vacia) para que agregues tus
     //   propias pistas/puzzles de avance con registrarPistaRequerida() o
     //   resuelvas cada sala con marcarHabitacionResuelta().
     // ------------------------------------------------------------------------
     EstadoHabitacion hab1(
         1,
-        "Habitación 1 — Sala del Podio",
+        "Habitacion 1 - Sala del Podio",
         "res://scenes/Habitacion1.tscn",
         EstadoAccesoHabitacion::DESBLOQUEADA
     );
@@ -143,7 +143,7 @@ void GestorProgresoHabitaciones::reiniciar() {
 
     EstadoHabitacion hab2(
         2,
-        "Habitación 2 — Salón de la Chimenea",
+        "Habitacion 2 - habitacion biblioteca",
         "res://scenes/Habitacion2.tscn",
         EstadoAccesoHabitacion::BLOQUEADA
     );
@@ -151,7 +151,7 @@ void GestorProgresoHabitaciones::reiniciar() {
 
     EstadoHabitacion hab3(
         3,
-        "Habitación 3 — Galería Central",
+        "Habitacion 3 - Galeria Central",
         "res://scenes/Habitacion3.tscn",
         EstadoAccesoHabitacion::BLOQUEADA
     );
@@ -159,7 +159,7 @@ void GestorProgresoHabitaciones::reiniciar() {
 
     EstadoHabitacion hab4(
         4,
-        "Habitación 4 — Pasillo Superior",
+        "Habitacion 4 - Dormitorio de Eleanor",
         "res://scenes/Habitacion4.tscn",
         EstadoAccesoHabitacion::BLOQUEADA
     );
@@ -167,19 +167,19 @@ void GestorProgresoHabitaciones::reiniciar() {
 
     EstadoHabitacion hab5(
         5,
-        "Habitación 5 — Ático del Secreto",
+        "Habitacion 5 - Atico del Secreto",
         "res://scenes/Habitacion5.tscn",
         EstadoAccesoHabitacion::BLOQUEADA
     );
     registrarHabitacionInterna(hab5);
 
     agregarMensajeMapa(
-        "Mapa de la Mansión: selecciona una habitación disponible para explorar."
+        "Mapa de la Mansion: selecciona una habitacion disponible para explorar."
     );
 }
 
 EstadoHabitacion* GestorProgresoHabitaciones::buscarHabitacion(int idHabitacion) {
-    // Búsqueda O(1) en la Tabla Hash de DeSiGNAR
+    // Busqueda O(1) en la Tabla Hash de DeSiGNAR
     IndiceHabitacion clave(idHabitacion, 0);
     IndiceHabitacion* encontrado = this->indicePorId.search(clave);
     if (encontrado == nullptr) {
@@ -255,25 +255,25 @@ ResultadoAccesoHabitacion GestorProgresoHabitaciones::intentarEntrar(int idHabit
     EstadoHabitacion* hab = buscarHabitacion(idHabitacion);
     if (hab == nullptr) {
         resultado.permitido = false;
-        resultado.mensaje = "La habitación seleccionada no existe en el plano.";
+        resultado.mensaje = "La habitacion seleccionada no existe en el plano.";
         agregarMensajeMapa(resultado.mensaje);
         return resultado;
     }
 
-    // Si la habitación está bloqueada, impedimos el acceso e informamos cuál debe resolverse
+    // Si la habitacion esta bloqueada, impedimos el acceso e informamos cual debe resolverse
     if (hab->estado == EstadoAccesoHabitacion::BLOQUEADA) {
         int anterior = idHabitacion - 1;
         resultado.permitido = false;
         resultado.rutaEscena = "";
         resultado.mensaje =
-            "Habitación " + std::to_string(idHabitacion) +
-            " bloqueada. Debes resolver primero la Habitación " +
+            "Habitacion " + std::to_string(idHabitacion) +
+            " bloqueada. Debes resolver primero la Habitacion " +
             std::to_string(anterior) + ".";
         agregarMensajeMapa(resultado.mensaje);
         return resultado;
     }
 
-    // Acceso permitido: actualizamos habitación activa y apilamos en DynStack (LIFO)
+    // Acceso permitido: actualizamos habitacion activa y apilamos en DynStack (LIFO)
     this->habitacionActual = hab->id;
     this->historialNavegacion.push(hab->id);
 
@@ -313,7 +313,7 @@ bool GestorProgresoHabitaciones::registrarPistaRecolectada(const std::string& pi
         return false;
     }
 
-    // Recorremos el DynArray de habitaciones para ubicar a cuál pertenece esta pista
+    // Recorremos el DynArray de habitaciones para ubicar a cual pertenece esta pista
     for (Designar::nat_t i = 0; i < this->habitaciones.size(); ++i) {
         EstadoHabitacion& hab = this->habitaciones[i];
         if (!hab.contienePistaRequerida(pistaId)) {
@@ -330,7 +330,7 @@ bool GestorProgresoHabitaciones::registrarPistaRecolectada(const std::string& pi
         int recolectadas = hab.contarPistasRecolectadas();
         int requeridas = hab.contarPistasRequeridas();
 
-        // Verificar si se completaron todas las evidencias de esta habitación
+        // Verificar si se completaron todas las evidencias de esta habitacion
         if (requeridas > 0 && recolectadas >= requeridas &&
             hab.estado != EstadoAccesoHabitacion::RESUELTA) {
             int desbloqueada = 0;
@@ -360,7 +360,7 @@ bool GestorProgresoHabitaciones::marcarHabitacionResuelta(int idHabitacion,
         return false;
     }
 
-    // No permitir resolver una habitación que ni siquiera está desbloqueada
+    // No permitir resolver una habitacion que ni siquiera esta desbloqueada
     if (hab->estado == EstadoAccesoHabitacion::BLOQUEADA) {
         return false;
     }
@@ -380,12 +380,12 @@ bool GestorProgresoHabitaciones::marcarHabitacionResuelta(int idHabitacion,
             *outHabitacionDesbloqueada = siguienteId;
         }
         agregarMensajeMapa(
-            "Habitación " + std::to_string(idHabitacion) +
-            " completada. Selecciona una habitación en el mapa."
+            "Habitacion " + std::to_string(idHabitacion) +
+            " completada. Selecciona una habitacion en el mapa."
         );
     } else {
         agregarMensajeMapa(
-            "¡Habitación " + std::to_string(idHabitacion) +
+            "¡Habitacion " + std::to_string(idHabitacion) +
             " resuelta! Has completado todas las salas del mapa."
         );
     }
@@ -431,7 +431,7 @@ bool GestorProgresoHabitaciones::restaurarEstadoHabitacion(
     hab->estado = estado;
     hab->pistasRecolectadas.clear();
 
-    // Copiamos únicamente pistas válidas y sin duplicados en la DLList de DeSiGNAR
+    // Copiamos unicamente pistas validas y sin duplicados en la DLList de DeSiGNAR
     for (Designar::DLList<std::string>::Iterator it(pistasGuardadas);
          it.has_current(); it.next()) {
         const std::string& pista = it.get_current();
@@ -450,14 +450,14 @@ bool GestorProgresoHabitaciones::restaurarEstadoHabitacion(
 }
 
 void GestorProgresoHabitaciones::asegurarConsistenciaSecuencial() {
-    // Regla 1: La habitación 1 nunca puede estar bloqueada
+    // Regla 1: La habitacion 1 nunca puede estar bloqueada
     EstadoHabitacion* hab1 = buscarHabitacion(1);
     if (hab1 != nullptr && hab1->estado == EstadoAccesoHabitacion::BLOQUEADA) {
         hab1->estado = EstadoAccesoHabitacion::DESBLOQUEADA;
     }
 
-    // Regla 2: Si la habitación N está RESUELTA, N+1 debe estar al menos DESBLOQUEADA.
-    // Si la habitación N NO está resuelta, N+1..5 no deberían estar desbloqueadas.
+    // Regla 2: Si la habitacion N esta RESUELTA, N+1 debe estar al menos DESBLOQUEADA.
+    // Si la habitacion N NO esta resuelta, N+1..5 no deberian estar desbloqueadas.
     for (int id = 1; id < TOTAL_HABITACIONES; ++id) {
         EstadoHabitacion* actual = buscarHabitacion(id);
         EstadoHabitacion* siguiente = buscarHabitacion(id + 1);
@@ -479,11 +479,11 @@ void GestorProgresoHabitaciones::asegurarConsistenciaSecuencial() {
     this->colaMensajesMapa.clear();
     if (maxDesbloqueada > 1) {
         agregarMensajeMapa(
-            "Progreso cargado. Selecciona una habitación disponible para continuar."
+            "Progreso cargado. Selecciona una habitacion disponible para continuar."
         );
     } else {
         agregarMensajeMapa(
-            "Mapa de la Mansión: selecciona una habitación disponible para explorar."
+            "Mapa de la Mansion: selecciona una habitacion disponible para explorar."
         );
     }
 }
@@ -492,8 +492,8 @@ void GestorProgresoHabitaciones::restaurarHistorialNavegacion(
     const Designar::DynArray<int>& historialRecientePrimero) {
     this->historialNavegacion.clear();
 
-    // Como obtenerHistorialNavegacion() devuelve primero el tope (más reciente),
-    // apilamos en orden inverso para que el más reciente vuelva a quedar en el tope del DynStack.
+    // Como obtenerHistorialNavegacion() devuelve primero el tope (mas reciente),
+    // apilamos en orden inverso para que el mas reciente vuelva a quedar en el tope del DynStack.
     if (historialRecientePrimero.is_empty()) {
         return;
     }

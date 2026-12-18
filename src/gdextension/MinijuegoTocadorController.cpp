@@ -16,7 +16,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoTocadorController::MinijuegoTocadorController() {
     this->ruta_imagen_tocador = String("res://assets/tocador.png");
@@ -157,7 +157,7 @@ void MinijuegoTocadorController::construir_ui_si_es_necesario() {
     vbox->add_child(cabecera);
 
     this->label_titulo = memnew(Label);
-    this->label_titulo->set_text(String("Tocador de Elara"));
+    this->label_titulo->set_text(String("Tocador de Eleanor"));
     this->label_titulo->set_h_size_flags(SIZE_EXPAND_FILL);
     this->label_titulo->add_theme_color_override("font_color", Color(0.97f, 0.86f, 0.60f, 1.0f));
     this->label_titulo->add_theme_font_size_override("font_size", 20);
@@ -213,7 +213,7 @@ void MinijuegoTocadorController::construir_ui_si_es_necesario() {
     }
     this->contenedor_minijuego->add_child(this->imagen_tocador);
 
-    // Área del espejo ovalado donde aparecen `arana`, `pintalabios`, `calabera` y `perfum`
+    // Area del espejo ovalado donde aparecen `arana`, `pintalabios`, `calabera` y `perfum`
     this->reflejo_espejo = memnew(TextureRect);
     this->reflejo_espejo->set_position(Vector2(126.0f, 98.0f));
     this->reflejo_espejo->set_size(Vector2(118.0f, 118.0f));
@@ -277,7 +277,7 @@ void MinijuegoTocadorController::abrir_vista_previa_tocador() {
     set_mouse_filter(MOUSE_FILTER_STOP);
 
     if (this->label_titulo != nullptr) {
-        this->label_titulo->set_text(String("Tocador de Elara"));
+        this->label_titulo->set_text(String("Tocador de Eleanor"));
     }
     if (this->label_estado != nullptr) {
         this->label_estado->set_text(
@@ -322,7 +322,7 @@ void MinijuegoTocadorController::iniciar_minijuego_tocador() {
     set_mouse_filter(MOUSE_FILTER_STOP);
 
     if (this->label_titulo != nullptr) {
-        this->label_titulo->set_text(String("Espejo del Tocador — Repite el orden y cantidad exactos"));
+        this->label_titulo->set_text(String("Espejo del Tocador - Repite el orden y cantidad exactos"));
     }
     if (this->boton_preview_tocador != nullptr) {
         this->boton_preview_tocador->set_visible(false);
@@ -343,7 +343,7 @@ void MinijuegoTocadorController::iniciar_minijuego_tocador() {
     }
     if (this->label_estado != nullptr) {
         this->label_estado->set_text(
-            String("Observa el espejo: memoriza qué implementos aparecen, su orden exacto y cuántas veces...")
+            String("Observa el espejo: memoriza que implementos aparecen, su orden exacto y cuantas veces...")
         );
     }
 }

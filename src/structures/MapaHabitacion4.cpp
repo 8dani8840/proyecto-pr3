@@ -1,7 +1,7 @@
 #include "structures/MapaHabitacion4.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 ObstaculoHab4::ObstaculoHab4() {
@@ -57,7 +57,7 @@ bool EstadoZonaHab4::operator==(const EstadoZonaHab4& otro) const {
 }
 
 // ============================================================================
-// Implementación de MapaHabitacion4 (DynArray + AVLTree + HashTable + DynStack)
+// Implementacion de MapaHabitacion4 (DynArray + AVLTree + HashTable + DynStack)
 // ============================================================================
 
 Designar::nat_t MapaHabitacion4::hashEstadoZona(const EstadoZonaHab4& est) {
@@ -85,41 +85,31 @@ void MapaHabitacion4::reiniciar() {
 
     inicializarObstaculos();
     inicializarZonasInteres();
-    this->historialHab4.push("Habitación 4 inicializada con colisiones de muebles y límites DeSiGNAR.");
+    this->historialHab4.push("Habitacion 4 inicializada con colisiones de muebles y limites DeSiGNAR.");
 }
 
 void MapaHabitacion4::inicializarObstaculos() {
     // ------------------------------------------------------------------------
-    // 1. Límites exteriores de habitacion4 (viewport 1280 x 720)
-    //    Evitan que Elara salga por los bordes o suba por las paredes traseras.
+    // 1. Limites exteriores esenciales de habitacion4 (viewport 1280 x 720)
+    //    Se reduce la pared trasera (470 -> 430 px) y los bordes laterales
+    //    (28 -> 24 px) para ampliar la zona transitable del suelo.
     // ------------------------------------------------------------------------
-    this->obstaculos.append(ObstaculoHab4("pared_trasera",    0.0f,   0.0f, 1280.0f, 470.0f));
-    this->obstaculos.append(ObstaculoHab4("borde_inferior",   0.0f, 696.0f, 1280.0f,  24.0f));
-    this->obstaculos.append(ObstaculoHab4("borde_izquierdo",  0.0f,   0.0f,   28.0f, 720.0f));
-    this->obstaculos.append(ObstaculoHab4("borde_derecho", 1252.0f,   0.0f,   28.0f, 720.0f));
+    this->obstaculos.append(ObstaculoHab4("pared_trasera",    0.0f,   0.0f, 1280.0f, 430.0f));
+    this->obstaculos.append(ObstaculoHab4("borde_inferior",   0.0f, 698.0f, 1280.0f,  22.0f));
+    this->obstaculos.append(ObstaculoHab4("borde_izquierdo",  0.0f,   0.0f,   24.0f, 720.0f));
+    this->obstaculos.append(ObstaculoHab4("borde_derecho", 1256.0f,   0.0f,   24.0f, 720.0f));
 
     // ------------------------------------------------------------------------
-    // 2. Colisiones reales sobre cada mueble visible en `habitacion4.png`
-    //    (alineadas al fondo escalado a 1280x720 para que Elara rodee todo):
+    // 2. Colisiones internas reducidas (de 9 muebles a solo los 2 esenciales):
+    //    Se eliminaron maletas, armario, chimenea/sillon, escritorio/silla,
+    //    cajas de madera, cofre grande y librero/baul derecho porque cerraban
+    //    demasiado el paso. Solo permanecen el tocador y la cama con dosel,
+    //    con margenes generosos alrededor para caminar con total holgura.
     // ------------------------------------------------------------------------
-    // Maletas esquina inferior izquierda
-    this->obstaculos.append(ObstaculoHab4("maletas_izq",        24.0f, 520.0f,  72.0f, 145.0f));
-    // Tocador con espejo y taburete (izquierda)
-    this->obstaculos.append(ObstaculoHab4("tocador_izq",        58.0f, 455.0f, 178.0f, 170.0f));
-    // Armario de madera junto al tocador
-    this->obstaculos.append(ObstaculoHab4("armario_izq",       224.0f, 455.0f, 102.0f, 110.0f));
-    // Chimenea, mesita de té, reloj de pie y sillón rojo
-    this->obstaculos.append(ObstaculoHab4("chimenea_sillon",   330.0f, 455.0f, 205.0f,  86.0f));
-    // Cama con dosel central (el mueble protagonista de habitacion4)
-    this->obstaculos.append(ObstaculoHab4("cama_dosel",        542.0f, 450.0f, 198.0f, 118.0f));
-    // Escritorio con lámpara, silla y biombo (derecha del centro)
-    this->obstaculos.append(ObstaculoHab4("escritorio_silla",  770.0f, 460.0f, 184.0f, 112.0f));
-    // Cajas de madera apiladas
-    this->obstaculos.append(ObstaculoHab4("cajas_madera",      970.0f, 468.0f,  66.0f,  92.0f));
-    // Cofre grande con cerradura de combinación (derecha)
-    this->obstaculos.append(ObstaculoHab4("cofre_grande",     1026.0f, 496.0f, 140.0f, 145.0f));
-    // Librero, globo terráqueo y baúl derecho
-    this->obstaculos.append(ObstaculoHab4("librero_baul_der", 1164.0f, 460.0f, 116.0f, 205.0f));
+    // Tocador izquierdo (compactado: termina en y = 560, dejando 138 px libres abajo)
+    this->obstaculos.append(ObstaculoHab4("tocador_izq",     70.0f, 455.0f, 130.0f, 105.0f));
+    // Cama con dosel central (compactada: termina en y = 540, amplio espacio a los lados)
+    this->obstaculos.append(ObstaculoHab4("cama_dosel",     565.0f, 445.0f, 150.0f,  95.0f));
 }
 
 void MapaHabitacion4::inicializarZonasInteres() {
@@ -129,13 +119,45 @@ void MapaHabitacion4::inicializarZonasInteres() {
     this->zonasInteres.insert(ZonaInteresHab4(
         "poi_tocador", 160.0f, 640.0f, "Tocador con espejo y frascos en la pared izquierda."));
     this->zonasInteres.insert(ZonaInteresHab4(
-        "poi_chimenea", 420.0f, 565.0f, "Chimenea encendida junto al sillón antiguo."));
+        "poi_chimenea", 420.0f, 565.0f, "Chimenea encendida junto al sillon antiguo."));
     this->zonasInteres.insert(ZonaInteresHab4(
         "poi_cama", 640.0f, 588.0f, "Cama con dosel de Eleanor Blackwood."));
     this->zonasInteres.insert(ZonaInteresHab4(
-        "poi_escritorio", 860.0f, 595.0f, "Escritorio con lámpara encendida y libros."));
+        "poi_escritorio", 860.0f, 595.0f, "Escritorio con lampara encendida y libros."));
     this->zonasInteres.insert(ZonaInteresHab4(
-        "poi_cofre", 1090.0f, 655.0f, "Cofre reforzado con cerradura de combinación."));
+        "pista_alice_amenazas", 755.0f, 576.0f,
+        "Esquina discreta junto a la cama y el escritorio donde se ocultan las amenazas (Alice)."));
+    this->zonasInteres.insert(ZonaInteresHab4(
+        "pista_alice_retrato", 335.0f, 448.0f,
+        "Tramo de la pared trasera donde se oculta el retrato danado (solo Alice)."));
+    this->zonasInteres.insert(ZonaInteresHab4(
+        "pista_kael_diario", 218.0f, 522.0f,
+        "Sombra discreta junto al tocador donde se oculta el diario (solo Kael)."));
+    this->zonasInteres.insert(ZonaInteresHab4(
+        "pista_kael_cofre_llave", 736.0f, 528.0f,
+        "Esquina discreta junto a la cama donde se oculta cofre_llave (solo Kael)."));
+    this->zonasInteres.insert(ZonaInteresHab4(
+        "poi_cofre", 1090.0f, 655.0f, "Cofre reforzado con cerradura de combinacion."));
+}
+
+void MapaHabitacion4::aplicarAjusteCulpable(const std::string& culpableId) {
+    // Restauramos primero los obstaculos base para no acumular ajustes previos
+    this->obstaculos.clear();
+    inicializarObstaculos();
+
+    // Ajuste exclusivo cuando Alice es la culpable (no afecta a Damian ni Kael):
+    // bajamos ligeramente la colision a la altura de la cama (y = 540 -> 567) y
+    // cubrimos el frente del escritorio para evitar que el personaje camine casi
+    // encima de la mesa, conservando paso amplio en el suelo (y = 567..698).
+    if (culpableId == "alice") {
+        for (Designar::nat_t i = 0; i < this->obstaculos.size(); ++i) {
+            if (this->obstaculos[i].id == "cama_dosel") {
+                this->obstaculos[i].alto = 122.0f;
+            }
+        }
+        this->obstaculos.append(ObstaculoHab4("escritorio_alice", 770.0f, 445.0f, 160.0f, 120.0f));
+        this->historialHab4.push("Colision de cama/mesa ajustada exclusivamente para el caso de Alice.");
+    }
 }
 
 const Designar::DynArray<ObstaculoHab4>& MapaHabitacion4::obtenerObstaculos() const {

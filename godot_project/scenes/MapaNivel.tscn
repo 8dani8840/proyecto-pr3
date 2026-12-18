@@ -156,7 +156,7 @@ theme_override_constants/margin_top = 16
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "← Menú Principal"
+text = "Menu Principal"
 
 [node name="TopRightMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -197,6 +197,19 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.88, 0.68, 1)
 theme_override_font_sizes/font_size = 18
-text = "Selecciona una habitación desbloqueada en el mapa para comenzar la investigación."
+text = "Selecciona una habitacion desbloqueada en el mapa para comenzar la investigacion."
 horizontal_alignment = 1
 autowrap_mode = 3
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = true
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = true

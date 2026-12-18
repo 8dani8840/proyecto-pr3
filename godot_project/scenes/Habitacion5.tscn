@@ -1,0 +1,342 @@
+[gd_scene format=3 uid="uid://chab5final001"]
+
+[ext_resource type="Texture2D" path="res://assets/habitacion5.png" id="1_hab5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dark_panel"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.04, 0.06, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.26, 0.26, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tetric_btn"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.07, 0.08, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.26, 0.26, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Habitacion5" type="Node2D"]
+
+[node name="GameBridge" type="GameBridge" parent="."]
+
+[node name="RoomController" type="RoomController" parent="."]
+room_id = 5
+game_bridge_path = NodePath("../GameBridge")
+return_map_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/MapBtn")
+room_status_label_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/RoomLabel")
+
+[node name="Habitacion5Controller" type="Habitacion5Controller" parent="."]
+game_bridge_path = NodePath("../GameBridge")
+visor_pistas_path = NodePath("../HUDLayer/VisorPistas")
+hud_layer_path = NodePath("../HUDLayer")
+sillon_kael_button_path = NodePath("../HUDLayer/HUD/SillonesLayer/SillonKaelBtn")
+sillon_alice_button_path = NodePath("../HUDLayer/HUD/SillonesLayer/SillonAliceBtn")
+sillon_damian_button_path = NodePath("../HUDLayer/HUD/SillonesLayer/SillonDamianBtn")
+info_sospechoso_panel_path = NodePath("../HUDLayer/HUD/PanelInfoSospechoso")
+info_sospechoso_nombre_label_path = NodePath("../HUDLayer/HUD/PanelInfoSospechoso/VBox/HeaderHBox/NombreLabel")
+info_sospechoso_detalle_label_path = NodePath("../HUDLayer/HUD/PanelInfoSospechoso/VBox/DetalleLabel")
+info_sospechoso_cerrar_button_path = NodePath("../HUDLayer/HUD/PanelInfoSospechoso/VBox/HeaderHBox/CerrarBtn")
+acusar_button_path = NodePath("../HUDLayer/HUD/AcusarBtn")
+panel_eleccion_path = NodePath("../HUDLayer/HUD/PanelEleccionCulpable")
+elegir_kael_button_path = NodePath("../HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox/ElegirKaelBtn")
+elegir_alice_button_path = NodePath("../HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox/ElegirAliceBtn")
+elegir_damian_button_path = NodePath("../HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox/ElegirDamianBtn")
+ruta_menu_principal = "res://scenes/MainScene.tscn"
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(640, 360)
+scale = Vector2(0.418164, 0.54878)
+texture = ExtResource("1_hab5")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SillonesLayer" type="Control" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SillonDamianBtn" type="Button" parent="HUDLayer/HUD/SillonesLayer"]
+layout_mode = 1
+anchor_left = 0.14
+anchor_top = 0.45
+anchor_right = 0.27
+anchor_bottom = 0.88
+tooltip_text = "Inspeccionar a Damian (sillon izquierdo)"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="SillonAliceBtn" type="Button" parent="HUDLayer/HUD/SillonesLayer"]
+layout_mode = 1
+anchor_left = 0.29
+anchor_top = 0.45
+anchor_right = 0.42
+anchor_bottom = 0.84
+tooltip_text = "Inspeccionar a Alice (sillon central)"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="SillonKaelBtn" type="Button" parent="HUDLayer/HUD/SillonesLayer"]
+layout_mode = 1
+anchor_left = 0.43
+anchor_top = 0.45
+anchor_right = 0.55
+anchor_bottom = 0.84
+tooltip_text = "Inspeccionar a Kael (sillon derecho)"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="TopBarMargin" type="MarginContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+
+[node name="TopBar" type="PanelContainer" parent="HUDLayer/HUD/TopBarMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_panel")
+
+[node name="HBox" type="HBoxContainer" parent="HUDLayer/HUD/TopBarMargin/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RoomLabel" type="Label" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.88, 0.85, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "Habitacion 5 - Sala de Acusacion Final  |  Haz clic en cada sillon para revisar al sospechoso"
+
+[node name="MapBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Mapa"
+
+[node name="NotaSospechososPanel" type="PanelContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 80.0
+offset_right = 520.0
+offset_bottom = 136.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_panel")
+
+[node name="NotaLabel" type="Label" parent="HUDLayer/HUD/NotaSospechososPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.64, 1)
+theme_override_font_sizes/font_size = 15
+text = "Nota: Haz clic sobre cada uno de los sospechosos para ver su informacion."
+autowrap_mode = 3
+
+[node name="PanelPistas" type="PanelContainer" parent="HUDLayer/HUD"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = 80.0
+offset_right = -16.0
+offset_bottom = -96.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelPistas"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUDLayer/HUD/PanelPistas/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+text = "Pistas recolectadas"
+
+[node name="Hint" type="Label" parent="HUDLayer/HUD/PanelPistas/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.68, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+text = "Haz clic en el nombre para ver la imagen en grande."
+autowrap_mode = 3
+
+[node name="ClueTree" type="Tree" parent="HUDLayer/HUD/PanelPistas/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 18
+select_mode = 1
+
+[node name="PanelInfoSospechoso" type="PanelContainer" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = -96.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelInfoSospechoso"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderHBox" type="HBoxContainer" parent="HUDLayer/HUD/PanelInfoSospechoso/VBox"]
+layout_mode = 2
+
+[node name="NombreLabel" type="Label" parent="HUDLayer/HUD/PanelInfoSospechoso/VBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 20
+text = "Sospechoso"
+
+[node name="CerrarBtn" type="Button" parent="HUDLayer/HUD/PanelInfoSospechoso/VBox/HeaderHBox"]
+layout_mode = 2
+focus_mode = 0
+text = "Cerrar"
+
+[node name="DetalleLabel" type="Label" parent="HUDLayer/HUD/PanelInfoSospechoso/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.8, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="PanelEleccionCulpable" type="PanelContainer" parent="HUDLayer/HUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -270.0
+offset_top = -200.0
+offset_right = 270.0
+offset_bottom = -94.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dark_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HUDLayer/HUD/PanelEleccionCulpable"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PreguntaLabel" type="Label" parent="HUDLayer/HUD/PanelEleccionCulpable/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 18
+text = "Quien es el culpable?"
+horizontal_alignment = 1
+
+[node name="BotonesHBox" type="HBoxContainer" parent="HUDLayer/HUD/PanelEleccionCulpable/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ElegirKaelBtn" type="Button" parent="HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_tetric_btn")
+text = "Kael"
+
+[node name="ElegirAliceBtn" type="Button" parent="HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_tetric_btn")
+text = "Alice"
+
+[node name="ElegirDamianBtn" type="Button" parent="HUDLayer/HUD/PanelEleccionCulpable/VBox/BotonesHBox"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_tetric_btn")
+text = "Damian"
+
+[node name="AcusarBtn" type="Button" parent="HUDLayer/HUD"]
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -140.0
+offset_top = -76.0
+offset_right = 140.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.88, 0.86, 0.82, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_tetric_btn")
+text = "Acusar al culpable"
+
+[node name="VisorPistas" type="VisorPistasController" parent="HUDLayer"]
+clue_tree_path = NodePath("../HUD/PanelPistas/VBox/ClueTree")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = true

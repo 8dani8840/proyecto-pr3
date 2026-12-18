@@ -24,7 +24,7 @@ inline std::string gd_to_std(const String& s) {
 } // namespace
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoCartaPalabrasController::MinijuegoCartaPalabrasController() {
     // Frase exacta que aparece en res://assets/carta.png
@@ -113,7 +113,7 @@ void MinijuegoCartaPalabrasController::construir_interfaz_si_es_necesario() {
     vbox->add_theme_constant_override("separation", 14);
     this->panel_principal->add_child(vbox);
 
-    // Cabecera con título y botones de control
+    // Cabecera con titulo y botones de control
     HBoxContainer* cabecera = memnew(HBoxContainer);
     cabecera->add_theme_constant_override("separation", 10);
     vbox->add_child(cabecera);
@@ -144,7 +144,7 @@ void MinijuegoCartaPalabrasController::construir_interfaz_si_es_necesario() {
     this->label_estado->set_text("Pulsa las palabras en el orden correcto. Pulsa arriba para quitar una palabra.");
     vbox->add_child(this->label_estado);
 
-    // Zona tipo pergamino donde se va formando la oración
+    // Zona tipo pergamino donde se va formando la oracion
     PanelContainer* panel_pergamino = memnew(PanelContainer);
     panel_pergamino->set_custom_minimum_size(Vector2(0.0f, 120.0f));
     Ref<StyleBoxFlat> estilo_pergamino;
@@ -192,7 +192,7 @@ void MinijuegoCartaPalabrasController::refrescar_palabras() {
     limpiar_hijos(this->flujo_respuesta);
     limpiar_hijos(this->flujo_banco);
 
-    // 1. Pintar la oración en construcción desde DynArray<int> respuesta
+    // 1. Pintar la oracion en construccion desde DynArray<int> respuesta
     const Designar::DynArray<int>& resp = this->rompecabezas.getRespuesta();
     for (Designar::nat_t i = 0; i < resp.size(); ++i) {
         int idx_palabra = resp[i];
@@ -264,7 +264,7 @@ void MinijuegoCartaPalabrasController::_on_palabra_banco_pulsada(int indice_pala
             emit_signal("carta_completada", std_to_gd(this->rompecabezas.getFraseOriginal()));
         } else if (this->label_estado != nullptr) {
             this->label_estado->set_text(
-                "El orden no coincide todavía con la carta. Pulsa una palabra arriba para devolverla o reinicia."
+                "El orden no coincide todavia con la carta. Pulsa una palabra arriba para devolverla o reinicia."
             );
         }
     }
@@ -288,7 +288,7 @@ void MinijuegoCartaPalabrasController::_on_reiniciar_pulsado() {
     }
     this->rompecabezas.reiniciarRespuesta();
     if (this->label_estado != nullptr) {
-        this->label_estado->set_text("Oración reiniciada. Vuelve a ordenar las palabras.");
+        this->label_estado->set_text("Oracion reiniciada. Vuelve a ordenar las palabras.");
     }
     refrescar_palabras();
 }

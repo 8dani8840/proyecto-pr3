@@ -3,14 +3,14 @@
 
 // ============================================================================
 // SaveManager.hpp
-// Módulo GDExtension (C++17 + Godot 4.7) dedicado al guardado y carga
-// automática persistente en disco usando godot::FileAccess y godot::JSON.
+// Modulo GDExtension (C++17 + Godot 4.7) dedicado al guardado y carga
+// automatica persistente en disco usando godot::FileAccess y godot::JSON.
 //
 // Conecta la ruta persistente "user://cold_case_save.json" con las estructuras
 // de datos de DeSiGNAR encapsuladas en SnapshotProgreso:
 //   - Designar::DynArray<SnapshotHabitacion> (habitaciones 1..5)
 //   - Designar::DLList<std::string>          (pistas recolectadas por sala)
-//   - Designar::DynArray<int>                (historial de navegación)
+//   - Designar::DynArray<int>                (historial de navegacion)
 // ============================================================================
 
 #include "structures/SerializadorProgreso.hpp"
@@ -40,7 +40,7 @@ public:
     ~SaveManager() override = default;
 
     // ------------------------------------------------------------------------
-    // API estática C++ (utilizada internamente por GameBridge para autoguardado
+    // API estatica C++ (utilizada internamente por GameBridge para autoguardado
     // y autocarga sin depender de un nodo extra en cada escena).
     // ------------------------------------------------------------------------
     static bool save_snapshot_to_disk(const SnapshotProgreso& snapshot,
@@ -53,7 +53,7 @@ public:
         const godot::String& path = godot::String("user://cold_case_save.json"));
 
     // ------------------------------------------------------------------------
-    // Métodos expuestos a Godot 4.7 (cuando SaveManager se añade a una escena)
+    // Metodos expuestos a Godot 4.7 (cuando SaveManager se añade a una escena)
     // ------------------------------------------------------------------------
     bool save_game();
     bool load_game();

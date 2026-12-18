@@ -1,7 +1,7 @@
 #include "structures/EstadoHabitacion2.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 ObjetoEstadoHab2::ObjetoEstadoHab2() {
@@ -33,7 +33,7 @@ AccionHab2::AccionHab2(const std::string& idObjeto, const std::string& descripci
 }
 
 // ============================================================================
-// Implementación de EstadoHabitacion2 (Hash Table + DynStack de DeSiGNAR)
+// Implementacion de EstadoHabitacion2 (Hash Table + DynStack de DeSiGNAR)
 // ============================================================================
 
 Designar::nat_t EstadoHabitacion2::hashObjetoEstado(const ObjetoEstadoHab2& obj) {
@@ -54,7 +54,7 @@ EstadoHabitacion2::EstadoHabitacion2()
     this->cartaCompletada = false;
     this->fraseCompletada = false;
     this->herenciaCompletada = false;
-    this->notitaCompletada = false;
+    this->notaCompletada = false;
     this->mapaJoyasCompletado = false;
     this->historialAcciones.clear();
     reiniciar();
@@ -82,7 +82,7 @@ void EstadoHabitacion2::reiniciar() {
     this->cartaCompletada = false;
     this->fraseCompletada = false;
     this->herenciaCompletada = false;
-    this->notitaCompletada = false;
+    this->notaCompletada = false;
     this->mapaJoyasCompletado = false;
 
     this->estadosObjetos.insert(ObjetoEstadoHab2("foco", "Linterna escondida en habitacion2."));
@@ -91,10 +91,10 @@ void EstadoHabitacion2::reiniciar() {
     this->estadosObjetos.insert(ObjetoEstadoHab2("pergamino", "Pergamino antiguo oculto en habitacion2."));
     this->estadosObjetos.insert(ObjetoEstadoHab2("envoltorio", "Envoltorio oculto de Alice en biblioteca."));
     this->estadosObjetos.insert(ObjetoEstadoHab2("herencia", "Documento de herencia de Alice en biblioteca."));
-    this->estadosObjetos.insert(ObjetoEstadoHab2("notita", "Nota oculta para ordenar en la biblioteca."));
+    this->estadosObjetos.insert(ObjetoEstadoHab2("nota", "Nota oculta para ordenar en la biblioteca."));
     this->estadosObjetos.insert(ObjetoEstadoHab2("mapa_joyas", "Mapa de joyas oculto de Kael en biblioteca."));
 
-    this->historialAcciones.push(AccionHab2("habitacion2", "Inicio de exploración en Habitación 2."));
+    this->historialAcciones.push(AccionHab2("habitacion2", "Inicio de exploracion en Habitacion 2."));
 }
 
 bool EstadoHabitacion2::marcarFocoRecogido() {
@@ -119,9 +119,9 @@ bool EstadoHabitacion2::marcarOportunidadRecogida() {
     if (ObjetoEstadoHab2* obj = buscarObjeto("oportunidad_hab2")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "poder obtenido";
+        obj->ultimoMensaje = "poder guardado para habitacion3";
     }
-    this->historialAcciones.push(AccionHab2("oportunidad_hab2", "Poder Oportunidad recogido en Habitación 2."));
+    this->historialAcciones.push(AccionHab2("oportunidad_hab2", "Poder Oportunidad recogido en Habitacion 2."));
     return true;
 }
 
@@ -163,7 +163,7 @@ bool EstadoHabitacion2::marcarCartaCompletada() {
     if (ObjetoEstadoHab2* obj = buscarObjeto("pergamino")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "Oración de carta armada y guardada en Pistas.";
+        obj->ultimoMensaje = "Oracion de carta armada y guardada en Pistas.";
     }
     this->historialAcciones.push(AccionHab2("carta", "Rompecabezas de carta completado y guardado en AVL."));
     return true;
@@ -185,7 +185,7 @@ bool EstadoHabitacion2::marcarFraseCompletada() {
     if (ObjetoEstadoHab2* obj = buscarObjeto("envoltorio")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "Frase de Alice resuelta y guardada en Pistas (AVLTree).";
+        obj->ultimoMensaje = "Frase de Alice resuelta. guardada en pistas...";
     }
     this->historialAcciones.push(AccionHab2("Frase", "Rompecabezas de Frase (Alice) completado y guardado en AVL."));
     return true;
@@ -199,31 +199,31 @@ bool EstadoHabitacion2::marcarHerenciaCompletada() {
     if (ObjetoEstadoHab2* obj = buscarObjeto("herencia")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "Herencia de Alice reconstruida y guardada en Pistas (AVLTree).";
+        obj->ultimoMensaje = "Herencia de Alice reconstruida. guardada en pistas...";
     }
     this->historialAcciones.push(AccionHab2("herencia", "Puzzle de herencia (Alice) completado y guardado en AVL."));
     return true;
 }
 
-void EstadoHabitacion2::marcarNotitaDescubierta() {
-    if (ObjetoEstadoHab2* obj = buscarObjeto("notita")) {
+void EstadoHabitacion2::marcarNotaDescubierta() {
+    if (ObjetoEstadoHab2* obj = buscarObjeto("nota")) {
         obj->descubierto = true;
-        obj->ultimoMensaje = "Ordena la frase de la notita para revelar la pista.";
+        obj->ultimoMensaje = "Ordena la frase de la nota para revelar la pista.";
     }
-    this->historialAcciones.push(AccionHab2("notita", "Notita encontrada en biblioteca."));
+    this->historialAcciones.push(AccionHab2("nota", "Nota encontrada en biblioteca."));
 }
 
-bool EstadoHabitacion2::marcarNotitaCompletada() {
-    if (this->notitaCompletada) {
+bool EstadoHabitacion2::marcarNotaCompletada() {
+    if (this->notaCompletada) {
         return false;
     }
-    this->notitaCompletada = true;
-    if (ObjetoEstadoHab2* obj = buscarObjeto("notita")) {
+    this->notaCompletada = true;
+    if (ObjetoEstadoHab2* obj = buscarObjeto("nota")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "Notita ordenada y guardada en Pistas (AVLTree).";
+        obj->ultimoMensaje = "Nota ordenada. guardada en pistas...";
     }
-    this->historialAcciones.push(AccionHab2("notita", "Rompecabezas de notita resuelto y guardado en AVL."));
+    this->historialAcciones.push(AccionHab2("nota", "Rompecabezas de nota resuelto y guardado en AVL."));
     return true;
 }
 
@@ -233,7 +233,7 @@ void EstadoHabitacion2::marcarMapaJoyasDescubierto() {
         obj->descubierto = true;
         obj->ultimoMensaje = "Haz doble clic sobre el mapa de joyas para armarlo.";
     }
-    // Apilamos la acción en la pila LIFO de DeSiGNAR (DynStack)
+    // Apilamos la accion en la pila LIFO de DeSiGNAR (DynStack)
     this->historialAcciones.push(AccionHab2("mapa_joyas", "Mapa de joyas de Kael encontrado en biblioteca."));
 }
 
@@ -245,7 +245,7 @@ bool EstadoHabitacion2::marcarMapaJoyasCompletado() {
     if (ObjetoEstadoHab2* obj = buscarObjeto("mapa_joyas")) {
         obj->descubierto = true;
         obj->completado = true;
-        obj->ultimoMensaje = "Mapa de joyas reconstruido y guardado en Pistas (AVLTree).";
+        obj->ultimoMensaje = "Mapa de joyas reconstruido. guardada en pistas...";
     }
     this->historialAcciones.push(AccionHab2("mapa_joyas", "Puzzle de mapa_joyas (Kael) completado y guardado en AVL."));
     return true;
@@ -257,11 +257,11 @@ bool EstadoHabitacion2::estaFotoCompletada() const { return this->fotoCompletada
 bool EstadoHabitacion2::estaCartaCompletada() const { return this->cartaCompletada; }
 bool EstadoHabitacion2::estaFraseCompletada() const { return this->fraseCompletada; }
 bool EstadoHabitacion2::estaHerenciaCompletada() const { return this->herenciaCompletada; }
-bool EstadoHabitacion2::estaNotitaCompletada() const { return this->notitaCompletada; }
+bool EstadoHabitacion2::estaNotaCompletada() const { return this->notaCompletada; }
 bool EstadoHabitacion2::estaMapaJoyasCompletado() const { return this->mapaJoyasCompletado; }
 
 bool EstadoHabitacion2::estaCompletaParaCulpable(const std::string& culpableId) const {
-    // Objetos generales obligatorios en biblioteca: foco (linterna) y poder oportunidad
+    // Objetos generales obligatorios en habitacion biblioteca: foco (linterna) y oportunidad
     if (!this->focoRecogido || !this->oportunidadRecogida) {
         return false;
     }
@@ -271,8 +271,11 @@ bool EstadoHabitacion2::estaCompletaParaCulpable(const std::string& culpableId) 
     if (culpableId == "alice") {
         return this->fraseCompletada && this->herenciaCompletada;
     }
-    // Kael requiere resolver la notita ordenada y el puzzle de mapa_joyas
-    return this->notitaCompletada && this->mapaJoyasCompletado;
+    if (culpableId == "kael") {
+        return this->notaCompletada && this->mapaJoyasCompletado;
+    }
+    // Si el culpable no es valido o esta vacio, nunca habilitar siguiente habitacion
+    return false;
 }
 
 Designar::DynArray<AccionHab2> EstadoHabitacion2::obtenerHistorialReciente(int maxElementos) const {

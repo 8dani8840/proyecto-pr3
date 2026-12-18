@@ -11,7 +11,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 HaloAtmosferaController::HaloAtmosferaController() {
     this->player_path = NodePath();
@@ -21,13 +21,14 @@ HaloAtmosferaController::HaloAtmosferaController() {
     this->intensidad_oscuridad = 0.68f;
 
     // Tono rosa / morado claro LED cuando el jugador activa "Usar linterna"
-    // y aclarado ambiental mínimo del 2% (0.02) para el resto de la sala.
+    // y aclarado ambiental minimo del 2% (0.02) para el resto de la sala.
     this->linterna_led_activa = false;
+    this->halo_jugador_apagado = false;
     this->aclarado_ambiental_linterna = 0.02f;
     this->color_linterna_led = Color(0.92f, 0.50f, 1.0f, 1.0f);
 
     // Ventana limpia para `mounstruo`: sin tinte rojo intenso (intensidad_glow = 0.0)
-    // para que se vea nítida la textura res://assets/mounstruo.png sin saturación.
+    // para que se vea nitida la textura res://assets/mounstruo.png sin saturacion.
     this->halo_mounstruo_activo = false;
     this->radio_mounstruo = 0.09f;
     this->intensidad_glow_mounstruo = 0.0f;
@@ -99,6 +100,10 @@ void HaloAtmosferaController::_bind_methods() {
                          &HaloAtmosferaController::activar_linterna_led);
     ClassDB::bind_method(D_METHOD("esta_linterna_led_activa"),
                          &HaloAtmosferaController::esta_linterna_led_activa);
+    ClassDB::bind_method(D_METHOD("establecer_halo_jugador_apagado", "apagado"),
+                         &HaloAtmosferaController::establecer_halo_jugador_apagado);
+    ClassDB::bind_method(D_METHOD("esta_halo_jugador_apagado"),
+                         &HaloAtmosferaController::esta_halo_jugador_apagado);
     ClassDB::bind_method(D_METHOD("activar_halo_mounstruo", "activo"),
                          &HaloAtmosferaController::activar_halo_mounstruo);
     ClassDB::bind_method(D_METHOD("esta_halo_mounstruo_activo"),
@@ -106,9 +111,9 @@ void HaloAtmosferaController::_bind_methods() {
 }
 
 void HaloAtmosferaController::inicializar_shader_halo() {
-    // Shader de atmósfera con:
+    // Shader de atmosfera con:
     //   1) Halo radial principal centrado en el jugador (con tinte LED rosa/morado claro opcional)
-    //   2) Aro luminoso secundario centrado en `mounstruo` cuando está activo en habitacion3
+    //   2) Aro luminoso secundario centrado en `mounstruo` cuando esta activo en habitacion3
     const char* codigo_shader = R"(
 shader_type canvas_item;
 
@@ -119,6 +124,7 @@ uniform float darkness = 0.68;
 uniform float aspect_ratio = 1.7777;
 
 uniform bool led_active = false;
+uniform bool player_halo_off = false;
 uniform float led_ambient_lift = 0.02;
 uniform vec4 led_color = vec4(0.92, 0.50, 1.0, 1.0);
 
@@ -133,9 +139,11 @@ void fragment() {
     diff_p.x *= aspect_ratio;
     float dist_p = length(diff_p);
 
+    // Si la linterna falla por parpadeo (player_halo_off), el jugador queda
+    // completamente sin aro de luz (a oscuras) durante ese lapso intermitente.
     float eff_inner = led_active ? (inner_radius * 1.25) : inner_radius;
     float eff_outer = led_active ? (outer_radius * 1.20) : outer_radius;
-    float halo_mask = smoothstep(eff_inner, eff_outer, dist_p);
+    float halo_mask = player_halo_off ? 1.0 : smoothstep(eff_inner, eff_outer, dist_p);
 
     // Ventana de visibilidad limpia sobre `mounstruo` (sin tinte rojo por defecto)
     float monster_glow = 0.0;
@@ -153,17 +161,16 @@ void fragment() {
 
     vec2 edge = abs(UV - vec2(0.5)) * 2.0;
     float edge_vignette = smoothstep(0.65, 1.35, length(edge)) * 0.25;
-    float dark_alpha = clamp((halo_mask * darkness) + edge_vignette, 0.0, 0.97);
+    float dark_alpha = clamp((halo_mask * darkness) + edge_vignette, 0.0, 0.985);
 
-    // Al encender la linterna LED, el resto de la habitación se aclara solo un 2% (0.02),
-    // manteniendo la sensación de oscuridad general fuera del aro de luz de Elara.
-    if (led_active) {
+    // Al encender la linterna LED (y sin falla de parpadeo), aclara 2% el ambiente
+    if (led_active && !player_halo_off) {
         dark_alpha = max(0.0, dark_alpha - led_ambient_lift);
     }
 
-    // Efecto linterna LED rosa/morado claro alrededor del jugador cuando está activa
+    // Efecto linterna LED rosa/morado claro alrededor del jugador cuando no esta apagada
     float led_glow = 0.0;
-    if (led_active) {
+    if (led_active && !player_halo_off) {
         led_glow = (1.0 - smoothstep(eff_inner * 0.25, eff_outer * 0.72, dist_p)) * 0.28;
     }
 
@@ -198,6 +205,7 @@ void HaloAtmosferaController::sincronizar_parametros_shader() {
     this->material_halo->set_shader_parameter("outer_radius", this->radio_exterior);
     this->material_halo->set_shader_parameter("darkness", this->intensidad_oscuridad);
     this->material_halo->set_shader_parameter("led_active", this->linterna_led_activa);
+    this->material_halo->set_shader_parameter("player_halo_off", this->halo_jugador_apagado);
     this->material_halo->set_shader_parameter("led_ambient_lift", this->aclarado_ambiental_linterna);
     this->material_halo->set_shader_parameter("led_color", this->color_linterna_led);
     this->material_halo->set_shader_parameter("monster_active", this->halo_mounstruo_activo);
@@ -249,7 +257,7 @@ void HaloAtmosferaController::_process(double /*delta*/) {
         return;
     }
 
-    // Proyectamos la posición mundial del jugador a coordenadas normalizadas [0..1] de pantalla
+    // Proyectamos la posicion mundial del jugador a coordenadas normalizadas [0..1] de pantalla
     Transform2D canvas_xform = vp->get_canvas_transform();
     Vector2 pos_pantalla = canvas_xform.xform(jugador->get_global_position());
     Vector2 uv_jugador(pos_pantalla.x / tam_vp.x, pos_pantalla.y / tam_vp.y);
@@ -257,7 +265,7 @@ void HaloAtmosferaController::_process(double /*delta*/) {
     this->material_halo->set_shader_parameter("player_uv", uv_jugador);
     this->material_halo->set_shader_parameter("aspect_ratio", tam_vp.x / tam_vp.y);
 
-    // Si `mounstruo` está activo y visible, actualizamos también su UV para su aro propio
+    // Si `mounstruo` esta activo y visible, actualizamos tambien su UV para su aro propio
     Node2D* mounstruo = resolver_mounstruo();
     bool mostrar_aro_mounstruo =
         this->halo_mounstruo_activo && mounstruo != nullptr && mounstruo->is_visible();
@@ -271,11 +279,26 @@ void HaloAtmosferaController::_process(double /*delta*/) {
 
 void HaloAtmosferaController::activar_linterna_led(bool activa) {
     this->linterna_led_activa = activa;
+    if (!activa) {
+        this->halo_jugador_apagado = false;
+    }
     sincronizar_parametros_shader();
 }
 
 bool HaloAtmosferaController::esta_linterna_led_activa() const {
     return this->linterna_led_activa;
+}
+
+void HaloAtmosferaController::establecer_halo_jugador_apagado(bool apagado) {
+    if (this->halo_jugador_apagado == apagado) {
+        return;
+    }
+    this->halo_jugador_apagado = apagado;
+    sincronizar_parametros_shader();
+}
+
+bool HaloAtmosferaController::esta_halo_jugador_apagado() const {
+    return this->halo_jugador_apagado;
 }
 
 void HaloAtmosferaController::activar_halo_mounstruo(bool activo) {

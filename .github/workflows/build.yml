@@ -1,0 +1,70 @@
+name: Build Cold Case GDExtension
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux-x86_64
+            os: ubuntu-latest
+            artifact_path: godot_project/bin/libcoldcase.so
+          - name: macOS
+            os: macos-latest
+            artifact_path: godot_project/bin/libcoldcase.dylib
+          - name: Windows-MSVC
+            os: windows-latest
+            artifact_path: godot_project/bin/libcoldcase.dll
+
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure CMake
+        shell: bash
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DBUILD_GODOT=ON
+
+      - name: Build GDExtension and unit tests
+        shell: bash
+        run: |
+          cmake --build build --config Release --target coldcase_gdext cold_case_consola test_avl test_inventario test_pila_cola --parallel 4
+
+      - name: Run unit tests (Linux and macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./build/test_avl
+          ./build/test_inventario
+          ./build/test_pila_cola
+
+      - name: Run unit tests (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          ./build/Release/test_avl.exe
+          ./build/Release/test_inventario.exe
+          ./build/Release/test_pila_cola.exe
+
+      - name: Verify GDExtension library output
+        shell: bash
+        run: |
+          ls -lh "${{ matrix.artifact_path }}"
+
+      - name: Upload GDExtension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coldcase-gdext-${{ matrix.name }}
+          path: ${{ matrix.artifact_path }}
+          if-no-files-found: error

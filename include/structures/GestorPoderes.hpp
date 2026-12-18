@@ -4,7 +4,7 @@
 // ============================================================================
 // GestorPoderes.hpp
 // Inventario de poderes especiales del jugador (como el poder oculto
-// "oportunidad" hallado en habitacion1 para usarse en otra habitación).
+// "oportunidad" hallado en habitacion1 para usarse en otra habitacion).
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   - Designar::SeparateChainingHashTable<PoderJugador, CmpPoderJugador>:
@@ -14,7 +14,7 @@
 //   - Designar::DynStack<std::string>:
 //       Historial LIFO de poderes obtenidos y utilizados durante la partida.
 //   - Designar::DynArray<PoderJugador>:
-//       Arreglo dinámico para exportar los poderes disponibles hacia Godot.
+//       Arreglo dinamico para exportar los poderes disponibles hacia Godot.
 // ============================================================================
 
 #include <array.hpp>
@@ -24,12 +24,12 @@
 #include <string>
 
 struct PoderJugador {
-    std::string id;              // Clave única (ej. "oportunidad")
+    std::string id;              // Clave unica (ej. "oportunidad")
     std::string nombre;          // Nombre legible (ej. "Oportunidad")
-    std::string descripcion;     // Efecto del poder en otra habitación
+    std::string descripcion;     // Efecto del poder en otra habitacion
     std::string rutaImagen;      // Recurso visual (ej. "res://assets/oportunidad.png")
-    int usosDisponibles;         // Cargas disponibles para gastar en otra habitación
-    int habitacionOrigen;        // Habitación donde se descubrió (ej. 1)
+    int usosDisponibles;         // Cargas disponibles para gastar en otra habitacion
+    int habitacionOrigen;        // Habitacion donde se descubrio (ej. 1)
 
     PoderJugador();
     PoderJugador(const std::string& idPoder,
@@ -60,8 +60,8 @@ public:
     GestorPoderes();
     ~GestorPoderes() = default;
 
-    // Agrega un poder al inventario de poderes. Devuelve true si se registró nuevo
-    // o incrementó cargas; false si ya estaba obtenido con la misma clave única.
+    // Agrega un poder al inventario de poderes. Devuelve true si se registro nuevo
+    // o incremento cargas; false si ya estaba obtenido con la misma clave unica.
     bool obtenerPoder(const std::string& id,
                       const std::string& nombre,
                       const std::string& descripcion,
@@ -71,10 +71,10 @@ public:
     // Consulta O(1) si el jugador posee el poder y tiene al menos 1 uso disponible
     bool tienePoderDisponible(const std::string& id) const;
 
-    // Consulta O(1) si el jugador ya recogió este poder (aunque ya lo haya gastado)
+    // Consulta O(1) si el jugador ya recogio este poder (aunque ya lo haya gastado)
     bool fuePoderRecogido(const std::string& id) const;
 
-    // Consume 1 carga del poder al usarlo en otra habitación
+    // Consume 1 carga del poder al usarlo en otra habitacion
     bool usarPoder(const std::string& id, int habitacionUso);
 
     // Devuelve todos los poderes registrados en un DynArray de DeSiGNAR

@@ -6,7 +6,7 @@
 // Controlador nativo en C++17 (GDExtension, Godot 4.7) para la pantalla
 // "Info de los sospechosos" (Sospechosos.tscn).
 //
-// Consulta los 3 sospechosos (Kael, Alice y Damián) directamente desde
+// Consulta los 3 sospechosos (Kael, Alice y Damian) directamente desde
 // GameBridge (respaldado por DynArray + SeparateChainingHashTable + DLList
 // de DeSiGNAR) y actualiza los nodos de UI de Godot 4.7.
 // ============================================================================
@@ -34,21 +34,21 @@ private:
     godot::NodePath key_fact_label_path;
     godot::NodePath counter_label_path;
 
-    // Botones de navegación secuencial y regreso al menú
+    // Botones de navegacion secuencial y regreso al menu
     godot::NodePath prev_button_path;
     godot::NodePath next_button_path;
     godot::NodePath back_button_path;
     godot::String back_scene_path;
 
-    // Botones directos para los 3 sospechosos (Kael = 0, Alice = 1, Damián = 2)
+    // Botones directos para los 3 sospechosos (Kael = 0, Alice = 1, Damian = 2)
     godot::NodePath suspect1_button_path;
     godot::NodePath suspect2_button_path;
     godot::NodePath suspect3_button_path;
 
-    // Colección DeSiGNAR con las rutas de los botones de selección rápida
+    // Coleccion DeSiGNAR con las rutas de los botones de seleccion rapida
     Designar::DynArray<godot::NodePath> selector_button_paths;
 
-    // Índice del sospechoso actualmente visible (0..2)
+    // Indice del sospechoso actualmente visible (0..2)
     int current_index;
 
     GameBridge* resolve_bridge() const;
@@ -64,7 +64,7 @@ public:
 
     void _ready() override;
 
-    // Muestra en la UI el sospechoso ubicado en el índice indicado (0..2)
+    // Muestra en la UI el sospechoso ubicado en el indice indicado (0..2)
     void show_suspect_at(int index);
 
     // Callbacks conectados a los botones de Godot

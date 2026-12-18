@@ -6,7 +6,7 @@
 // Repositorio de sospechosos respaldado 100% por estructuras de DeSiGNAR
 // (sin std::vector, std::map, std::set ni arreglos crudos):
 //   - Designar::DynArray<Sospechoso>               : acceso indexado O(1) para navegar (0..2)
-//   - Designar::SeparateChainingHashTable<...>     : búsqueda directa O(1) por id ("kael", "alice", "damian")
+//   - Designar::SeparateChainingHashTable<...>     : busqueda directa O(1) por id ("kael", "alice", "damian")
 //   - Designar::DLList<Sospechoso>                 : recorrido secuencial de fichas ordenadas
 // ============================================================================
 
@@ -17,7 +17,7 @@
 #include <list.hpp>
 #include <string>
 
-// Entrada liviana para la Tabla Hash de DeSiGNAR que mapea id -> posición en DynArray
+// Entrada liviana para la Tabla Hash de DeSiGNAR que mapea id -> posicion en DynArray
 struct IndiceSospechoso {
     std::string id;
     Designar::nat_t indiceArray;
@@ -50,10 +50,10 @@ private:
         return Designar::super_fast_hash(entry.id);
     }
 
-    // Catálogo indexado O(1) para navegación Anterior / Siguiente en la UI
+    // Catalogo indexado O(1) para navegacion Anterior / Siguiente en la UI
     Designar::DynArray<Sospechoso> catalogoOrdenado;
 
-    // Índice Hash O(1) de id -> posición dentro de `catalogoOrdenado`
+    // Indice Hash O(1) de id -> posicion dentro de `catalogoOrdenado`
     Designar::SeparateChainingHashTable<IndiceSospechoso, CmpIndiceSospechoso> indicePorId;
 
     // Lista doblemente enlazada para recorrido secuencial de fichas
@@ -69,11 +69,11 @@ public:
     // Registra o actualiza un sospechoso manteniendo sincronizadas las 3 estructuras DeSiGNAR
     void registrar(const Sospechoso& sospechoso);
 
-    // Búsqueda O(1) por identificador ("kael", "alice", "damian")
+    // Busqueda O(1) por identificador ("kael", "alice", "damian")
     Sospechoso* buscar(const std::string& id);
     const Sospechoso* buscar(const std::string& id) const;
 
-    // Acceso directo O(1) por índice (0..contar()-1) usando DynArray
+    // Acceso directo O(1) por indice (0..contar()-1) usando DynArray
     const Sospechoso* obtenerPorIndice(int indice) const;
 
     // Retorna el DynArray completo de DeSiGNAR (sin std::vector)

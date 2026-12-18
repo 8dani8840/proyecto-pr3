@@ -1,7 +1,7 @@
 #include "structures/GestorPistasVisuales.hpp"
 
 // ============================================================================
-// Implementación de PistaVisual
+// Implementacion de PistaVisual
 // ============================================================================
 
 PistaVisual::PistaVisual() {
@@ -22,11 +22,11 @@ PistaVisual::PistaVisual(const std::string& nombrePista,
 }
 
 // ============================================================================
-// Implementación de GestorPistasVisuales (DeSiGNAR::AVLTree + DynArray)
+// Implementacion de GestorPistasVisuales (DeSiGNAR::AVLTree + DynArray)
 // ============================================================================
 
 GestorPistasVisuales::GestorPistasVisuales() {
-    // Inicialización explícita del estado interno
+    // Inicializacion explicita del estado interno
     this->arbolPistas.clear();
     this->contadorOrden = 0;
 }
@@ -36,7 +36,7 @@ std::string GestorPistasVisuales::limpiarNombreVisible(const std::string& nombre
         return "";
     }
 
-    // Mapeo explícito de nombres internos / archivos con sospechoso -> nombre limpio
+    // Mapeo explicito de nombres internos / archivos con sospechoso -> nombre limpio
     if (nombreCrudo == "diario_damian" || nombreCrudo == "diario_kael" || nombreCrudo == "diario_alice") {
         return "diario";
     }
@@ -49,13 +49,19 @@ std::string GestorPistasVisuales::limpiarNombreVisible(const std::string& nombre
     if (nombreCrudo == "amenzas" || nombreCrudo == "amenazas") {
         return "amenazas";
     }
+    if (nombreCrudo == "cofre_llave") {
+        return "cofre_llave";
+    }
 
-    // Limpieza genérica: retiramos sufijos de sospechosos (_damian, _kael, _alice)
-    // y reemplazamos guiones bajos por espacios para no exponer nombres de archivo.
+    // Limpieza generica usando Designar::DynArray (cero arreglos crudos):
+    // retiramos sufijos de sospechosos (_damian, _kael, _alice) y reemplazamos guiones bajos.
     std::string limpio = nombreCrudo;
-    const char* sufijos[3] = { "_damian", "_kael", "_alice" };
-    for (int i = 0; i < 3; ++i) {
-        std::string suf(sufijos[i]);
+    Designar::DynArray<std::string> sufijos;
+    sufijos.append("_damian");
+    sufijos.append("_kael");
+    sufijos.append("_alice");
+    for (Designar::nat_t i = 0; i < sufijos.size(); ++i) {
+        const std::string& suf = sufijos[i];
         if (limpio.size() > suf.size() &&
             limpio.compare(limpio.size() - suf.size(), suf.size(), suf) == 0) {
             limpio = limpio.substr(0, limpio.size() - suf.size());
@@ -73,7 +79,7 @@ bool GestorPistasVisuales::insertarPista(const std::string& nombre,
                                          const std::string& rutaImagen,
                                          const std::string& textoCorto) {
     std::string nombreLimpio = limpiarNombreVisible(nombre);
-    // No aceptamos nombres vacíos como clave del árbol AVL
+    // No aceptamos nombres vacios como clave del arbol AVL
     if (nombreLimpio.empty()) {
         return false;
     }
@@ -82,7 +88,7 @@ bool GestorPistasVisuales::insertarPista(const std::string& nombre,
     PistaVisual claveBusqueda(nombreLimpio, "", "", 0);
     PistaVisual* existente = this->arbolPistas.search(claveBusqueda);
     if (existente != nullptr) {
-        // Si ya existía, actualizamos su ruta de imagen/texto en caso de ser más específica
+        // Si ya existia, actualizamos su ruta de imagen/texto en caso de ser mas especifica
         if (!rutaImagen.empty()) {
             existente->rutaImagen = rutaImagen;
         }
@@ -109,8 +115,8 @@ const PistaVisual* GestorPistasVisuales::buscarPorNombre(const std::string& nomb
         return nullptr;
     }
 
-    // AVLTree::search no es const en esta versión de DeSiGNAR, por lo que
-    // hacemos un const_cast controlado para realizar la búsqueda de solo lectura.
+    // AVLTree::search no es const en esta version de DeSiGNAR, por lo que
+    // hacemos un const_cast controlado para realizar la busqueda de solo lectura.
     PistaVisual claveBusqueda(nombreLimpio, "", "", 0);
     Designar::AVLTree<PistaVisual, CmpPistaVisualPorNombre>& arbolMutable =
         const_cast<Designar::AVLTree<PistaVisual, CmpPistaVisualPorNombre>&>(this->arbolPistas);
@@ -122,7 +128,7 @@ Designar::DynArray<PistaVisual> GestorPistasVisuales::obtenerPistasOrdenadas() c
     Designar::DynArray<PistaVisual> resultado;
 
     // Recorrido in-order del AVLTree de DeSiGNAR: visita los nodos en orden
-    // alfabético ascendente según CmpPistaVisualPorNombre.
+    // alfabetico ascendente segun CmpPistaVisualPorNombre.
     for (Designar::AVLTree<PistaVisual, CmpPistaVisualPorNombre>::InorderIterator it(this->arbolPistas);
          it.has_current();
          it.next()) {
@@ -138,6 +144,30 @@ int GestorPistasVisuales::getTotalPistas() const {
 
 bool GestorPistasVisuales::estaVacio() const {
     return this->arbolPistas.is_empty();
+}
+
+bool GestorPistasVisuales::eliminarPista(const std::string& nombre) {
+    std::string nombreLimpio = limpiarNombreVisible(nombre);
+    if (nombreLimpio.empty()) {
+        return false;
+    }
+
+    PistaVisual claveBusqueda(nombreLimpio, "", "", 0);
+    if (this->arbolPistas.search(claveBusqueda) == nullptr) {
+        return false;
+    }
+
+    return this->arbolPistas.remove(claveBusqueda);
+}
+
+int GestorPistasVisuales::eliminarPistasPorLista(const Designar::DynArray<std::string>& nombres) {
+    int eliminadas = 0;
+    for (Designar::nat_t i = 0; i < nombres.size(); ++i) {
+        if (eliminarPista(nombres[i])) {
+            eliminadas = eliminadas + 1;
+        }
+    }
+    return eliminadas;
 }
 
 void GestorPistasVisuales::limpiar() {

@@ -1,7 +1,7 @@
 #include "structures/EstadoHabitacion3.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 ObjetoEstadoHab3::ObjetoEstadoHab3() {
@@ -74,7 +74,7 @@ AccionHab3::AccionHab3(const std::string& ev, const std::string& desc) {
 }
 
 // ============================================================================
-// Implementación de EstadoHabitacion3 (Hash + DLList + AVLTree + DynStack + DynArray)
+// Implementacion de EstadoHabitacion3 (Hash + DLList + AVLTree + DynStack + DynArray)
 // ============================================================================
 
 Designar::nat_t EstadoHabitacion3::hashObjetoEstado(const ObjetoEstadoHab3& obj) {
@@ -138,7 +138,7 @@ void EstadoHabitacion3::reiniciar() {
     // Registramos los hitos clave en la SeparateChainingHashTable de DeSiGNAR
     this->estadosObjetos.insert(ObjetoEstadoHab3("aviso", "Aviso oculto en los pasillos."));
     this->estadosObjetos.insert(ObjetoEstadoHab3("linterna_led", "Linterna LED desactivada."));
-    this->estadosObjetos.insert(ObjetoEstadoHab3("mounstruo", "Aún no ha aparecido detrás del jugador."));
+    this->estadosObjetos.insert(ObjetoEstadoHab3("mounstruo", "Aun no ha aparecido detras del jugador."));
     this->estadosObjetos.insert(ObjetoEstadoHab3("pista_culpable", "Pista oculta hasta usar la linterna."));
     this->estadosObjetos.insert(ObjetoEstadoHab3("cinta", "Cinta de cabello oculta hasta activar detective_con_linterna."));
 
@@ -146,7 +146,7 @@ void EstadoHabitacion3::reiniciar() {
     this->pilaEstrellas.push(EstrellaOportunidad(1, "Oportunidad #1"));
     this->pilaEstrellas.push(EstrellaOportunidad(2, "Oportunidad #2"));
 
-    this->historialAcciones.push(AccionHab3("inicio", "Habitación 3 iniciada con 2 estrellas de oportunidad."));
+    this->historialAcciones.push(AccionHab3("inicio", "Habitacion 3 iniciada con 2 estrellas de oportunidad."));
 }
 
 bool EstadoHabitacion3::marcarAvisoRecogido() {
@@ -182,26 +182,13 @@ bool EstadoHabitacion3::activarLinternaYRevelarPistas(const std::string& culpabl
     this->culpableActivoId = culpableId;
 
     // Limpiamos y reconstruimos la Designar::DLList de pistas reveladas por la linterna
-    // para garantizar que ÚNICAMENTE existan las pistas del culpable activo (cero cruces):
-    //   - Kael   -> `guante` + `cinta` + `llave` (minijuego memory)
-    //   - Alice  -> `cinta` + `instantanea` (minijuego puzzle de piezas)
-    //   - Damián -> `reloj` + `perfume` (SIN `cinta`)
+    // para garantizar que UNICAMENTE existan las pistas del culpable activo (cero cruces):
+    //   - Kael   -> `cinta` + `llave` (minijuego memory -> inventario) + `huellas` (pista directa -> AVL)
+    //   - Alice  -> `cinta` + `guante` + `instantanea` (minijuego puzzle de piezas)
+    //   - Damian -> `reloj` + `perfume` + `huellas` (minijuego memory lupas -> AVL)
     this->pistasReveladasPorLinterna.clear();
 
     if (culpableId == "kael") {
-        PistaLinternaHab3 pistaGuante(
-            "guante",
-            "kael",
-            "Guante",
-            "res://assets/Guante.png",
-            "pista_kael_guante",
-            "Guante hallado en los pasillos al iluminar con la linterna LED.",
-            true,
-            TipoMinijuegoHab3::NINGUNO
-        );
-        pistaGuante.encontrada = fuePistaEncontradaEnAVL("guante");
-        agregarPistaReveladaSiNoExiste(pistaGuante);
-
         PistaLinternaHab3 pistaCinta(
             "cinta",
             "kael_alice",
@@ -227,6 +214,20 @@ bool EstadoHabitacion3::activarLinternaYRevelarPistas(const std::string& culpabl
         );
         pistaLlave.encontrada = fuePistaEncontradaEnAVL("llave");
         agregarPistaReveladaSiNoExiste(pistaLlave);
+
+        // Pista oculta `huellas`: en Kael se recolecta directo al pasar por encima tras `detective_con_linterna`
+        PistaLinternaHab3 pistaHuellas(
+            "huellas",
+            "kael",
+            "huellas",
+            "res://assets/huellas.png",
+            "pista_huellas",
+            "Huellas ocultas reveladas en los pasillos al usar la linterna.",
+            true,
+            TipoMinijuegoHab3::NINGUNO
+        );
+        pistaHuellas.encontrada = fuePistaEncontradaEnAVL("huellas");
+        agregarPistaReveladaSiNoExiste(pistaHuellas);
     } else if (culpableId == "alice") {
         PistaLinternaHab3 pistaCinta(
             "cinta",
@@ -241,20 +242,34 @@ bool EstadoHabitacion3::activarLinternaYRevelarPistas(const std::string& culpabl
         pistaCinta.encontrada = this->cintaRecogida || fuePistaEncontradaEnAVL("cinta");
         agregarPistaReveladaSiNoExiste(pistaCinta);
 
+        // Guante aparece oculto UNICAMENTE cuando Alice es la culpable tras activar detective_con_linterna
+        PistaLinternaHab3 pistaGuante(
+            "guante",
+            "alice",
+            "Guante",
+            "res://assets/Guante.png",
+            "pista_alice_guante",
+            "Guante hallado oculto en los pasillos al iluminar con la linterna LED.",
+            true,
+            TipoMinijuegoHab3::NINGUNO
+        );
+        pistaGuante.encontrada = fuePistaEncontradaEnAVL("guante");
+        agregarPistaReveladaSiNoExiste(pistaGuante);
+
         PistaLinternaHab3 pistaInstantanea(
             "instantanea",
             "alice",
             "instantanea",
             "res://assets/instantanea.png",
             "pista_alice_instantanea",
-            "Instantánea reconstruida en la Habitación 3.",
+            "pista encontrada foto Damian y Alice de pequenios",
             true,
             TipoMinijuegoHab3::PUZZLE_FOTO
         );
         pistaInstantanea.encontrada = fuePistaEncontradaEnAVL("instantanea");
         agregarPistaReveladaSiNoExiste(pistaInstantanea);
-    } else {
-        // Damián: `reloj` + `perfume` (SIN `cinta`)
+    } else if (culpableId == "damian") {
+        // Damian: `reloj` + `perfume` + `huellas` (SIN `cinta`, exclusivo de Damian)
         PistaLinternaHab3 pistaReloj(
             "reloj",
             "damian",
@@ -281,16 +296,17 @@ bool EstadoHabitacion3::activarLinternaYRevelarPistas(const std::string& culpabl
         pistaPerfume.encontrada = fuePistaEncontradaEnAVL("perfume");
         agregarPistaReveladaSiNoExiste(pistaPerfume);
 
-        // Pista oculta `huellas`: SOLO para Damián y SOLO tras activar `detective_con_linterna`
+        // Pista oculta `huellas`: en Damian se revela tras `detective_con_linterna` y
+        // lanza directamente el minijuego de memory (par de lupas -> imagen grande + AVL)
         PistaLinternaHab3 pistaHuellas(
             "huellas",
             "damian",
             "huellas",
             "res://assets/huellas.png",
-            "pista_damian_huellas",
-            "Huellas ocultas reveladas en el suelo de los pasillos con la linterna LED.",
+            "pista_huellas",
+            "Huellas ocultas reveladas en el suelo de los pasillos tras vencer el minijuego de memoria.",
             true,
-            TipoMinijuegoHab3::NINGUNO
+            TipoMinijuegoHab3::MEMORY
         );
         pistaHuellas.encontrada = fuePistaEncontradaEnAVL("huellas");
         agregarPistaReveladaSiNoExiste(pistaHuellas);
@@ -311,9 +327,9 @@ bool EstadoHabitacion3::marcarMounstruoAparecido() {
     this->mounstruoAparecio = true;
     if (ObjetoEstadoHab3* obj = buscarObjeto("mounstruo")) {
         obj->activo = true;
-        obj->detalle = "Persecución activa en los pasillos.";
+        obj->detalle = "Persecucion activa en los pasillos.";
     }
-    this->historialAcciones.push(AccionHab3("mounstruo", "mounstruo apareció detrás del jugador."));
+    this->historialAcciones.push(AccionHab3("mounstruo", "mounstruo aparecio detras del jugador."));
     return true;
 }
 
@@ -339,7 +355,7 @@ bool EstadoHabitacion3::marcarCintaRecogida() {
     if (ObjetoEstadoHab3* obj = buscarObjeto("cinta")) {
         obj->activo = true;
         obj->completado = true;
-        obj->detalle = "Cinta de cabello encontrada y guardada en Pistas (AVLTree).";
+        obj->detalle = "Cinta de cabello encontrada. guardada en pistas...";
     }
     this->historialAcciones.push(AccionHab3("cinta", "Pista cinta de cabello guardada en AVLTree."));
     return true;
@@ -412,6 +428,49 @@ Designar::DynArray<PistaLinternaHab3> EstadoHabitacion3::obtenerPistasEncontrada
     return resultado;
 }
 
+Designar::DynArray<std::string> EstadoHabitacion3::obtenerNombresPistasHabitacion3ParaEliminar(
+    const std::string& culpableId) const {
+    // Reune en un Designar::DynArray<std::string> unicamente los nombres de pistas
+    // pertenecientes a habitacion3 (sin incluir jamas pistas de habitacion1,
+    // habitacion2 o habitacion4).
+    Designar::DynArray<std::string> nombres;
+
+    auto agregarSinDuplicar = [&](const std::string& nombre) {
+        if (nombre.empty()) {
+            return;
+        }
+        for (Designar::nat_t i = 0; i < nombres.size(); ++i) {
+            if (nombres[i] == nombre) {
+                return;
+            }
+        }
+        nombres.append(nombre);
+    };
+
+    // 1. Todas las pistas registradas en el Designar::AVLTree local de habitacion3
+    for (Designar::AVLTree<PistaLinternaHab3, CmpPistaLinternaHab3>::InorderIterator it(this->pistasEncontradasAVL);
+         it.has_current(); it.next()) {
+        agregarSinDuplicar(it.get_current().nombrePista);
+    }
+
+    // 2. Pistas propias de habitacion3 segun el culpable activo (cubre tambien
+    //    pistas de habitacion3 cargadas previamente desde partida guardada).
+    if (culpableId == "kael") {
+        agregarSinDuplicar("cinta de cabello");
+        agregarSinDuplicar("huellas");
+    } else if (culpableId == "alice") {
+        agregarSinDuplicar("cinta de cabello");
+        agregarSinDuplicar("Guante");
+        agregarSinDuplicar("instantanea");
+    } else if (culpableId == "damian") {
+        agregarSinDuplicar("reloj");
+        agregarSinDuplicar("perfume");
+        agregarSinDuplicar("huellas");
+    }
+
+    return nombres;
+}
+
 bool EstadoHabitacion3::fuePistaEncontradaEnAVL(const std::string& idPista) const {
     PistaLinternaHab3 clave;
     clave.id = idPista;
@@ -455,8 +514,23 @@ int EstadoHabitacion3::contarPistasPendientes() const {
 }
 
 bool EstadoHabitacion3::estaHabitacion3Completa() const {
+    // Validacion estricta en DeSiGNAR (DLList + AVLTree):
+    // 1) Debe haberse activado la linterna y cargado al menos una pista del culpable.
+    // 2) TODAS las pistas de la DLList deben estar marcadas como encontradas Y
+    //    registradas en el AVLTree de pistas encontradas.
     if (!this->linternaActivada || this->pistasReveladasPorLinterna.is_empty()) {
         return false;
     }
-    return contarPistasPendientes() == 0;
+
+    int totalRequeridas = 0;
+    for (Designar::DLList<PistaLinternaHab3>::Iterator it(this->pistasReveladasPorLinterna);
+         it.has_current(); it.next()) {
+        const PistaLinternaHab3& pista = it.get_current();
+        totalRequeridas = totalRequeridas + 1;
+        if (!pista.encontrada || !fuePistaEncontradaEnAVL(pista.id)) {
+            return false;
+        }
+    }
+
+    return (totalRequeridas > 0);
 }

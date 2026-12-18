@@ -16,7 +16,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoPuzzleFotoController::MinijuegoPuzzleFotoController() {
     this->filas = 3;
@@ -87,7 +87,7 @@ void MinijuegoPuzzleFotoController::_ready() {
     set_visible(false);
 
     // Construimos la UI base, pero NO precargamos foto.png de forma fija:
-    // cada culpable (Damián/Alice/Kael) inyecta su propia imagen al iniciar el puzzle.
+    // cada culpable (Damian/Alice/Kael) inyecta su propia imagen al iniciar el puzzle.
     construir_interfaz_si_es_necesario();
 }
 
@@ -177,7 +177,7 @@ void MinijuegoPuzzleFotoController::recortar_piezas_de_foto() {
         return;
     }
 
-    // Guardamos la relación de aspecto real para evitar deformaciones al escalar la grilla
+    // Guardamos la relacion de aspecto real para evitar deformaciones al escalar la grilla
     this->relacion_aspecto_imagen = ancho / alto;
     float paso_x = ancho / static_cast<float>(this->columnas);
     float paso_y = alto / static_cast<float>(this->filas);
@@ -196,7 +196,7 @@ void MinijuegoPuzzleFotoController::recortar_piezas_de_foto() {
         }
     }
 
-    // Registramos exactamente qué imagen y dimensiones están en caché
+    // Registramos exactamente que imagen y dimensiones estan en cache
     this->ruta_imagen_recortada = this->ruta_imagen_foto;
     this->filas_recortadas = this->filas;
     this->columnas_recortadas = this->columnas;
@@ -216,8 +216,8 @@ void MinijuegoPuzzleFotoController::reconstruir_grilla() {
     this->botones_ranuras.clear();
     this->grilla_piezas->set_columns(this->columnas);
 
-    // Calculamos el tamaño total del tablero respetando la relación de aspecto
-    // de la imagen activa (foto, herencia o mapa_joyas) dentro de un área máxima 420x440
+    // Calculamos el tamaño total del tablero respetando la relacion de aspecto
+    // de la imagen activa (foto, herencia o mapa_joyas) dentro de un area maxima 420x440
     float max_ancho = 420.0f;
     float max_alto = 440.0f;
     float aspecto = (this->relacion_aspecto_imagen > 0.1f) ? this->relacion_aspecto_imagen : (360.0f / 460.0f);
@@ -275,9 +275,9 @@ void MinijuegoPuzzleFotoController::refrescar_ranuras() {
 void MinijuegoPuzzleFotoController::iniciar_puzzle() {
     construir_interfaz_si_es_necesario();
 
-    // CORRECCIÓN DEL CRUCE:
-    // Re-recortamos las piezas si cambió la ruta de imagen, el número de filas/columnas
-    // o si el DynArray de texturas aún no coincide con filas * columnas.
+    // CORRECCION DEL CRUCE:
+    // Re-recortamos las piezas si cambio la ruta de imagen, el numero de filas/columnas
+    // o si el DynArray de texturas aun no coincide con filas * columnas.
     bool requiere_recorte =
         (this->ruta_imagen_recortada != this->ruta_imagen_foto) ||
         (this->filas_recortadas != this->filas) ||
@@ -306,7 +306,7 @@ void MinijuegoPuzzleFotoController::iniciar_puzzle() {
 }
 
 void MinijuegoPuzzleFotoController::iniciar_puzzle_con_imagen(const String& ruta_imagen, const String& titulo) {
-    // Configuramos la imagen y el título específicos del culpable antes de abrir el tablero
+    // Configuramos la imagen y el titulo especificos del culpable antes de abrir el tablero
     set_ruta_imagen_foto(ruta_imagen);
     set_titulo_puzzle(titulo);
     iniciar_puzzle();
@@ -379,7 +379,7 @@ int MinijuegoPuzzleFotoController::get_columnas() const { return this->columnas;
 
 void MinijuegoPuzzleFotoController::set_ruta_imagen_foto(const String& ruta) {
     // Si la ruta cambia (por ejemplo de foto.png a herencia.png o mapa_joyas.png),
-    // invalidamos de inmediato el caché en Designar::DynArray para evitar cruces.
+    // invalidamos de inmediato el cache en Designar::DynArray para evitar cruces.
     if (this->ruta_imagen_foto != ruta) {
         this->ruta_imagen_foto = ruta;
         this->piezas_textura.clear();

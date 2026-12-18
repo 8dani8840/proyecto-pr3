@@ -12,20 +12,20 @@
 // detective puede interactuar (muebles, diarios, cajas, puertas).
 // ============================================================
 struct ObjetoInteractuable {
-    std::string id;                   // Clave única (enlazada desde InteractableZone en Godot)
+    std::string id;                   // Clave unica (enlazada desde InteractableZone en Godot)
     std::string nombre;               // Nombre visible en el prompt: "Diario de Eleanor"
     std::string descripcion;          // Texto mostrado al interactuar
-    std::string objetoRequerido;      // Clave de inventario requerida (vacío = sin requisito)
+    std::string objetoRequerido;      // Clave de inventario requerida (vacio = sin requisito)
     std::string mensajeBloqueado;     // Feedback cuando falta objetoRequerido
     std::string otorgaObjetoClave;    // Clave de objeto añadido a InventarioHash (opcional)
     std::string otorgaObjetoNombre;   // Nombre del objeto otorgado
-    std::string otorgaObjetoDesc;     // Descripción del objeto otorgado
-    std::string otorgaPistaTitulo;    // Título de pista añadida a ArbolAVL (opcional)
-    std::string otorgaPistaDesc;      // Descripción de la pista otorgada
-    CategoriaPista otorgaPistaCat;    // Categoría de la pista
-    int escenaDestino;                // ID de escena destino si es puerta/transición (-1 si no)
+    std::string otorgaObjetoDesc;     // Descripcion del objeto otorgado
+    std::string otorgaPistaTitulo;    // Titulo de pista añadida a ArbolAVL (opcional)
+    std::string otorgaPistaDesc;      // Descripcion de la pista otorgada
+    CategoriaPista otorgaPistaCat;    // Categoria de la pista
+    int escenaDestino;                // ID de escena destino si es puerta/transicion (-1 si no)
     bool unSoloUso;                   // true si solo se recolecta/dispara una vez
-    bool interactuado;                // Estado actual de interacción
+    bool interactuado;                // Estado actual de interaccion
 
     ObjetoInteractuable()
         : id(""), nombre(""), descripcion(""),

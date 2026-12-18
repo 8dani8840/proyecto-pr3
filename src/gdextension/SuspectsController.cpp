@@ -97,7 +97,7 @@ void SuspectsController::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::NODE_PATH, "suspect3_button_path"),
                  "set_suspect3_button_path", "get_suspect3_button_path");
 
-    // Métodos públicos y callbacks
+    // Metodos publicos y callbacks
     ClassDB::bind_method(D_METHOD("show_suspect_at", "index"), &SuspectsController::show_suspect_at);
     ClassDB::bind_method(D_METHOD("_on_prev_pressed"), &SuspectsController::_on_prev_pressed);
     ClassDB::bind_method(D_METHOD("_on_next_pressed"), &SuspectsController::_on_next_pressed);
@@ -192,7 +192,7 @@ void SuspectsController::_ready() {
         }
     }
 
-    // 3. Mostrar el primer sospechoso (Kael, índice 0) al abrir la pantalla
+    // 3. Mostrar el primer sospechoso (Kael, indice 0) al abrir la pantalla
     show_suspect_at(0);
 }
 
@@ -207,7 +207,7 @@ void SuspectsController::show_suspect_at(int index) {
         return;
     }
 
-    // Navegación circular segura dentro del rango [0, total - 1]
+    // Navegacion circular segura dentro del rango [0, total - 1]
     if (index < 0) {
         index = total - 1;
     } else if (index >= total) {

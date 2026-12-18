@@ -8,10 +8,10 @@
 // TipoEvento: clasifica las acciones y alertas del juego.
 // ============================================================
 enum class TipoEvento {
-    ACCION,       // El jugador realizó una acción (abrió puerta, recogió objeto)
+    ACCION,       // El jugador realizo una accion (abrio puerta, recogio objeto)
     ALERTA,       // Alerta narrativa (texto de la investigadora)
-    DESCUBRIMIENTO, // Se descubrió una pista nueva
-    DECISION,     // El jugador tomó una decisión de narrativa
+    DESCUBRIMIENTO, // Se descubrio una pista nueva
+    DECISION,     // El jugador tomo una decision de narrativa
     SISTEMA       // Evento interno del motor
 };
 
@@ -32,7 +32,7 @@ inline std::string tipoEventoAString(TipoEvento tipo) {
 struct Evento {
     TipoEvento tipo;
     std::string descripcion; // Texto narrativo del evento
-    std::string timestamp;   // Momento en que ocurrió (simplificado como string)
+    std::string timestamp;   // Momento en que ocurrio (simplificado como string)
 
     Evento() : tipo(TipoEvento::SISTEMA), descripcion(""), timestamp("") {}
 

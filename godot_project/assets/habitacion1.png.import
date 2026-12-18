@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxc1jw52bf0ug"
-path="res://.godot/imported/notita.png-6322007be11bd99caf6cad01d7859449.ctex"
+uid="uid://c3xbcr3dp0t5k"
+path="res://.godot/imported/habitacion1.png-25ac1344e873f7a1139ecd16b0cb3c58.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/notita.png"
-dest_files=["res://.godot/imported/notita.png-6322007be11bd99caf6cad01d7859449.ctex"]
+source_file="res://assets/habitacion1.png"
+dest_files=["res://.godot/imported/habitacion1.png-25ac1344e873f7a1139ecd16b0cb3c58.ctex"]
 
 [params]
 

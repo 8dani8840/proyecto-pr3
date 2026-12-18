@@ -9,7 +9,7 @@
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   - CandadoTresLlaves (Designar::DynArray<DiscoCandado> + Designar::DynStack):
 //       Administra las 3 ruedas giratorias y valida cuando las 3 llaves
-//       quedan alineadas en la línea central.
+//       quedan alineadas en la linea central.
 //   - Designar::DynArray<godot::Button*> y Designar::DynArray<godot::Label*>:
 //       Referencias a los discos visuales del candado en Godot 4.7.
 // ============================================================================
@@ -32,7 +32,10 @@ class MinijuegoCandadoController : public godot::Control {
 private:
     godot::String ruta_imagen_candado;
     godot::String ruta_imagen_llave;
+    godot::String ruta_imagen_arana;
     godot::String ruta_imagen_perfume;
+    godot::String ruta_imagen_calabera;
+    godot::String ruta_imagen_pergamino;
 
     CandadoTresLlaves candado;
     bool activo;
@@ -45,9 +48,9 @@ private:
     godot::Button* boton_salir;
 
     // Colecciones UI 100% DeSiGNAR (cero std::vector)
-    Designar::DynArray<godot::Label*> labels_arriba;
+    Designar::DynArray<godot::TextureRect*> iconos_arriba;
     Designar::DynArray<godot::Button*> botones_centro;
-    Designar::DynArray<godot::Label*> labels_abajo;
+    Designar::DynArray<godot::TextureRect*> iconos_abajo;
     Designar::DynArray<godot::Ref<godot::Texture2D>> texturas_simbolos;
 
     godot::Ref<godot::Texture2D> cargar_textura(const godot::String& ruta) const;

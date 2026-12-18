@@ -1,7 +1,7 @@
 #ifndef MENU_CONTROLLER_HPP
 #define MENU_CONTROLLER_HPP
 
-// MenuController.hpp — Controlador nativo en C++17 para el Menú Principal.
+// MenuController.hpp - Controlador nativo en C++17 para el Menu Principal.
 // Enlaza los botones "Jugar ahora" e "Info de los sospechosos" directamente
 // con el flujo de escenas de Godot y el puente GameBridge.
 #include <godot_cpp/classes/control.hpp>
@@ -28,7 +28,7 @@ public:
 
     void _ready() override;
 
-    // Callbacks conectados a los botones del menú principal
+    // Callbacks conectados a los botones del menu principal
     void _on_play_pressed();
     void _on_suspects_pressed();
 

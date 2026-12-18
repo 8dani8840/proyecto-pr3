@@ -177,7 +177,7 @@ void PlayerController::_physics_process(double /*delta*/) {
     set_velocity(dir * move_speed);
     move_and_slide();
 
-    // Detectar zona cercana únicamente para señales de proximidad (sin E / Espacio ni "Examina")
+    // Detectar zona cercana unicamente para señales de proximidad (sin E / Espacio ni "Examina")
     InteractableZone* nearest = find_nearest_interactable();
     update_prompt(nearest);
 }

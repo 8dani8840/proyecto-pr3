@@ -1,7 +1,7 @@
 #include "structures/EstadoHabitacion4.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 PistaHab4::PistaHab4() {
@@ -47,7 +47,7 @@ bool HitoHab4::operator==(const HitoHab4& otro) const {
 }
 
 // ============================================================================
-// Implementación de EstadoHabitacion4 (DLList + AVLTree + HashTable + DynArray)
+// Implementacion de EstadoHabitacion4 (DLList + AVLTree + HashTable + DynArray)
 // ============================================================================
 
 Designar::nat_t EstadoHabitacion4::hashHito(const HitoHab4& h) {
@@ -79,17 +79,17 @@ void EstadoHabitacion4::inicializarParaCulpable(const std::string& culpableId) {
             "kael",
             "diario",
             "res://assets/diario_kael.png",
-            "Diario oculto encontrado en la Habitación 4.",
+            "Diario oculto encontrado en la Habitacion 4.",
             true,
             true
         ));
         this->pistasActivasCulpable.append(PistaHab4(
             "cofre_llave",
             "kael",
-            "cofre con llave",
+            "cofre_llave",
             "res://assets/cofre_llave.png",
-            "Indicio sobre el cofre cerrado con llave en esta habitación.",
-            false,
+            "Indicio sobre el cofre cerrado con llave en la Habitacion 4.",
+            true,
             false
         ));
         this->pistasActivasCulpable.append(PistaHab4(
@@ -102,13 +102,13 @@ void EstadoHabitacion4::inicializarParaCulpable(const std::string& culpableId) {
             true
         ));
     } else if (culpableId == "damian") {
-        // Damián: vestido (AVL), cinta (AVL), diario_damian (minijuego tocador -> AVL)
+        // Damian: vestido (AVL), cinta (AVL), diario_damian (minijuego tocador -> AVL)
         this->pistasActivasCulpable.append(PistaHab4(
             "vestido",
             "damian",
-            "vestido",
+            "vestido de novia",
             "res://assets/vestido.png",
-            "Vestido oculto hallado en el dormitorio de Elara.",
+            "encontraste la pista: vestido de novia",
             true,
             true
         ));
@@ -117,7 +117,7 @@ void EstadoHabitacion4::inicializarParaCulpable(const std::string& culpableId) {
             "damian",
             "cinta de cabello",
             "res://assets/cinta.png",
-            "Cinta de cabello encontrada oculta en la Habitación 4.",
+            "Cinta de cabello encontrada oculta en la Habitacion 4.",
             true,
             true
         ));
@@ -130,14 +130,23 @@ void EstadoHabitacion4::inicializarParaCulpable(const std::string& culpableId) {
             true,
             true
         ));
-    } else {
-        // Alice: amenazas / amenzas (AVL)
+    } else if (culpableId == "alice") {
+        // Alice: amenazas (AVL) y retrato restaurado en pared (minijuego -> AVL)
         this->pistasActivasCulpable.append(PistaHab4(
             "amenazas",
             "alice",
             "amenazas",
             "res://assets/amenazas.png",
-            "Notas de amenazas halladas ocultas en la Habitación 4.",
+            "Notas de amenazas halladas ocultas en la Habitacion 4.",
+            true,
+            true
+        ));
+        this->pistasActivasCulpable.append(PistaHab4(
+            "retrato",
+            "alice",
+            "retrato",
+            "res://assets/retrato.png",
+            "Retrato oculto en la pared de la Habitacion 4, restaurado con enfoque, color y sintonia.",
             true,
             true
         ));
@@ -226,10 +235,37 @@ int EstadoHabitacion4::contarPistasRequeridasPendientes() const {
 }
 
 bool EstadoHabitacion4::estaHabitacion4Completa() const {
+    // Validacion estricta en DeSiGNAR (DLList + AVLTree):
+    // Exige al menos una pista requerida y que TODAS las pistas requeridas
+    // del culpable activo esten completadas y registradas en el AVLTree.
     if (this->pistasActivasCulpable.is_empty()) {
         return false;
     }
-    return contarPistasRequeridasPendientes() == 0;
+
+    Designar::AVLTree<PistaHab4, CmpPistaHab4>& arbolMutable =
+        const_cast<Designar::AVLTree<PistaHab4, CmpPistaHab4>&>(this->pistasEncontradasAVL);
+
+    int totalRequeridas = 0;
+    for (Designar::DLList<PistaHab4>::Iterator it(this->pistasActivasCulpable);
+         it.has_current(); it.next()) {
+        const PistaHab4& p = it.get_current();
+        if (!p.requeridaParaAvanzar) {
+            continue;
+        }
+        totalRequeridas = totalRequeridas + 1;
+        if (!p.completada) {
+            return false;
+        }
+        if (p.guardaEnPistasAVL) {
+            PistaHab4 clave;
+            clave.id = p.id;
+            if (arbolMutable.search(clave) == nullptr) {
+                return false;
+            }
+        }
+    }
+
+    return (totalRequeridas > 0);
 }
 
 std::string EstadoHabitacion4::getCulpableActivoId() const {

@@ -7,6 +7,7 @@
 #include "MounstruoPersecutorController.hpp"
 #include "VisorPistasController.hpp"
 
+#include <godot_cpp/classes/character_body2d.hpp>
 #include <godot_cpp/classes/collision_shape2d.hpp>
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/engine.hpp>
@@ -26,7 +27,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 Habitacion3Controller::Habitacion3Controller() {
     this->player_path = NodePath();
@@ -54,7 +55,7 @@ Habitacion3Controller::Habitacion3Controller() {
 
     this->radio_recoger_aviso = 52.0f;
     this->radio_recoger_pista = 56.0f;
-    this->radio_atrapar_jugador = 34.0f;
+    this->radio_atrapar_jugador = 40.0f;
     this->radio_lanzar_estrella = 260.0f;
     this->distancia_activar_mounstruo = 135.0f;
     this->velocidad_estrella = 460.0f;
@@ -74,12 +75,14 @@ Habitacion3Controller::Habitacion3Controller() {
 
     this->spawn_jugador = Vector2(64.0f, 668.0f);
     this->spawn_mounstruo = Vector2(64.0f, 668.0f);
+    this->pista_memory_activa = String("");
     this->estaba_en_pista_oculta = false;
     this->cooldown_reabrir_pista = 0.0;
     this->estrella_en_vuelo = false;
     this->estrella_desvaneciendo = false;
     this->tiempo_fade_estrella = 0.0;
     this->sprite_estrella_proyectil = nullptr;
+    this->boton_siguiente_cache = nullptr;
     this->iconos_estrellas.clear();
 }
 
@@ -135,7 +138,7 @@ void Habitacion3Controller::_bind_methods() {
 #undef BIND_H3_PATH
 
 // ============================================================================
-// Resolución segura de nodos de Godot 4.7
+// Resolucion segura de nodos de Godot 4.7
 // ============================================================================
 
 Node2D* Habitacion3Controller::resolver_jugador() const {
@@ -219,10 +222,10 @@ bool Habitacion3Controller::es_culpable_kael() const {
 }
 
 // ============================================================================
-// Construcción de muros de pasillos desde DeSiGNAR (DynArray<RectParedHab3>)
+// Construccion de muros de pasillos desde DeSiGNAR (DynArray<RectParedHab3>)
 // ============================================================================
 void Habitacion3Controller::generar_paredes_pasillos_desde_designar() {
-    // CORRECCIÓN CRÍTICA DE GODOT 4:
+    // CORRECCION CRITICA DE GODOT 4:
     // Antes se llamaba a `padre->add_child(cuerpo_muros)` dentro de `_ready()`, lo cual
     // falla en Godot 4 ("Parent node is busy setting up children") dejando la sala SIN muros.
     // Ahora reutilizamos el nodo StaticBody2D `Walls` existente en Habitacion3.tscn
@@ -231,7 +234,7 @@ void Habitacion3Controller::generar_paredes_pasillos_desde_designar() {
     if (!this->walls_body_path.is_empty()) {
         cuerpo_muros = Object::cast_to<StaticBody2D>(get_node_or_null(this->walls_body_path));
     }
-    // Respaldo automático: si `walls_body_path` no fue asignado en el Inspector,
+    // Respaldo automatico: si `walls_body_path` no fue asignado en el Inspector,
     // buscamos el nodo hermano `../Walls` en la escena de Habitacion3.
     if (cuerpo_muros == nullptr && get_parent() != nullptr) {
         cuerpo_muros = Object::cast_to<StaticBody2D>(get_parent()->get_node_or_null(NodePath("Walls")));
@@ -252,7 +255,7 @@ void Habitacion3Controller::generar_paredes_pasillos_desde_designar() {
         }
     }
 
-    // Capa y máscara 1: colisiona tanto con Player (CharacterBody2D) como con Mounstruo
+    // Capa y mascara 1: colisiona tanto con Player (CharacterBody2D) como con Mounstruo
     cuerpo_muros->set_position(Vector2(0.0f, 0.0f));
     cuerpo_muros->set_collision_layer(1);
     cuerpo_muros->set_collision_mask(1);
@@ -274,7 +277,7 @@ void Habitacion3Controller::generar_paredes_pasillos_desde_designar() {
         cuerpo_muros->add_child(col);
     }
 
-    UtilityFunctions::print("[Habitacion3] Muros de colisión DeSiGNAR activos: ",
+    UtilityFunctions::print("[Habitacion3] Muros de colision DeSiGNAR activos: ",
                             static_cast<int64_t>(paredes.size()));
 }
 
@@ -322,7 +325,7 @@ void Habitacion3Controller::inicializar_hud_estrellas() {
 }
 
 void Habitacion3Controller::actualizar_hud_estrellas() {
-    // Consultamos cuántas estrellas quedan en la Designar::DynStack de EstadoHabitacion3
+    // Consultamos cuantas estrellas quedan en la Designar::DynStack de EstadoHabitacion3
     int restantes = this->estado.obtenerEstrellasRestantes();
     for (Designar::nat_t i = 0; i < this->iconos_estrellas.size(); ++i) {
         TextureRect* icono = this->iconos_estrellas[i];
@@ -443,7 +446,7 @@ void Habitacion3Controller::configurar_pista_oculta_por_culpable() {
     }
     if (!this->guante_node_path.is_empty()) {
         if (Sprite2D* sp_guante = Object::cast_to<Sprite2D>(get_node_or_null(this->guante_node_path))) {
-            if (const ZonaPasilloHab3* zg = this->mapa_pasillos.buscarZonaClave("pista_kael_guante")) {
+            if (const ZonaPasilloHab3* zg = this->mapa_pasillos.buscarZonaClave("pista_alice_guante")) {
                 sp_guante->set_global_position(Vector2(zg->x, zg->y));
             }
             Ref<Texture2D> tex = cargar_textura_desde_assets(this->ruta_imagen_guante);
@@ -476,9 +479,12 @@ void Habitacion3Controller::configurar_pista_oculta_por_culpable() {
     }
     if (!this->huellas_node_path.is_empty()) {
         if (Sprite2D* sp_huellas = Object::cast_to<Sprite2D>(get_node_or_null(this->huellas_node_path))) {
-            if (const ZonaPasilloHab3* zh = this->mapa_pasillos.buscarZonaClave("pista_damian_huellas")) {
+            if (const ZonaPasilloHab3* zh = this->mapa_pasillos.buscarZonaClave("pista_huellas")) {
                 sp_huellas->set_global_position(Vector2(zh->x, zh->y));
             }
+            // Ocultamos visualmente `huellas` con escala y opacidad reducidas (Damian y Kael + linterna)
+            sp_huellas->set_scale(Vector2(0.028f, 0.028f));
+            sp_huellas->set_modulate(Color(0.66f, 0.62f, 0.58f, 0.65f));
             Ref<Texture2D> tex = cargar_textura_desde_assets(this->ruta_imagen_huellas);
             if (tex.is_valid()) {
                 sp_huellas->set_texture(tex);
@@ -493,8 +499,8 @@ void Habitacion3Controller::configurar_pista_oculta_por_culpable() {
                 ruta_tex = this->ruta_imagen_instantanea;
                 zona = this->mapa_pasillos.buscarZonaClave("pista_alice_instantanea");
             } else if (es_culpable_kael()) {
-                ruta_tex = this->ruta_imagen_guante;
-                zona = this->mapa_pasillos.buscarZonaClave("pista_kael_guante");
+                ruta_tex = this->ruta_imagen_llave;
+                zona = this->mapa_pasillos.buscarZonaClave("pista_kael_llave");
             }
             if (zona != nullptr) {
                 sp_pista->set_global_position(Vector2(zona->x, zona->y));
@@ -557,7 +563,7 @@ void Habitacion3Controller::actualizar_visibilidad_objetos() const {
     }
 
     // Solo hacemos visibles las pistas registradas en la Designar::DLList de
-    // EstadoHabitacion3 para el culpable activo que aún no han sido encontradas.
+    // EstadoHabitacion3 para el culpable activo que aun no han sido encontradas.
     Designar::DynArray<PistaLinternaHab3> reveladas = this->estado.obtenerPistasReveladas();
     for (Designar::nat_t i = 0; i < reveladas.size(); ++i) {
         const PistaLinternaHab3& pista = reveladas[i];
@@ -570,17 +576,23 @@ void Habitacion3Controller::actualizar_visibilidad_objetos() const {
     }
 }
 
-void Habitacion3Controller::actualizar_visibilidad_siguiente_habitacion() const {
-    if (this->siguiente_habitacion_button_path.is_empty()) {
-        return;
+BaseButton* Habitacion3Controller::resolver_boton_siguiente() const {
+    if (this->boton_siguiente_cache != nullptr) {
+        return this->boton_siguiente_cache;
     }
-    BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+    if (this->siguiente_habitacion_button_path.is_empty()) {
+        return nullptr;
+    }
+    return Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+}
+
+void Habitacion3Controller::actualizar_visibilidad_siguiente_habitacion() {
+    BaseButton* btn = resolver_boton_siguiente();
     if (btn == nullptr) {
         return;
     }
     bool completa = this->estado.estaHabitacion3Completa();
-    btn->set_visible(completa);
-    btn->set_disabled(!completa);
+    this->estilizador_boton_siguiente.actualizar_visibilidad(btn, completa);
 }
 
 void Habitacion3Controller::mostrar_mensaje_feedback(const String& mensaje) const {
@@ -600,6 +612,14 @@ void Habitacion3Controller::_ready() {
 
     // 1. Generar los muros de pasillos desde DeSiGNAR (DynArray)
     generar_paredes_pasillos_desde_designar();
+
+    // 1b. Separacion estricta de capas fisicas para que el monstruo (capa 2, mascara 1)
+    //     y el jugador (capa 4, mascara 1) colisionen SOLO con Walls (capa 1), evitando
+    //     que el monstruo se quede pegado/bloqueado al encarar al jugador.
+    if (CharacterBody2D* cuerpo_jugador = Object::cast_to<CharacterBody2D>(resolver_jugador())) {
+        cuerpo_jugador->set_collision_layer(4);
+        cuerpo_jugador->set_collision_mask(1);
+    }
 
     // 2. Consultar puntos de spawn en el AVLTree de MapaPasillosHab3
     if (const ZonaPasilloHab3* zj = this->mapa_pasillos.buscarZonaClave("spawn_jugador")) {
@@ -642,7 +662,7 @@ void Habitacion3Controller::_ready() {
         }
     }
 
-    // 3. Conectar señales del HUD ("Usar linterna" y menú de Pausa), puzzle de `instantanea` y "Siguiente habitación"
+    // 3. Conectar señales del HUD ("Usar linterna" y menu de Pausa), puzzle de `instantanea` y "Siguiente habitacion"
     if (HUDController* hud = resolver_hud()) {
         hud->connect("linterna_usada", Callable(this, "_on_linterna_usada"));
         hud->connect("pausa_cambiada", Callable(this, "_on_pausa_cambiada"));
@@ -659,6 +679,9 @@ void Habitacion3Controller::_ready() {
     }
     if (!this->siguiente_habitacion_button_path.is_empty()) {
         if (BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path))) {
+            this->boton_siguiente_cache = btn;
+            // Reubica/ancla el boton unicamente en la esquina inferior derecha con estilo de alto contraste
+            this->estilizador_boton_siguiente.configurar_en_esquina_inferior_derecha(btn, resolver_hud());
             btn->connect("pressed", Callable(this, "_on_siguiente_habitacion_pressed"));
         }
     }
@@ -675,11 +698,13 @@ void Habitacion3Controller::_ready() {
         UtilityFunctions::print("[Habitacion3] Culpable activo: ", bridge->get_culprit_id());
     }
 
-    // 5. Inicializar estrellas, pista oculta y estado inicial limpio
+    // 5. Inicializar estrellas, pista oculta y estado inicial limpio con el mensaje exacto requerido
+    //    (sin mencionar la linterna al comenzar).
     inicializar_hud_estrellas();
     configurar_pista_oculta_por_culpable();
     reiniciar_habitacion_desde_cero(
-        String("Explora los pasillos. Cuidado con lo que acecha detrás de ti; pulsa E o Espacio para lanzar una estrella.")
+        String("Te acechan desde las sombras... Pulsa E o Espacio cuando este cerca para alejarlo."),
+        false
     );
 }
 
@@ -714,10 +739,10 @@ void Habitacion3Controller::intentar_lanzar_estrella() {
         return;
     }
 
-    // Verificamos si el monstruo está cerca y si quedan estrellas en la Designar::DynStack
+    // Verificamos si el monstruo esta cerca y si quedan estrellas en la Designar::DynStack
     float dist = jugador->get_global_position().distance_to(mounstruo->get_global_position());
     if (dist > this->radio_lanzar_estrella) {
-        mostrar_mensaje_feedback(String("Espera a que el monstruo esté más cerca para lanzar una estrella."));
+        mostrar_mensaje_feedback(String("Espera a que el monstruo este mas cerca para lanzar una estrella."));
         return;
     }
 
@@ -795,13 +820,13 @@ void Habitacion3Controller::actualizar_proyectil_estrella(double delta) {
     float dist = diff.length();
 
     if (dist <= 26.0f) {
-        // Impacto: ambos se desvanecen y `mounstruo` reaparece donde comenzó
+        // Impacto: ambos se desvanecen y `mounstruo` reaparece donde comenzo
         this->estrella_en_vuelo = false;
         this->estrella_desvaneciendo = true;
         this->tiempo_fade_estrella = 0.0;
         mounstruo->iniciar_desvanecimiento_y_reaparicion();
         mostrar_mensaje_feedback(
-            String("¡Impacto! El monstruo se desvanece y reaparece donde comenzó.")
+            String("¡Impacto! El monstruo se desvanece y reaparece donde comenzo.")
         );
     } else {
         Vector2 paso = diff.normalized() * this->velocidad_estrella * static_cast<float>(delta);
@@ -825,6 +850,7 @@ void Habitacion3Controller::_process(double delta) {
     }
 
     actualizar_proyectil_estrella(delta);
+    this->estilizador_boton_siguiente.actualizar_pulso(resolver_boton_siguiente(), delta);
 
     Node2D* jugador = resolver_jugador();
     if (jugador == nullptr) {
@@ -840,7 +866,7 @@ void Habitacion3Controller::_process(double delta) {
     bool memory_abierto = (memory != nullptr && memory->esta_activo());
     bool modal_abierto = (visor != nullptr && visor->esta_modal_abierto());
 
-    // Mientras un minijuego (`instantanea` o `memory`) o modal esté abierto, `mounstruo` se detiene
+    // Mientras un minijuego (`instantanea` o `memory`) o modal este abierto, `mounstruo` se detiene
     if (mounstruo != nullptr && mounstruo->esta_activo()) {
         mounstruo->pausar_persecucion(puzzle_abierto || memory_abierto || modal_abierto);
     }
@@ -849,9 +875,21 @@ void Habitacion3Controller::_process(double delta) {
         return;
     }
 
+    // Control de parpadeo de `detective_con_linterna` tras 10 segundos de uso continuo:
+    // durante cada lapso de falla el jugador se queda sin aro de luz (a oscuras).
+    if (this->estado.estaLinternaActivada()) {
+        bool empezo_a_fallar = this->parpadeo_linterna.actualizar(delta);
+        if (HaloAtmosferaController* halo = resolver_halo()) {
+            halo->establecer_halo_jugador_apagado(this->parpadeo_linterna.estaApagadaPorParpadeo());
+        }
+        if (empezo_a_fallar) {
+            mostrar_mensaje_feedback(String("La linterna comienza a fallar y parpadear en la oscuridad..."));
+        }
+    }
+
     Vector2 pos_jugador = jugador->get_global_position();
 
-    // 1. Aparición de `mounstruo` detrás del jugador tras avanzar un poco caminando
+    // 1. Aparicion de `mounstruo` detras del jugador tras avanzar un poco caminando
     if (!this->estado.haAparecidoMounstruo()) {
         float avance = pos_jugador.distance_to(this->spawn_jugador);
         if (avance >= this->distancia_activar_mounstruo) {
@@ -863,18 +901,19 @@ void Habitacion3Controller::_process(double delta) {
                 halo->activar_halo_mounstruo(true);
             }
             mostrar_mensaje_feedback(
-                String("¡Algo apareció detrás de ti! Corre por los pasillos o pulsa E / Espacio si se acerca.")
+                String("¡Algo aparecio detras de ti! Corre por los pasillos o pulsa E / Espacio si se acerca.")
             );
         }
     }
 
-    // 2. Comprobar si `mounstruo` atrapó al jugador -> reiniciar habitacion3 desde cero
+    // 2. Comprobar si `mounstruo` atrapo al jugador -> reiniciar habitacion3 desde cero
     if (mounstruo != nullptr && mounstruo->esta_activo() &&
         !mounstruo->esta_pausado() && !mounstruo->esta_desvaneciendo()) {
         float dist_m = pos_jugador.distance_to(mounstruo->get_global_position());
         if (dist_m <= this->radio_atrapar_jugador) {
             reiniciar_habitacion_desde_cero(
-                String("¡El monstruo te atrapó! Debes comenzar de cero en la Habitación 3.")
+                String("El monstruo te atrapo. Se perdieron solo las pistas de la Habitacion 3."),
+                true
             );
             return;
         }
@@ -909,7 +948,7 @@ void Habitacion3Controller::_process(double delta) {
     // 4. Pistas reveladas exclusivamente tras activar `detective_con_linterna`:
     //    Recorremos el Designar::DynArray<PistaLinternaHab3> generado desde la
     //    Designar::DLList de EstadoHabitacion3 (solo contiene la pista del culpable
-    //    activo: `reloj` para Damián, `guante` para Kael, `instantanea` para Alice, + `cinta`).
+    //    activo: `reloj` para Damian, `guante` para Kael, `instantanea` para Alice, + `cinta`).
     if (this->estado.estaLinternaActivada()) {
         Designar::DynArray<PistaLinternaHab3> reveladas = this->estado.obtenerPistasReveladas();
         bool cerca_de_pista_culpable = false;
@@ -949,30 +988,47 @@ void Habitacion3Controller::_process(double delta) {
                 if (puzzle != nullptr) {
                     puzzle->iniciar_puzzle_con_imagen(
                         ruta_gd,
-                        String("Arma la instantánea intercambiando las piezas")
+                        String("Arma la instantanea intercambiando las piezas")
                     );
                 }
                 mostrar_mensaje_feedback(
-                    String("Arma la instantánea. Puedes pulsar Salir si necesitas escapar.")
+                    String("Arma la instantanea. Puedes pulsar Salir si necesitas escapar.")
                 );
                 return;
             }
 
             if (pista.tipoMinijuego == TipoMinijuegoHab3::MEMORY) {
-                // Kael: `llave` abre directamente el minijuego de memoria (`memory.png`)
+                // Kael (`llave`) o Damian (`huellas`): abre el minijuego de memoria con IA (`memory.png`)
+                this->pista_memory_activa = String::utf8(pista.id.c_str());
                 if (mounstruo != nullptr) {
                     mounstruo->pausar_persecucion(true);
                 }
                 if (memory != nullptr) {
-                    memory->iniciar_minijuego();
+                    if (pista.id == "huellas") {
+                        memory->iniciar_minijuego_con_titulo(
+                            String("Memoria de las Huellas - Encuentra 1 par de LUPAS"),
+                            String("Turnos alternados contra la IA. Encuentra 1 par de LUPAS para revelar las huellas.")
+                        );
+                    } else {
+                        memory->iniciar_minijuego_con_titulo(
+                            String("Memoria de la Llave - Encuentra 1 par de LUPAS"),
+                            String("Turnos alternados contra la IA. Encuentra 1 par de LUPAS para obtener la llave.")
+                        );
+                    }
                 }
-                mostrar_mensaje_feedback(
-                    String("¡Minijuego de memoria! Encuentra 1 par de lupas para obtener la llave.")
-                );
+                if (pista.id == "huellas") {
+                    mostrar_mensaje_feedback(
+                        String("Minijuego de memoria: encuentra 1 par de lupas para revelar las huellas.")
+                    );
+                } else {
+                    mostrar_mensaje_feedback(
+                        String("Minijuego de memoria: encuentra 1 par de lupas para obtener la llave.")
+                    );
+                }
                 return;
             }
 
-            // Pistas directas: Damián (`reloj`, `perfume`), Kael (`Guante`, `cinta`), Alice (`cinta`)
+            // Pistas directas: Damian (`reloj`, `perfume`), Kael (`Guante`, `cinta`), Alice (`cinta`)
             this->estado.registrarPistaEncontrada(pista.id);
             actualizar_visibilidad_objetos();
             actualizar_visibilidad_siguiente_habitacion();
@@ -982,21 +1038,21 @@ void Habitacion3Controller::_process(double delta) {
                 visor->mostrar_modal_imagen(
                     ruta_gd,
                     String("Pista encontrada: ") + nombre_gd,
-                    desc_gd + String(" Guardada en Pistas (AVLTree de DeSiGNAR).")
+                    desc_gd + String(" guardada en pistas...")
                 );
             }
 
             if (this->estado.estaHabitacion3Completa()) {
                 mostrar_mensaje_feedback(
                     String("Pista guardada en Pistas: ") + nombre_gd +
-                    String(". ¡Todas las pistas de la Habitación 3 completas! Pulsa Siguiente habitación.")
+                    String(". ¡Todas las pistas de la Habitacion 3 completas! Pulsa Siguiente habitacion.")
                 );
             } else {
                 int faltan = this->estado.contarPistasPendientes();
                 mostrar_mensaje_feedback(
                     String("Pista encontrada: ") + nombre_gd +
                     String(" (guardada en Pistas). Te falta(n) ") +
-                    String::num_int64(faltan) + String(" pista(s) en la Habitación 3.")
+                    String::num_int64(faltan) + String(" pista(s) en la Habitacion 3.")
                 );
             }
             return;
@@ -1009,10 +1065,22 @@ void Habitacion3Controller::_process(double delta) {
 // ============================================================================
 // Callbacks: Usar linterna, Puzzle de instantanea, Reinicio y Siguiente hab.
 // ============================================================================
+bool Habitacion3Controller::esta_aviso_encontrado() const {
+    return this->estado.estaAvisoRecogido();
+}
+
 void Habitacion3Controller::_on_linterna_usada() {
-    // 1. Consultamos el culpable activo y registramos dinámicamente en la Designar::DLList
-    //    de EstadoHabitacion3 únicamente las pistas que corresponden a este culpable:
-    //      - Damián -> `reloj` (res://assets/reloj.png)
+    // Validacion defensiva en DeSiGNAR: exige haber encontrado `aviso` en habitacion3
+    if (!this->estado.estaAvisoRecogido()) {
+        mostrar_mensaje_feedback(
+            String("Aun no puedes encender la linterna; primero necesitas hallar el aviso en esta habitacion.")
+        );
+        return;
+    }
+
+    // 1. Consultamos el culpable activo y registramos dinamicamente en la Designar::DLList
+    //    de EstadoHabitacion3 unicamente las pistas que corresponden a este culpable:
+    //      - Damian -> `reloj` (res://assets/reloj.png)
     //      - Kael   -> `guante` (res://assets/Guante.png)
     //      - Alice  -> `instantanea` (res://assets/instantanea.png)
     String culpable_gd = obtener_culpable_actual();
@@ -1029,20 +1097,23 @@ void Habitacion3Controller::_on_linterna_usada() {
     }
 
     // 3. Cambiar aro de luz del jugador a tono LED rosa / morado claro
+    //    e iniciar el conteo de 10 segundos para el parpadeo intermitente.
+    this->parpadeo_linterna.establecerLinternaActiva(true);
     if (HaloAtmosferaController* halo = resolver_halo()) {
+        halo->establecer_halo_jugador_apagado(false);
         halo->activar_linterna_led(true);
     }
 
-    // 4. Cargar texturas/posiciones y revelar únicamente las pistas del culpable activo
+    // 4. Cargar texturas/posiciones y revelar unicamente las pistas del culpable activo
     configurar_pistas_reveladas_desde_designar();
     actualizar_visibilidad_objetos();
     mostrar_mensaje_feedback(
-        String("¡Linterna LED activada! La luz rosa/morada ha revelado una pista oculta en los pasillos.")
+        String("Linterna LED activada. La luz rosa/morada ha revelado pistas ocultas en los pasillos.")
     );
 }
 
 void Habitacion3Controller::_on_pausa_cambiada(bool en_pausa) {
-    // Pausamos/reanudamos explícitamente la IA del monstruo cuando se abre/cierra el menú de Pausa
+    // Pausamos/reanudamos explicitamente la IA del monstruo cuando se abre/cierra el menu de Pausa
     if (MounstruoPersecutorController* mounstruo = resolver_mounstruo()) {
         if (mounstruo->esta_activo()) {
             mounstruo->pausar_persecucion(en_pausa);
@@ -1056,68 +1127,102 @@ void Habitacion3Controller::_on_puzzle_instantanea_completado(int /*movimientos*
     actualizar_visibilidad_objetos();
     actualizar_visibilidad_siguiente_habitacion();
 
-    // Reanudamos persecución del monstruo al terminar el minijuego
+    // Reanudamos persecucion del monstruo al terminar el minijuego
     if (MounstruoPersecutorController* mounstruo = resolver_mounstruo()) {
         mounstruo->pausar_persecucion(false);
     }
 
+    const String mensaje_instantanea("pista encontrada foto Damian y Alice de pequenios");
     if (VisorPistasController* visor = resolver_visor()) {
         visor->agregar_pista_visual(
             String("instantanea"),
             this->ruta_imagen_instantanea,
-            String("Instantánea reconstruida en la Habitación 3.")
+            mensaje_instantanea
         );
         visor->mostrar_modal_imagen(
             this->ruta_imagen_instantanea,
             String("Pista encontrada"),
-            String("Has armado la instantánea. Guardada en Pistas (AVLTree).")
+            mensaje_instantanea + String(" - guardada en pistas...")
         );
     }
     if (this->estado.estaHabitacion3Completa()) {
-        mostrar_mensaje_feedback(String("Pista guardada en Pistas: instantanea. ¡Ya puedes avanzar a la Habitación 4!"));
+        mostrar_mensaje_feedback(mensaje_instantanea + String(". Ya puedes avanzar a la Habitacion 4."));
     } else {
-        mostrar_mensaje_feedback(String("Pista guardada en Pistas: instantanea. Busca la cinta restante en los pasillos."));
+        int faltan = this->estado.contarPistasPendientes();
+        mostrar_mensaje_feedback(
+            mensaje_instantanea + String(" (guardada en pistas...). Te falta(n) ") +
+            String::num_int64(faltan) + String(" pista(s) en la Habitacion 3.")
+        );
     }
 }
 
 void Habitacion3Controller::_on_memory_llave_completado(int /*turnos*/) {
-    // Elara encontró un par de lupas -> registramos `llave` en el AVLTree de EstadoHabitacion3
-    this->estado.registrarPistaEncontrada("llave");
-    actualizar_visibilidad_objetos();
-    actualizar_visibilidad_siguiente_habitacion();
-
     if (MounstruoPersecutorController* mounstruo = resolver_mounstruo()) {
         mounstruo->pausar_persecucion(false);
     }
 
-    // Guardamos `llave` en el Inventario (Tabla Hash DeSiGNAR) con opción "Usar llave" para habitacion4
+    // 1. DAMIAN -> `huellas`: desbloquea y muestra `huellas.png` en grande y guarda en pistas
+    if (this->pista_memory_activa == String("huellas") && es_culpable_damian()) {
+        this->estado.registrarPistaEncontrada("huellas");
+        actualizar_visibilidad_objetos();
+        actualizar_visibilidad_siguiente_habitacion();
+
+        if (VisorPistasController* visor = resolver_visor()) {
+            visor->agregar_pista_visual(
+                String("huellas"),
+                this->ruta_imagen_huellas,
+                String("Huellas descubiertas tras encontrar el par de lupas en el minijuego de memoria.")
+            );
+            visor->mostrar_modal_imagen(
+                this->ruta_imagen_huellas,
+                String("Pista encontrada: huellas"),
+                String("Encontraste el par de lupas. Pista huellas guardada en pistas...")
+            );
+        }
+        if (this->estado.estaHabitacion3Completa()) {
+            mostrar_mensaje_feedback(String("Pista huellas guardada en pistas... Ya puedes avanzar a la Habitacion 4."));
+        } else {
+            int faltan = this->estado.contarPistasPendientes();
+            mostrar_mensaje_feedback(
+                String("Pista huellas guardada en pistas... Te falta(n) ") +
+                String::num_int64(faltan) + String(" pista(s) en la Habitacion 3.")
+            );
+        }
+        return;
+    }
+
+    // 2. KAEL -> `llave`: se guarda UNICAMENTE en el Inventario (NO en Pistas)
+    if (!es_culpable_kael()) {
+        return;
+    }
+
+    this->estado.registrarPistaEncontrada("llave");
+    actualizar_visibilidad_objetos();
+    actualizar_visibilidad_siguiente_habitacion();
+
+    // Guardamos `llave` unicamente en el Inventario (Tabla Hash DeSiGNAR)
     if (GameBridge* bridge = resolver_bridge()) {
         bridge->collect_item(
             String("llave"),
             String("llave"),
-            String("Llave recuperada del minijuego de memoria. Úsala en el cofre de la Habitación 4.")
+            String("Llave recuperada del minijuego de memoria. Usala encima del cofre de la Habitacion 4.")
         );
     }
 
     if (VisorPistasController* visor = resolver_visor()) {
-        visor->agregar_pista_visual(
-            String("llave"),
-            this->ruta_imagen_llave,
-            String("Llave recuperada tras encontrar un par de lupas en el minijuego de memoria.")
-        );
         visor->mostrar_modal_imagen(
             this->ruta_imagen_llave,
             String("Llave encontrada"),
-            String("¡Encontraste el par de lupas! La llave se guardó en tu Inventario (con opción 'Usar llave') y en Pistas.")
+            String("Encontraste el par de lupas. La llave se ha guardado en tu inventario.")
         );
     }
     if (this->estado.estaHabitacion3Completa()) {
-        mostrar_mensaje_feedback(String("Pista guardada en Pistas: llave. ¡Ya puedes avanzar a la Habitación 4!"));
+        mostrar_mensaje_feedback(String("Llave guardada en el inventario. Ya puedes avanzar a la Habitacion 4."));
     } else {
         int faltan = this->estado.contarPistasPendientes();
         mostrar_mensaje_feedback(
-            String("Pista guardada en Pistas: llave. Te falta(n) ") +
-            String::num_int64(faltan) + String(" pista(s) en la Habitación 3.")
+            String("Llave guardada en el inventario. Te falta(n) ") +
+            String::num_int64(faltan) + String(" pista(s) en la Habitacion 3.")
         );
     }
 }
@@ -1128,14 +1233,18 @@ void Habitacion3Controller::_on_memory_llave_cancelado() {
     if (MounstruoPersecutorController* mounstruo = resolver_mounstruo()) {
         mounstruo->pausar_persecucion(false);
     }
-    mostrar_mensaje_feedback(String("Saliste del minijuego de memoria. Puedes volver a acercarte a la llave."));
+    if (this->pista_memory_activa == String("huellas")) {
+        mostrar_mensaje_feedback(String("Saliste del minijuego de memoria. Puedes volver a acercarte a las huellas."));
+    } else {
+        mostrar_mensaje_feedback(String("Saliste del minijuego de memoria. Puedes volver a acercarte a la llave."));
+    }
 }
 
 void Habitacion3Controller::_on_puzzle_instantanea_cancelado() {
-    // CORRECCIÓN DE SALIDA LIBRE:
+    // CORRECCION DE SALIDA LIBRE:
     // Mantenemos `estaba_en_pista_oculta = true` y aplicamos un cooldown breve para que
-    // al pulsar "Salir" el puzzle NO se vuelva a abrir instantáneamente en el siguiente frame.
-    // Cuando Elara salga del radio de la pista y vuelva a pasar por encima, se abrirá de nuevo.
+    // al pulsar "Salir" el puzzle NO se vuelva a abrir instantaneamente en el siguiente frame.
+    // Cuando Elara salga del radio de la pista y vuelva a pasar por encima, se abrira de nuevo.
     this->estaba_en_pista_oculta = true;
     this->cooldown_reabrir_pista = 0.6;
     if (MounstruoPersecutorController* mounstruo = resolver_mounstruo()) {
@@ -1144,7 +1253,25 @@ void Habitacion3Controller::_on_puzzle_instantanea_cancelado() {
     mostrar_mensaje_feedback(String("Saliste del puzzle. Puedes volver a acercarte a la pista cuando quieras."));
 }
 
-void Habitacion3Controller::reiniciar_habitacion_desde_cero(const String& motivo) {
+void Habitacion3Controller::reiniciar_habitacion_desde_cero(const String& motivo, bool eliminar_pistas_hab3) {
+    // Si el monstruo atrapo a la detective, eliminamos del Designar::AVLTree global
+    // (VisorPistasController / GestorPistasVisuales) UNICAMENTE las pistas
+    // recolectadas en habitacion3, conservando intactas las de habitacion1,
+    // habitacion2 y habitacion4.
+    if (eliminar_pistas_hab3) {
+        String culpable_gd = obtener_culpable_actual();
+        CharString culpable_utf8 = culpable_gd.utf8();
+        std::string culpable_std(culpable_utf8.get_data() ? culpable_utf8.get_data() : "damian");
+
+        Designar::DynArray<std::string> pistasHab3ParaEliminar =
+            this->estado.obtenerNombresPistasHabitacion3ParaEliminar(culpable_std);
+        if (!pistasHab3ParaEliminar.is_empty()) {
+            if (VisorPistasController* visor = resolver_visor()) {
+                visor->eliminar_pistas_visuales_por_lista(pistasHab3ParaEliminar);
+            }
+        }
+    }
+
     this->estado.reiniciar();
     this->estaba_en_pista_oculta = false;
     this->cooldown_reabrir_pista = 0.0;
@@ -1171,7 +1298,9 @@ void Habitacion3Controller::reiniciar_habitacion_desde_cero(const String& motivo
         }
     }
 
+    this->parpadeo_linterna.reiniciar();
     if (HaloAtmosferaController* halo = resolver_halo()) {
+        halo->establecer_halo_jugador_apagado(false);
         halo->activar_linterna_led(false);
         halo->activar_halo_mounstruo(false);
     }

@@ -4,26 +4,27 @@
 // ============================================================================
 // Habitacion2Controller.hpp
 // Controlador GDExtension (C++17, Godot 4.7) que orquesta habitacion2:
-//   1) Objetos GENERALES (siempre presentes para Damián, Kael o Alice):
+//   1) Objetos GENERALES (siempre presentes para Damian, Kael o Alice):
 //      - "foco" (res://assets/foco.png): escondida; al pasar por encima se
 //        guarda en Inventario como "Linterna" (clave "linterna").
 //      - "oportunidad" (res://assets/oportunidad.png): oculta; al pasar por
 //        encima se guarda en Inventario y GestorPoderes con aviso "poder obtenido".
 //   2) Pistas EXCLUSIVAS por culpable en biblioteca (cero cruces):
-//      - Damián:
+//      - Damian:
 //          * "sobre" (res://assets/sobre.png) -> doble clic -> puzzle de "foto".
 //          * "pergamino" (res://assets/pergamino.png) -> doble clic -> palabras "carta".
 //      - Alice:
 //          * "envoltorio" (res://assets/envoltorio.png) -> doble clic -> palabras "Frase".
 //          * "pergamino" (res://assets/pergamino.png) -> doble clic -> puzzle de "herencia".
 //      - Kael:
-//          * "notita" (res://assets/notita.png) -> doble clic -> palabras "notita".
+//          * "nota" (res://assets/nota.png) -> doble clic -> palabras "nota".
 //          * "mapa_joyas" (res://assets/mapa_joyas.png) -> doble clic -> puzzle de "mapa_joyas".
 //
 // Estado interno 100% DeSiGNAR (EstadoHabitacion2: Hash Table + DynStack,
 // Pistas en VisorPistasController: Designar::AVLTree).
 // ============================================================================
 
+#include "EstilizadorBotonSiguiente.hpp"
 #include "structures/EstadoHabitacion2.hpp"
 #include <godot_cpp/classes/base_button.hpp>
 #include <godot_cpp/classes/canvas_item.hpp>
@@ -51,7 +52,7 @@ private:
     godot::NodePath sobre_node_path;
     godot::NodePath pergamino_node_path;
     godot::NodePath envoltorio_node_path;
-    godot::NodePath notita_node_path;
+    godot::NodePath nota_node_path;
     godot::NodePath mapa_joyas_node_path;
     godot::NodePath visor_pistas_path;
     godot::NodePath puzzle_foto_path;
@@ -73,20 +74,22 @@ private:
     godot::String ruta_imagen_envoltorio;
     godot::String ruta_imagen_frase;
     godot::String ruta_imagen_herencia;
-    godot::String ruta_imagen_notita;
+    godot::String ruta_imagen_nota;
     godot::String ruta_imagen_mapa_joyas;
 
     bool estaba_en_sobre;
     bool estaba_en_pergamino;
     bool estaba_en_envoltorio;
-    bool estaba_en_notita;
+    bool estaba_en_nota;
     bool estaba_en_mapa_joyas;
-    godot::String modo_palabras_activo; // "carta", "frase" o "notita"
-    godot::String modo_puzzle_activo;   // "foto" (Damián), "herencia" (Alice) o "mapa_joyas" (Kael)
+    godot::String modo_palabras_activo; // "carta", "frase" o "nota"
+    godot::String modo_puzzle_activo;   // "foto" (Damian), "herencia" (Alice) o "mapa_joyas" (Kael)
 
     godot::PanelContainer* banner_aviso;
     godot::Label* label_banner_aviso;
     double tiempo_banner_aviso;
+    EstilizadorBotonSiguiente estilizador_boton_siguiente;
+    godot::BaseButton* boton_siguiente_cache;
 
     static EstadoHabitacion2& estado_compartido();
 
@@ -106,7 +109,8 @@ private:
     void mostrar_banner_temporal(const godot::String& texto);
     void actualizar_visibilidad_objetos() const;
     bool esta_biblioteca_completa() const;
-    void actualizar_visibilidad_siguiente_habitacion() const;
+    godot::BaseButton* resolver_boton_siguiente() const;
+    void actualizar_visibilidad_siguiente_habitacion();
 
 protected:
     static void _bind_methods();
@@ -142,8 +146,8 @@ public:
     void set_envoltorio_node_path(const godot::NodePath& path);
     godot::NodePath get_envoltorio_node_path() const;
 
-    void set_notita_node_path(const godot::NodePath& path);
-    godot::NodePath get_notita_node_path() const;
+    void set_nota_node_path(const godot::NodePath& path);
+    godot::NodePath get_nota_node_path() const;
 
     void set_mapa_joyas_node_path(const godot::NodePath& path);
     godot::NodePath get_mapa_joyas_node_path() const;

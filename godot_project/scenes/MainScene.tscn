@@ -71,7 +71,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.76, 0.7, 1)
 theme_override_font_sizes/font_size = 18
-text = "El misterio detrás de la muerte de Eleanor"
+text = "El misterio detras de la muerte de Eleanor"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="CenterContainer/MenuPanel/VBox" unique_id=1743329223]
@@ -90,7 +90,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Info de los sospechosos"
 
-[node name="SelectorCulpable" type="SelectorCulpableController" parent="CenterContainer/MenuPanel/VBox"]
-game_bridge_path = NodePath("../../../../GameBridge")
-permitir_seleccion_manual = true
-layout_mode = 2
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = false

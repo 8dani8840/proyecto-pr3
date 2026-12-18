@@ -1,7 +1,7 @@
 #include "structures/GestorInteractuables.hpp"
 
 // ============================================================
-// GestorInteractuables — Implementación con DeSiGNAR
+// GestorInteractuables - Implementacion con DeSiGNAR
 // ============================================================
 
 GestorInteractuables::GestorInteractuables()
@@ -49,6 +49,11 @@ int GestorInteractuables::contar() const {
 
 Designar::DynArray<ObjetoInteractuable> GestorInteractuables::obtenerTodos() const {
     Designar::DynArray<ObjetoInteractuable> resultado;
+    // Evita iterar sobre una SeparateChainingHashTable vacia (en DeSiGNAR,
+    // locate_next() deja set_pos=0 cuando la tabla esta vacia y get_current() lanza overflow_error).
+    if (tabla.is_empty()) {
+        return resultado;
+    }
     for (typename Designar::SeparateChainingHashTable<ObjetoInteractuable, CmpInteractuable>::Iterator it(tabla);
          it.has_current(); it.next()) {
         resultado.append(it.get_current());

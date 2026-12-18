@@ -1,9 +1,10 @@
 #ifndef HUD_CONTROLLER_HPP
 #define HUD_CONTROLLER_HPP
 
-// HUDController.hpp — Controlador de interfaz 100% en C++17 (GDExtension, cero GDScript)
+// HUDController.hpp - Controlador de interfaz 100% en C++17 (GDExtension, cero GDScript)
 // Conecta paneles visuales de Godot (Inventario Hash, Pistas AVL, Alertas FIFO, Decisiones)
-// directamente con las señales y métodos de GameBridge.
+// directamente con las señales y metodos de GameBridge.
+#include "structures/ValidadorUsoLinterna.hpp"
 #include <array.hpp>
 #include <stack.hpp>
 #include <string>
@@ -29,7 +30,7 @@ class HUDController : public godot::Control {
 private:
     godot::NodePath game_bridge_path;
 
-    // Panel de Escena / Investigación
+    // Panel de Escena / Investigacion
     godot::NodePath scene_title_label_path;
     godot::NodePath scene_desc_label_path;
     godot::NodePath decisions_container_path;
@@ -40,7 +41,7 @@ private:
     godot::NodePath inventory_grid_path;
     godot::NodePath visor_pistas_path;
 
-    // Panel de Pistas (Árbol AVL DeSiGNAR)
+    // Panel de Pistas (Arbol AVL DeSiGNAR)
     godot::NodePath clue_panel_path;
     godot::NodePath clue_toggle_button_path;
     godot::NodePath clue_tree_path;
@@ -64,11 +65,18 @@ private:
 
     godot::String active_clue_filter;
 
-    // Botones dinámicos dentro del panel de Inventario ("Usar linterna" y "Usar llave")
+    // Botones dinamicos dentro del panel de Inventario ("Usar linterna" y "Usar llave")
     godot::Button* boton_usar_linterna;
     godot::Button* boton_usar_llave;
 
-    // Menú / Overlay de Pausa respaldado 100% por DeSiGNAR (DynStack + DynArray)
+    // Validacion de linterna (DeSiGNAR AVLTree + DynQueue) y aviso flotante no bloqueante
+    ValidadorUsoLinterna validador_linterna;
+    godot::PanelContainer* banner_aviso_linterna;
+    godot::Label* label_aviso_linterna;
+    godot::Button* boton_cerrar_aviso_linterna;
+    double tiempo_aviso_linterna;
+
+    // Menu / Overlay de Pausa respaldado 100% por DeSiGNAR (DynStack + DynArray)
     Designar::DynStack<std::string> pila_estados_pausa;
     Designar::DynArray<godot::Button*> botones_menu_pausa;
     godot::ColorRect* overlay_pausa;
@@ -80,6 +88,10 @@ private:
     void ocultar_opcion_usar_linterna();
     void mostrar_opcion_usar_llave();
     void ocultar_opcion_usar_llave();
+    int resolver_room_id_actual() const;
+    bool esta_aviso_hab3_encontrado() const;
+    void mostrar_aviso_linterna_bloqueada(const godot::String& mensaje);
+    void ocultar_aviso_linterna_bloqueada();
     void construir_menu_pausa_si_es_necesario();
 
 protected:
@@ -90,9 +102,10 @@ public:
     ~HUDController() override = default;
 
     void _ready() override;
+    void _process(double delta) override;
     void _unhandled_input(const godot::Ref<godot::InputEvent>& event) override;
 
-    // Métodos de refresco completo/parcial
+    // Metodos de refresco completo/parcial
     void refresh_all();
     void refresh_scene();
     void refresh_inventory();
@@ -101,7 +114,7 @@ public:
     void refresh_alerts();
     void refresh_history();
 
-    // Filtro de pistas por categoría ("", "Fisica", "Documental", "Testimonial", "Digital")
+    // Filtro de pistas por categoria ("", "Fisica", "Documental", "Testimonial", "Digital")
     void set_clue_category_filter(const godot::String& category);
 
     // Callbacks enlazados a botones y señales
@@ -119,12 +132,14 @@ public:
     void _on_inventory_item_pressed(const godot::String& key, const godot::String& desc);
     void _on_usar_linterna_pressed();
     void _on_usar_llave_pressed();
+    void _on_cerrar_aviso_linterna_pressed();
+    void _on_visor_modal_accion_pulsada(const godot::String& contexto);
     void _on_clue_tree_item_activated();
     void _on_next_alert_pressed();
     void _on_reset_pressed();
     void _on_main_menu_pressed();
 
-    // Control del menú de pausa (Reanudar / Ir a mapa / Volver a menú principal)
+    // Control del menu de pausa (Reanudar / Ir a mapa / Volver a menu principal)
     void abrir_menu_pausa();
     void cerrar_menu_pausa();
     bool esta_en_pausa() const;

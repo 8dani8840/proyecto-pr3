@@ -3,19 +3,18 @@
 
 // ============================================================================
 // ConfigCulpable.hpp
-// INTERRUPTOR CENTRAL entre Modo Prueba (selección manual de culpable en el
-// menú principal) y Modo Final Automático (culpable oculto y sorpresivo).
+// INTERRUPTOR CENTRAL entre Modo Prueba (seleccion manual de culpable en el
+// menu principal) y Modo Final Automatico (culpable oculto y sorpresivo).
 //
-// Cuando termines de probar las pistas de Kael, Alice y Damián:
+// Cuando termines de probar las pistas de Kael, Alice y Damian:
 //   Cambia PERMITIR_SELECCION_MANUAL_CULPABLE a `false` y recompila.
-//   El selector desaparecerá del menú y el juego rotará/asignará el culpable
-//   en secreto usando Designar::DynQueue sin mostrárselo al jugador.
+//   El selector desaparecera del menu y el juego rotara/asignara el culpable
+//   en secreto usando Designar::DynQueue sin mostrarselo al jugador.
 // ============================================================================
 
 namespace ConfigCulpable {
-    // true  = Modo Prueba (muestra el selector manual en MainScene)
-    // false = Modo Automático / Final (oculta el selector; culpable sorpresivo)
-    constexpr bool PERMITIR_SELECCION_MANUAL_CULPABLE = true;
+    // Modo Final Automatico: selector manual deshabilitado; culpable sorpresa y rotativo
+    constexpr bool PERMITIR_SELECCION_MANUAL_CULPABLE = false;
 }
 
 #endif // CONFIG_CULPABLE_HPP

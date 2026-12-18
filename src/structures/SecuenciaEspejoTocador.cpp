@@ -1,7 +1,7 @@
 #include "structures/SecuenciaEspejoTocador.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 ConteoImplemento::ConteoImplemento() {
@@ -19,7 +19,7 @@ bool ConteoImplemento::operator==(const ConteoImplemento& otro) const {
 }
 
 // ============================================================================
-// Implementación de SecuenciaEspejoTocador (DynQueue + DynArray + HashTable)
+// Implementacion de SecuenciaEspejoTocador (DynQueue + DynArray + HashTable)
 // ============================================================================
 
 Designar::nat_t SecuenciaEspejoTocador::hashConteo(const ConteoImplemento& c) {

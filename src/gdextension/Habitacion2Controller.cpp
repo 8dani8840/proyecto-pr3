@@ -15,7 +15,7 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 Habitacion2Controller::Habitacion2Controller() {
     this->player_path = NodePath();
@@ -24,7 +24,7 @@ Habitacion2Controller::Habitacion2Controller() {
     this->sobre_node_path = NodePath();
     this->pergamino_node_path = NodePath();
     this->envoltorio_node_path = NodePath();
-    this->notita_node_path = NodePath();
+    this->nota_node_path = NodePath();
     this->mapa_joyas_node_path = NodePath();
     this->visor_pistas_path = NodePath();
     this->puzzle_foto_path = NodePath();
@@ -46,13 +46,13 @@ Habitacion2Controller::Habitacion2Controller() {
     this->ruta_imagen_envoltorio = String("res://assets/envoltorio.png");
     this->ruta_imagen_frase = String("res://assets/Frase.png");
     this->ruta_imagen_herencia = String("res://assets/herencia.png");
-    this->ruta_imagen_notita = String("res://assets/notita.png");
+    this->ruta_imagen_nota = String("res://assets/nota.png");
     this->ruta_imagen_mapa_joyas = String("res://assets/mapa_joyas.png");
 
     this->estaba_en_sobre = false;
     this->estaba_en_pergamino = false;
     this->estaba_en_envoltorio = false;
-    this->estaba_en_notita = false;
+    this->estaba_en_nota = false;
     this->estaba_en_mapa_joyas = false;
     this->modo_palabras_activo = String("");
     this->modo_puzzle_activo = String("");
@@ -60,6 +60,7 @@ Habitacion2Controller::Habitacion2Controller() {
     this->banner_aviso = nullptr;
     this->label_banner_aviso = nullptr;
     this->tiempo_banner_aviso = 0.0;
+    this->boton_siguiente_cache = nullptr;
 }
 
 EstadoHabitacion2& Habitacion2Controller::estado_compartido() {
@@ -79,7 +80,7 @@ void Habitacion2Controller::_bind_methods() {
     BIND_H2_PATH(sobre_node_path);
     BIND_H2_PATH(pergamino_node_path);
     BIND_H2_PATH(envoltorio_node_path);
-    BIND_H2_PATH(notita_node_path);
+    BIND_H2_PATH(nota_node_path);
     BIND_H2_PATH(mapa_joyas_node_path);
     BIND_H2_PATH(visor_pistas_path);
     BIND_H2_PATH(puzzle_foto_path);
@@ -262,9 +263,9 @@ void Habitacion2Controller::actualizar_visibilidad_objetos() const {
     }
 
     // 2. Pistas EXCLUSIVAS por culpable (cero cruces):
-    //    - Damián: sobre (puzzle foto) y pergamino (palabras carta)
+    //    - Damian: sobre (puzzle foto) y pergamino (palabras carta)
     //    - Alice:  envoltorio (palabras Frase) y pergamino (puzzle herencia)
-    //    - Kael:   notita (palabras notita) y mapa_joyas (puzzle mapa_joyas)
+    //    - Kael:   envoltorio (palabras -> nota) y pergamino (puzzle -> mapa_joyas)
     if (!this->sobre_node_path.is_empty()) {
         if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->sobre_node_path))) {
             nodo->set_visible(damian && !estado.estaFotoCompletada());
@@ -273,23 +274,28 @@ void Habitacion2Controller::actualizar_visibilidad_objetos() const {
     if (!this->pergamino_node_path.is_empty()) {
         if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->pergamino_node_path))) {
             bool visible_pergamino = (damian && !estado.estaCartaCompletada()) ||
-                                     (alice && !estado.estaHerenciaCompletada());
+                                     (alice && !estado.estaHerenciaCompletada()) ||
+                                     (kael && !estado.estaMapaJoyasCompletado());
             nodo->set_visible(visible_pergamino);
         }
     }
     if (!this->envoltorio_node_path.is_empty()) {
         if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->envoltorio_node_path))) {
-            nodo->set_visible(alice && !estado.estaFraseCompletada());
+            bool visible_envoltorio = (alice && !estado.estaFraseCompletada()) ||
+                                      (kael && !estado.estaNotaCompletada());
+            nodo->set_visible(visible_envoltorio);
         }
     }
-    if (!this->notita_node_path.is_empty()) {
-        if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->notita_node_path))) {
-            nodo->set_visible(kael && !estado.estaNotitaCompletada());
+    // Para Kael los objetos ocultos en sala son `envoltorio` y `pergamino`; `nota` y `mapa_joyas`
+    // solo se muestran al completar sus minijuegos y luego al pulsar su nombre en Pistas.
+    if (!this->nota_node_path.is_empty()) {
+        if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->nota_node_path))) {
+            nodo->set_visible(false);
         }
     }
     if (!this->mapa_joyas_node_path.is_empty()) {
         if (CanvasItem* nodo = Object::cast_to<CanvasItem>(get_node_or_null(this->mapa_joyas_node_path))) {
-            nodo->set_visible(kael && !estado.estaMapaJoyasCompletado());
+            nodo->set_visible(false);
         }
     }
 }
@@ -300,17 +306,23 @@ bool Habitacion2Controller::esta_biblioteca_completa() const {
     return estado_compartido().estaCompletaParaCulpable(culpable_std);
 }
 
-void Habitacion2Controller::actualizar_visibilidad_siguiente_habitacion() const {
-    if (this->siguiente_habitacion_button_path.is_empty()) {
-        return;
+BaseButton* Habitacion2Controller::resolver_boton_siguiente() const {
+    if (this->boton_siguiente_cache != nullptr) {
+        return this->boton_siguiente_cache;
     }
-    BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+    if (this->siguiente_habitacion_button_path.is_empty()) {
+        return nullptr;
+    }
+    return Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path));
+}
+
+void Habitacion2Controller::actualizar_visibilidad_siguiente_habitacion() {
+    BaseButton* btn = resolver_boton_siguiente();
     if (btn == nullptr) {
         return;
     }
     bool completa = esta_biblioteca_completa();
-    btn->set_visible(completa);
-    btn->set_disabled(!completa);
+    this->estilizador_boton_siguiente.actualizar_visibilidad(btn, completa);
 }
 
 void Habitacion2Controller::_ready() {
@@ -323,7 +335,7 @@ void Habitacion2Controller::_ready() {
         visor->connect("modal_imagen_pulsada", Callable(this, "_on_visor_imagen_pulsada"));
     }
 
-    // Conectamos las señales de finalización de los dos minijuegos de Damián
+    // Conectamos las señales de finalizacion de los dos minijuegos de Damian
     if (MinijuegoPuzzleFotoController* pf = resolver_puzzle_foto()) {
         pf->connect("puzzle_foto_completado", Callable(this, "_on_puzzle_foto_completado"));
     }
@@ -332,7 +344,27 @@ void Habitacion2Controller::_ready() {
     }
     if (!this->siguiente_habitacion_button_path.is_empty()) {
         if (BaseButton* btn = Object::cast_to<BaseButton>(get_node_or_null(this->siguiente_habitacion_button_path))) {
+            this->boton_siguiente_cache = btn;
+            this->estilizador_boton_siguiente.configurar_en_esquina_inferior_derecha(btn, nullptr);
             btn->connect("pressed", Callable(this, "_on_siguiente_habitacion_pressed"));
+        }
+    }
+
+    // Si cambio el culpable o se reinicio la partida, reiniciamos el estado compartido
+    // para garantizar que "siguiente habitacion" solo se habilite al completar todas las pistas.
+    static String ultimo_culpable_hab2("");
+    String culpable_actual = obtener_culpable_actual();
+    if (!ultimo_culpable_hab2.is_empty() && ultimo_culpable_hab2 != culpable_actual) {
+        estado_compartido().reiniciar();
+    }
+    ultimo_culpable_hab2 = culpable_actual;
+
+    if (GameBridge* bridge = resolver_bridge()) {
+        Dictionary info = bridge->get_room_info(2);
+        bool resuelta = bool(info.get("resolved", false));
+        if (!resuelta && !bridge->has_item(String("linterna")) &&
+            !bridge->was_power_collected(String("oportunidad_hab2"))) {
+            estado_compartido().reiniciar();
         }
     }
 
@@ -357,6 +389,8 @@ void Habitacion2Controller::_process(double delta) {
         }
     }
 
+    this->estilizador_boton_siguiente.actualizar_pulso(resolver_boton_siguiente(), delta);
+
     // No disparar interacciones del suelo si hay un modal o minijuego abierto
     VisorPistasController* visor = resolver_visor();
     MinijuegoPuzzleFotoController* pf = resolver_puzzle_foto();
@@ -370,7 +404,7 @@ void Habitacion2Controller::_process(double delta) {
     EstadoHabitacion2& estado = estado_compartido();
     GameBridge* bridge = resolver_bridge();
 
-    // ---- 1. FOCO (Linterna) — General para todos los culpables ----
+    // ---- 1. FOCO (Linterna) - General para todos los culpables ----
     if (!estado.estaFocoRecogido() &&
         esta_jugador_en_rango(this->foco_node_path, this->radio_recoger_objeto)) {
         estado.marcarFocoRecogido();
@@ -378,7 +412,7 @@ void Habitacion2Controller::_process(double delta) {
             bridge->collect_item(
                 String("linterna"),
                 String("Linterna"),
-                String("Linterna encontrada en la Habitación 2. Permite iluminar zonas oscuras.")
+                String("Linterna encontrada en la Habitacion 2. Permite iluminar zonas oscuras.")
             );
         }
         actualizar_visibilidad_objetos();
@@ -395,7 +429,7 @@ void Habitacion2Controller::_process(double delta) {
         return;
     }
 
-    // ---- 2. OPORTUNIDAD — General para todos los culpables ----
+    // ---- 2. OPORTUNIDAD - General para todos los culpables ----
     if (!estado.estaOportunidadRecogida() &&
         esta_jugador_en_rango(this->oportunidad_node_path, this->radio_recoger_objeto)) {
         estado.marcarOportunidadRecogida();
@@ -403,23 +437,23 @@ void Habitacion2Controller::_process(double delta) {
             bridge->obtain_power(
                 String("oportunidad_hab2"),
                 String("Oportunidad"),
-                String("Poder oculto hallado en la Habitación 2. Utilizable en otra habitación."),
+                String("Poder oculto hallado en la Habitacion 2. Utilizable en otra habitacion."),
                 this->ruta_imagen_oportunidad,
                 2
             );
             bridge->collect_item(
                 String("oportunidad_hab2"),
                 String("Oportunidad"),
-                String("Poder especial hallado en la Habitación 2.")
+                String("Poder especial hallado en la Habitacion 2.")
             );
         }
         actualizar_visibilidad_objetos();
         actualizar_visibilidad_siguiente_habitacion();
-        mostrar_banner_temporal(String("poder obtenido"));
+        mostrar_banner_temporal(String("poder guardado para habitacion3"));
         return;
     }
 
-    // ---- 3. Pistas según culpable activo en biblioteca ----
+    // ---- 3. Pistas segun culpable activo en biblioteca ----
     if (es_culpable_alice()) {
         // 3A-1. ENVOLTORIO oculto -> doble clic -> ordenamiento de palabras de `Frase`
         bool cerca_env = !estado.estaFraseCompletada() &&
@@ -460,45 +494,43 @@ void Habitacion2Controller::_process(double delta) {
     }
 
     if (es_culpable_kael()) {
-        // 3K-1. Notita oculta (rompecabezas de palabras -> res://assets/notita.png)
-        bool cerca_notita = !estado.estaNotitaCompletada() &&
-                            esta_jugador_en_rango(this->notita_node_path, this->radio_activar_pista);
-        if (cerca_notita && !this->estaba_en_notita) {
-            this->estaba_en_notita = true;
-            estado.marcarNotitaDescubierta();
-            if (visor != nullptr) {
-                visor->mostrar_modal_imagen_con_contexto(
-                    this->ruta_imagen_notita,
-                    String("Notita encontrada"),
-                    String("Haz doble clic sobre la notita para ordenar la frase correctamente."),
-                    String("notita_hab2")
-                );
+        // 3K-1. ENVOLTORIO oculto de Kael -> al pasar por encima abre directamente el
+        //       minijuego de ordenar palabras; al completarlo muestra `nota` y la guarda en pistas.
+        bool cerca_env_kael = !estado.estaNotaCompletada() &&
+                              esta_jugador_en_rango(this->envoltorio_node_path, this->radio_activar_pista);
+        if (cerca_env_kael && !this->estaba_en_envoltorio) {
+            this->estaba_en_envoltorio = true;
+            estado.marcarNotaDescubierta();
+            if (MinijuegoCartaPalabrasController* pc = resolver_puzzle_carta()) {
+                this->modo_palabras_activo = String("nota");
+                pc->set_frase_objetivo(String("Donde entra el interes, la palabra sale sobrando."));
+                pc->iniciar_rompecabezas();
             }
             return;
         }
-        this->estaba_en_notita = cerca_notita;
+        this->estaba_en_envoltorio = cerca_env_kael;
 
-        // 3K-2. Mapa de joyas oculto -> doble clic -> puzzle de piezas de `mapa_joyas`
-        bool cerca_mapa = !estado.estaMapaJoyasCompletado() &&
-                          esta_jugador_en_rango(this->mapa_joyas_node_path, this->radio_activar_pista);
-        if (cerca_mapa && !this->estaba_en_mapa_joyas) {
-            this->estaba_en_mapa_joyas = true;
+        // 3K-2. PERGAMINO oculto de Kael -> al pasar por encima abre directamente el
+        //       minijuego de puzzle; al armarlo muestra `mapa_joyas` y lo guarda en pistas.
+        bool cerca_perg_kael = !estado.estaMapaJoyasCompletado() &&
+                               esta_jugador_en_rango(this->pergamino_node_path, this->radio_activar_pista);
+        if (cerca_perg_kael && !this->estaba_en_pergamino) {
+            this->estaba_en_pergamino = true;
             estado.marcarMapaJoyasDescubierto();
-            if (visor != nullptr) {
-                visor->mostrar_modal_imagen_con_contexto(
+            if (MinijuegoPuzzleFotoController* pf = resolver_puzzle_foto()) {
+                this->modo_puzzle_activo = String("mapa_joyas");
+                pf->iniciar_puzzle_con_imagen(
                     this->ruta_imagen_mapa_joyas,
-                    String("Mapa de joyas encontrado"),
-                    String("Haz doble clic sobre el mapa para reconstruir las piezas."),
-                    String("mapa_joyas_kael_hab2")
+                    String("Arma el mapa de joyas intercambiando las piezas")
                 );
             }
             return;
         }
-        this->estaba_en_mapa_joyas = cerca_mapa;
+        this->estaba_en_pergamino = cerca_perg_kael;
         return;
     }
 
-    // Guardia explícita: el bloque de "sobre" (foto) y "pergamino" (carta) es EXCLUSIVO de Damián
+    // Guardia explicita: el bloque de "sobre" (foto) y "pergamino" (carta) es EXCLUSIVO de Damian
     if (!es_culpable_damian()) {
         return;
     }
@@ -542,12 +574,12 @@ void Habitacion2Controller::_process(double delta) {
 
 void Habitacion2Controller::_on_visor_imagen_pulsada(const String& contexto, bool doble_clic) {
     // Requisito exacto: abrir los minijuegos mediante DOBLE CLIC y filtrando SIEMPRE
-    // por el culpable activo para impedir cualquier cruce entre Damián, Alice y Kael.
+    // por el culpable activo para impedir cualquier cruce entre Damian, Alice y Kael.
     if (!doble_clic) {
         return;
     }
 
-    // --- DAMIÁN: único con puzzle de piezas "foto" (desde "sobre") y palabras "carta" ---
+    // --- DAMIAN: unico con puzzle de piezas "foto" (desde "sobre") y palabras "carta" ---
     if (contexto == String("sobre_hab2") && es_culpable_damian()) {
         if (VisorPistasController* visor = resolver_visor()) {
             visor->ocultar_modal();
@@ -568,7 +600,7 @@ void Habitacion2Controller::_on_visor_imagen_pulsada(const String& contexto, boo
             pc->set_frase_objetivo(String("LO QUE SE OCULTA TARDE O TEMPRANO SALE A LA LUZ."));
             pc->iniciar_rompecabezas();
         }
-    // --- ALICE: único con puzzle de piezas "herencia" (desde "pergamino") y palabras "Frase" ---
+    // --- ALICE: unico con puzzle de piezas "herencia" (desde "pergamino") y palabras "Frase" ---
     } else if (contexto == String("envoltorio_alice_hab2") && es_culpable_alice()) {
         if (VisorPistasController* visor = resolver_visor()) {
             visor->ocultar_modal();
@@ -583,21 +615,21 @@ void Habitacion2Controller::_on_visor_imagen_pulsada(const String& contexto, boo
             visor->ocultar_modal();
         }
         if (MinijuegoPuzzleFotoController* pf = resolver_puzzle_foto()) {
-            // Inicia el puzzle recortando exclusivamente herencia.png (invalida cualquier caché previa)
+            // Inicia el puzzle recortando exclusivamente herencia.png (invalida cualquier cache previa)
             this->modo_puzzle_activo = String("herencia");
             pf->iniciar_puzzle_con_imagen(
                 this->ruta_imagen_herencia,
                 String("Arma la herencia intercambiando las piezas")
             );
         }
-    // --- KAEL: único con puzzle de piezas "mapa_joyas" y palabras "notita" ---
-    } else if (contexto == String("notita_hab2") && es_culpable_kael()) {
+    // --- KAEL: unico con puzzle de piezas "mapa_joyas" y palabras "nota" ---
+    } else if (contexto == String("nota_hab2") && es_culpable_kael()) {
         if (VisorPistasController* visor = resolver_visor()) {
             visor->ocultar_modal();
         }
         if (MinijuegoCartaPalabrasController* pc = resolver_puzzle_carta()) {
-            this->modo_palabras_activo = String("notita");
-            pc->set_frase_objetivo(String("Donde entra el interés, la palabra sale sobrando."));
+            this->modo_palabras_activo = String("nota");
+            pc->set_frase_objetivo(String("Donde entra el interes, la palabra sale sobrando."));
             pc->iniciar_rompecabezas();
         }
     } else if (contexto == String("mapa_joyas_kael_hab2") && es_culpable_kael()) {
@@ -653,14 +685,14 @@ void Habitacion2Controller::_on_puzzle_foto_completado(int /*movimientos*/) {
             visor->mostrar_modal_imagen(
                 this->ruta_imagen_mapa_joyas,
                 String("Pista encontrada"),
-                String("Has armado el mapa de joyas. Guardado en Pistas como \"mapa_joyas\".")
+                String("Has armado el mapa de joyas. guardada en pistas...")
             );
         }
-        mostrar_mensaje_feedback(String("Pista encontrada: mapa_joyas."));
+        mostrar_mensaje_feedback(String("Pista mapa de joyas guardada en pistas..."));
         return;
     }
 
-    // 3. DAMIÁN -> "foto": exclusivo de Damián, sin fallthrough accidental para otros culpables
+    // 3. DAMIAN -> "foto": exclusivo de Damian, sin fallthrough accidental para otros culpables
     if (this->modo_puzzle_activo == String("foto") && es_culpable_damian()) {
         estado_compartido().marcarFotoCompletada();
         actualizar_visibilidad_objetos();
@@ -671,7 +703,7 @@ void Habitacion2Controller::_on_puzzle_foto_completado(int /*movimientos*/) {
             visor->agregar_pista_visual(
                 String("foto"),
                 this->ruta_imagen_foto,
-                String("Fotografía reconstruida: \"te espero dónde siempre .K\"")
+                String("Fotografia reconstruida: \"te espero donde siempre .K\"")
             );
             visor->mostrar_modal_imagen(
                 this->ruta_imagen_foto,
@@ -684,7 +716,8 @@ void Habitacion2Controller::_on_puzzle_foto_completado(int /*movimientos*/) {
 }
 
 void Habitacion2Controller::_on_carta_completada(const String& frase) {
-    if (this->modo_palabras_activo == String("frase")) {
+    // Filtrado estricto por culpable activo: cero mezclas entre Alice, Kael y Damian
+    if (this->modo_palabras_activo == String("frase") && es_culpable_alice()) {
         estado_compartido().marcarFraseCompletada();
         actualizar_visibilidad_objetos();
         actualizar_visibilidad_siguiente_habitacion();
@@ -701,50 +734,52 @@ void Habitacion2Controller::_on_carta_completada(const String& frase) {
                 frase
             );
         }
-        mostrar_banner_temporal(String("¡Pista guardada: Frase!"));
+        mostrar_banner_temporal(String("Pista guardada: Frase"));
         return;
     }
 
-    if (this->modo_palabras_activo == String("notita")) {
-        estado_compartido().marcarNotitaCompletada();
+    if (this->modo_palabras_activo == String("nota") && es_culpable_kael()) {
+        estado_compartido().marcarNotaCompletada();
         actualizar_visibilidad_objetos();
         actualizar_visibilidad_siguiente_habitacion();
 
-        // Al resolverla en el orden correcto: muestra `notita` en grande y guarda en Pistas (AVLTree)
+        // Al resolverla en el orden correcto: muestra `nota` en grande y guarda en Pistas (AVLTree)
         if (VisorPistasController* visor = resolver_visor()) {
             visor->agregar_pista_visual(
-                String("notita"),
-                this->ruta_imagen_notita,
+                String("nota"),
+                this->ruta_imagen_nota,
                 frase
             );
             visor->mostrar_modal_imagen(
-                this->ruta_imagen_notita,
+                this->ruta_imagen_nota,
                 String("Pista encontrada"),
-                frase
+                frase + String(" guardada en pistas...")
             );
         }
-        mostrar_banner_temporal(String("¡Pista guardada: notita!"));
+        mostrar_banner_temporal(String("nota guardada en pistas..."));
         return;
     }
 
-    estado_compartido().marcarCartaCompletada();
-    actualizar_visibilidad_objetos();
-    actualizar_visibilidad_siguiente_habitacion();
+    if (this->modo_palabras_activo == String("carta") && es_culpable_damian()) {
+        estado_compartido().marcarCartaCompletada();
+        actualizar_visibilidad_objetos();
+        actualizar_visibilidad_siguiente_habitacion();
 
-    // Guardamos la pista en el AVLTree de Pistas y mostramos aviso de nueva pista encontrada
-    if (VisorPistasController* visor = resolver_visor()) {
-        visor->agregar_pista_visual(
-            String("carta"),
-            this->ruta_imagen_carta,
-            frase
-        );
-        visor->mostrar_modal_imagen(
-            this->ruta_imagen_carta,
-            String("Encontraste otra pista"),
-            frase
-        );
+        // Guardamos la pista en el AVLTree de Pistas y mostramos aviso de nueva pista encontrada
+        if (VisorPistasController* visor = resolver_visor()) {
+            visor->agregar_pista_visual(
+                String("carta"),
+                this->ruta_imagen_carta,
+                frase
+            );
+            visor->mostrar_modal_imagen(
+                this->ruta_imagen_carta,
+                String("Encontraste otra pista"),
+                frase
+            );
+        }
+        mostrar_banner_temporal(String("Encontraste otra pista"));
     }
-    mostrar_banner_temporal(String("¡Encontraste otra pista!"));
 }
 
 void Habitacion2Controller::_on_siguiente_habitacion_pressed() {
@@ -781,8 +816,8 @@ NodePath Habitacion2Controller::get_pergamino_node_path() const { return this->p
 void Habitacion2Controller::set_envoltorio_node_path(const NodePath& path) { this->envoltorio_node_path = path; }
 NodePath Habitacion2Controller::get_envoltorio_node_path() const { return this->envoltorio_node_path; }
 
-void Habitacion2Controller::set_notita_node_path(const NodePath& path) { this->notita_node_path = path; }
-NodePath Habitacion2Controller::get_notita_node_path() const { return this->notita_node_path; }
+void Habitacion2Controller::set_nota_node_path(const NodePath& path) { this->nota_node_path = path; }
+NodePath Habitacion2Controller::get_nota_node_path() const { return this->nota_node_path; }
 
 void Habitacion2Controller::set_mapa_joyas_node_path(const NodePath& path) { this->mapa_joyas_node_path = path; }
 NodePath Habitacion2Controller::get_mapa_joyas_node_path() const { return this->mapa_joyas_node_path; }

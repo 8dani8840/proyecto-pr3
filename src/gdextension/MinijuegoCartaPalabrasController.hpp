@@ -4,15 +4,15 @@
 // ============================================================================
 // MinijuegoCartaPalabrasController.hpp
 // Controlador GDExtension (C++17, Godot 4.7) del rompecabezas de palabras
-// basado en "res://assets/carta.png" en habitacion2 (exclusivo de Damián).
+// basado en "res://assets/carta.png" en habitacion2 (exclusivo de Damian).
 //
 // Funcionamiento:
 //   - Toma la frase original de carta.png:
 //       "LO QUE SE OCULTA TARDE O TEMPRANO SALE A LA LUZ."
 //   - La desordena en RompecabezasPalabras (DynArray + DLList de DeSiGNAR).
-//   - El jugador pulsa las palabras del banco para armar la oración en orden;
+//   - El jugador pulsa las palabras del banco para armar la oracion en orden;
 //     puede pulsar una palabra ya colocada para devolverla al banco o reiniciar.
-//   - Cuando la oración coincide exactamente con carta.png, emite
+//   - Cuando la oracion coincide exactamente con carta.png, emite
 //     `carta_completada(frase_original)`.
 // ============================================================================
 

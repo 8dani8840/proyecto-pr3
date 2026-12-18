@@ -32,7 +32,18 @@ qrc_*.cpp
 *.user.*
 .vs/
 
-# OS specific
+# OS specific and temp files
 .DS_Store
 Thumbs.db
+desktop.ini
+*.log
+*.bak
+*.tmp
+*.orig
+*.swp
+
+# Godot cache and extra build dirs
 godot_project/.godot/
+**/.godot/
+build-*/
+cmake-build-*/

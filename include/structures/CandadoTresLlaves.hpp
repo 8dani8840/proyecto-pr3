@@ -3,7 +3,7 @@
 
 // ============================================================================
 // CandadoTresLlaves.hpp
-// Motor lógico 100% C++17 + DeSiGNAR para el minijuego del candado giratorio
+// Motor logico 100% C++17 + DeSiGNAR para el minijuego del candado giratorio
 // del cofre de Kael en habitacion4 (inspirado en `res://assets/candado.png`).
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
@@ -15,24 +15,26 @@
 //
 // Regla de victoria:
 //   - El jugador gira cada uno de los 3 discos (arriba/abajo) hasta alinear
-//     el símbolo LLAVE en la línea central de las 3 ruedas simultáneamente.
+//     el simbolo LLAVE en la linea central de las 3 ruedas simultaneamente.
 // ============================================================================
 
 #include <array.hpp>
 #include <stack.hpp>
 #include <string>
 
+// Simbolos de cada rueda del candado (sin joya/colgante):
+// LLAVE (objetivo a alinear) + secuencia visual ARANA, PERFUME, CALABERA, PERGAMINO.
 enum class SimboloCandado {
     LLAVE = 0,
-    COLGANTE = 1,
+    ARANA = 1,
     PERFUME = 2,
-    CALAVERA = 3,
-    ARANA = 4
+    CALABERA = 3,
+    PERGAMINO = 4
 };
 
 struct DiscoCandado {
     int indiceDisco;
-    int posicionActual; // Índice actual en `simbolos` (0..4)
+    int posicionActual; // Indice actual en `simbolos` (0..4)
     Designar::DynArray<SimboloCandado> simbolos;
 
     DiscoCandado();

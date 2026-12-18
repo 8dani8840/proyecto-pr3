@@ -2,18 +2,18 @@
 #include <iostream>
 
 // ============================================================
-// PilaEventos — Implementación con DeSiGNAR::DynStack
+// PilaEventos - Implementacion con DeSiGNAR::DynStack
 // ============================================================
 
 void PilaEventos::push(const Evento& evento) {
     if (static_cast<int>(pila.size()) >= CAPACIDAD_MAX) {
-        // En caso de alcanzar CAPACIDAD_MAX, descartamos el más antiguo (fondo)
-        // Para preservar los elementos más recientes en orden LIFO:
+        // En caso de alcanzar CAPACIDAD_MAX, descartamos el mas antiguo (fondo)
+        // Para preservar los elementos mas recientes en orden LIFO:
         Designar::DynArray<Evento> temp;
         while (!pila.is_empty()) {
             temp.append(pila.pop());
         }
-        // temp[0] es el tope más reciente, temp[size - 1] es el fondo (más antiguo)
+        // temp[0] es el tope mas reciente, temp[size - 1] es el fondo (mas antiguo)
         for (int i = static_cast<int>(temp.size()) - 2; i >= 0; --i) {
             pila.push(temp[static_cast<Designar::nat_t>(i)]);
         }
@@ -61,7 +61,7 @@ Designar::DynArray<Evento> PilaEventos::obtenerTodos() const {
 }
 
 void PilaEventos::mostrarHistorial() const {
-    std::cout << "\n=== HISTORIAL DE ACCIONES (Pila LIFO — DeSiGNAR) ===\n";
+    std::cout << "\n=== HISTORIAL DE ACCIONES (Pila LIFO - DeSiGNAR) ===\n";
     if (estaVacia()) {
         std::cout << "  (Sin acciones registradas)\n";
         return;

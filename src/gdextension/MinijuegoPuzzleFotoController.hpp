@@ -5,16 +5,16 @@
 // MinijuegoPuzzleFotoController.hpp
 // Controlador GDExtension (C++17, Godot 4.7) del minijuego de puzzle de piezas
 // en biblioteca (habitacion2), reutilizable sin cruces por culpable:
-//   - Damián -> "res://assets/foto.png"
+//   - Damian -> "res://assets/foto.png"
 //   - Alice  -> "res://assets/herencia.png"
 //   - Kael   -> "res://assets/mapa_joyas.png"
 //
 // Funcionamiento:
-//   - Carga la imagen completa configurada y la divide dinámicamente en
+//   - Carga la imagen completa configurada y la divide dinamicamente en
 //     filas x columnas recortes AtlasTexture guardados en Designar::DynArray.
 //   - Rastrea `ruta_imagen_recortada`, `filas_recortadas` y `columnas_recortadas`
 //     para invalidar y volver a recortar las piezas siempre que cambie la imagen
-//     (evitando que quede en caché `foto.png` al abrir `herencia.png` o `mapa_joyas.png`).
+//     (evitando que quede en cache `foto.png` al abrir `herencia.png` o `mapa_joyas.png`).
 //   - Respaldado por PuzzlePiezasFoto (DynArray + DynStack de DeSiGNAR).
 //   - El jugador selecciona dos ranuras para intercambiarlas hasta armar la imagen.
 //   - Al completarla, emite `puzzle_foto_completado(movimientos)`.
@@ -41,7 +41,7 @@ private:
     godot::String ruta_imagen_foto;
     godot::String titulo_puzzle;
 
-    // Caché de recorte: evita reutilizar piezas de una imagen anterior (ej. foto.png)
+    // Cache de recorte: evita reutilizar piezas de una imagen anterior (ej. foto.png)
     godot::String ruta_imagen_recortada;
     int filas_recortadas;
     int columnas_recortadas;

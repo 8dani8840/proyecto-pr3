@@ -1,8 +1,8 @@
 #ifndef TYPEWRITER_CONTROLLER_HPP
 #define TYPEWRITER_CONTROLLER_HPP
 
-// TypewriterController.hpp — Controlador nativo en C++17 para pantallas
-// con efecto máquina de escribir ("Info de los sospechosos" y "Comienzo").
+// TypewriterController.hpp - Controlador nativo en C++17 para pantallas
+// con efecto maquina de escribir ("Info de los sospechosos" y "Comienzo").
 // Obtiene los textos directamente desde GameBridge (motor C++ / DeSiGNAR).
 #include <godot_cpp/classes/control.hpp>
 #include <godot_cpp/classes/label.hpp>
@@ -32,7 +32,7 @@ private:
     float auto_advance_delay;
     bool auto_advance;
 
-    // Estado interno del efecto máquina de escribir
+    // Estado interno del efecto maquina de escribir
     int total_chars;
     float elapsed_chars;
     float post_finish_timer;

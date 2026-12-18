@@ -1,7 +1,9 @@
 #include "structures/GestorCasoRotativo.hpp"
+#include <chrono>
+#include <random>
 
 // ============================================================================
-// Implementación de PistaCaso con asignaciones explícitas en el cuerpo
+// Implementacion de PistaCaso con asignaciones explicitas en el cuerpo
 // ============================================================================
 
 PistaCaso::PistaCaso() {
@@ -31,29 +33,84 @@ PistaCaso::PistaCaso(const std::string& clave,
 }
 
 // ============================================================================
-// Implementación de GestorCasoRotativo (DynQueue + AVLTree + DynArray DeSiGNAR)
+// Implementacion de GestorCasoRotativo (DynQueue + AVLTree + DynArray DeSiGNAR)
 // ============================================================================
 
 GestorCasoRotativo::GestorCasoRotativo() {
     this->colaRotacionCulpables.clear();
+    this->sospechososOficiales.clear();
     this->arbolPistasCaso.clear();
-    this->culpableActualId = "kael";
+    this->culpableActualId = "";
+    this->ultimoCulpableId = "";
+    this->estadoRng = 0u;
     inicializar();
+}
+
+unsigned int GestorCasoRotativo::siguienteNumeroAleatorio(unsigned int semillaExtra) {
+    // Combinamos entropia del sistema (reloj de alta resolucion + random_device) con LCG
+    unsigned int reloj = static_cast<unsigned int>(
+        std::chrono::steady_clock::now().time_since_epoch().count() & 0xFFFFFFFFu
+    );
+    unsigned int entropia = 0u;
+    try {
+        std::random_device rd;
+        entropia = rd();
+    } catch (...) {
+        entropia = reloj ^ 0x9E3779B9u;
+    }
+
+    this->estadoRng = (1664525u * (this->estadoRng ^ reloj ^ entropia ^ semillaExtra)) + 1013904223u;
+    return this->estadoRng;
+}
+
+void GestorCasoRotativo::recargarColaBarajada(unsigned int semillaExtra) {
+    this->colaRotacionCulpables.clear();
+
+    // Copiamos los 3 sospechosos oficiales a un DynArray temporal para barajar con Fisher-Yates
+    Designar::DynArray<std::string> baraja;
+    for (Designar::nat_t i = 0; i < this->sospechososOficiales.size(); ++i) {
+        baraja.append(this->sospechososOficiales[i]);
+    }
+
+    if (baraja.size() > 1) {
+        for (Designar::nat_t i = baraja.size() - 1; i > 0; --i) {
+            unsigned int r = siguienteNumeroAleatorio(semillaExtra + static_cast<unsigned int>(i));
+            Designar::nat_t j = static_cast<Designar::nat_t>(r % (i + 1));
+            if (j != i) {
+                std::string tmp = baraja[i];
+                baraja[i] = baraja[j];
+                baraja[j] = tmp;
+            }
+        }
+
+        // Evitamos repetir al mismo culpable en partidas consecutivas si el frente coincide
+        if (!this->ultimoCulpableId.empty() && baraja[0] == this->ultimoCulpableId) {
+            unsigned int r = siguienteNumeroAleatorio(semillaExtra + 73u);
+            Designar::nat_t idxCambio = 1 + static_cast<Designar::nat_t>(r % (baraja.size() - 1));
+            std::string tmp = baraja[0];
+            baraja[0] = baraja[idxCambio];
+            baraja[idxCambio] = tmp;
+        }
+    }
+
+    // Encolamos el nuevo orden sorpresa en Designar::DynQueue
+    for (Designar::nat_t i = 0; i < baraja.size(); ++i) {
+        this->colaRotacionCulpables.put(baraja[i]);
+    }
 }
 
 void GestorCasoRotativo::inicializar() {
     this->colaRotacionCulpables.clear();
+    this->sospechososOficiales.clear();
     this->arbolPistasCaso.clear();
 
-    // Cargamos la cola circular FIFO con los 3 únicos sospechosos del caso.
-    // Iniciamos la rotación con "damian" para que en la primera partida sus pistas
-    // exclusivas en habitacion2 (sobre/foto y pergamino/carta) estén activas de inmediato,
-    // rotando luego a "kael" -> "alice" -> "damian" en partidas sucesivas.
-    this->colaRotacionCulpables.put("damian");
-    this->colaRotacionCulpables.put("kael");
-    this->colaRotacionCulpables.put("alice");
+    // Registramos los 3 sospechosos oficiales en Designar::DynArray
+    this->sospechososOficiales.append("damian");
+    this->sospechososOficiales.append("alice");
+    this->sospechososOficiales.append("kael");
 
-    // Seleccionamos el primer culpable rotando una posición
+    // Generamos un lote inicial barajado sin orden fijo y seleccionamos el culpable sorpresa
+    recargarColaBarajada(17u);
     rotarCulpable();
 
     // Poblamos las pistas generales de habitacion1 y la estructura modular para hab 2..5
@@ -62,13 +119,13 @@ void GestorCasoRotativo::inicializar() {
 
 void GestorCasoRotativo::inicializarPistasBase() {
     // ------------------------------------------------------------------------
-    // Habitación 1: ÚNICAMENTE pistas GENERALES (base común de la investigación)
+    // Habitacion 1: UNICAMENTE pistas GENERALES (base comun de la investigacion)
     // ------------------------------------------------------------------------
     registrarPistaGeneral(
         "hab1_copa_anillo",
         1,
         "Copa y anillo brillante",
-        "Eleanor bebió de esta copa antes de caer. Dejaron un anillo junto a ella.",
+        "Eleanor bebio de esta copa antes de caer. Dejaron un anillo junto a ella.",
         "res://assets/pista1.png"
     );
 
@@ -81,15 +138,15 @@ void GestorCasoRotativo::inicializarPistasBase() {
     );
 
     // ------------------------------------------------------------------------
-    // Habitación 2 (ejemplo modular listo para ampliar por habitación/culpable):
+    // Habitacion 2 (ejemplo modular listo para ampliar por habitacion/culpable):
     //   - Pista general de la sala
-    //   - Pistas específicas que solo aparecen según quién sea el culpable activo
+    //   - Pistas especificas que solo aparecen segun quien sea el culpable activo
     // ------------------------------------------------------------------------
     registrarPistaGeneral(
-        "hab2_registro_chimenea",
+        "hab2_registro_biblioteca",
         2,
-        "Cenizas en la chimenea",
-        "Restos de papel quemado recientemente en el salón de la chimenea.",
+        "Cenizas en la biblioteca",
+        "Restos de papel quemado recientemente en habitacion biblioteca.",
         ""
     );
 
@@ -97,7 +154,7 @@ void GestorCasoRotativo::inicializarPistasBase() {
         "hab2_kael_ganzua",
         2,
         "kael",
-        "Marcas de ganzúa en la cerradura",
+        "Marcas de ganzua en la cerradura",
         "Solo alguien que conoce cada mecanismo y cerradura de la casa pudo manipularla sin ruido.",
         ""
     );
@@ -106,8 +163,8 @@ void GestorCasoRotativo::inicializarPistasBase() {
         "hab2_alice_marcapaginas",
         2,
         "alice",
-        "Marcapáginas de la biblioteca",
-        "Un marcapáginas olvidado cerca de la puerta contradice que no saliera de la biblioteca.",
+        "Marcapaginas de la biblioteca",
+        "Un marcapaginas olvidado cerca de la puerta contradice que no saliera de la biblioteca.",
         ""
     );
 
@@ -116,33 +173,40 @@ void GestorCasoRotativo::inicializarPistasBase() {
         2,
         "damian",
         "Nota tensa sobre el compromiso",
-        "Una carta sin enviar dirigida a Eleanor revela una fuerte discusión horas antes del crimen.",
+        "Una carta sin enviar dirigida a Eleanor revela una fuerte discusion horas antes del crimen.",
         ""
     );
 }
 
 std::string GestorCasoRotativo::rotarCulpable() {
-    if (this->colaRotacionCulpables.is_empty()) {
-        this->culpableActualId = "damian";
-        return this->culpableActualId;
-    }
-
-    // Sacamos el frente de la cola FIFO de DeSiGNAR y lo reinsertamos al final
-    std::string siguiente = this->colaRotacionCulpables.get();
-    this->colaRotacionCulpables.put(siguiente);
-    this->culpableActualId = siguiente;
-    return this->culpableActualId;
+    return seleccionarCulpableAleatorio(0u);
 }
 
 std::string GestorCasoRotativo::seleccionarCulpableAleatorio(unsigned int semilla) {
-    // Rotamos la cola FIFO de DeSiGNAR entre 1 y 3 pasos según la semilla del reloj
-    // para asignar un culpable sorpresivo en modo automático.
-    unsigned int pasos = 1u + (semilla % 3u);
-    std::string elegido = this->culpableActualId;
-    for (unsigned int i = 0; i < pasos; ++i) {
-        elegido = rotarCulpable();
+    // Cuando la cola sorpresa se vacia, generamos un nuevo lote barajado en DynQueue
+    // evitando que el primer elemento repita al ultimo culpable jugado.
+    if (this->colaRotacionCulpables.is_empty()) {
+        recargarColaBarajada(semilla);
     }
-    return elegido;
+
+    if (this->colaRotacionCulpables.is_empty()) {
+        this->culpableActualId = "damian";
+        this->ultimoCulpableId = this->culpableActualId;
+        return this->culpableActualId;
+    }
+
+    std::string elegido = this->colaRotacionCulpables.get();
+    if (!this->ultimoCulpableId.empty() && elegido == this->ultimoCulpableId &&
+        !this->colaRotacionCulpables.is_empty()) {
+        // Si por algun ajuste previo coincidia, intercambiamos con el siguiente en cola
+        std::string alternativo = this->colaRotacionCulpables.get();
+        this->colaRotacionCulpables.put(elegido);
+        elegido = alternativo;
+    }
+
+    this->culpableActualId = elegido;
+    this->ultimoCulpableId = elegido;
+    return this->culpableActualId;
 }
 
 bool GestorCasoRotativo::establecerCulpable(const std::string& idCulpable) {
@@ -150,6 +214,7 @@ bool GestorCasoRotativo::establecerCulpable(const std::string& idCulpable) {
         return false;
     }
     this->culpableActualId = idCulpable;
+    this->ultimoCulpableId = idCulpable;
     return true;
 }
 
@@ -182,7 +247,7 @@ bool GestorCasoRotativo::registrarPistaPorCulpable(const std::string& claveUnica
                                                    const std::string& nombre,
                                                    const std::string& descripcion,
                                                    const std::string& rutaImagen) {
-    // En habitacion1 solo se admiten pistas generales según las reglas del diseño
+    // En habitacion1 solo se admiten pistas generales segun las reglas del diseño
     if (claveUnica.empty() || habitacionId <= 1 || culpableId.empty()) {
         return false;
     }
@@ -200,7 +265,7 @@ bool GestorCasoRotativo::registrarPistaPorCulpable(const std::string& claveUnica
 Designar::DynArray<PistaCaso> GestorCasoRotativo::obtenerPistasActivasParaHabitacion(int habitacionId) const {
     Designar::DynArray<PistaCaso> activas;
 
-    // Recorrido in-order del AVLTree de DeSiGNAR filtrando por habitación y culpable activo
+    // Recorrido in-order del AVLTree de DeSiGNAR filtrando por habitacion y culpable activo
     for (Designar::AVLTree<PistaCaso, CmpPistaCaso>::InorderIterator it(this->arbolPistasCaso);
          it.has_current();
          it.next()) {

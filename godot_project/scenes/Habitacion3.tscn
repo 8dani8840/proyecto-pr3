@@ -1,90 +1,90 @@
 [gd_scene format=3 uid="uid://dffv6hw2apijj"]
 
-[ext_resource type="Texture2D" uid="uid://bxq4qlf3m75ly" path="res://assets/habitacion3.png" id="1_hab3"]
+[ext_resource type="Texture2D" uid="uid://b8mvy1d23060i" path="res://assets/habitacion3.png" id="1_hab3"]
 [ext_resource type="Texture2D" uid="uid://bme8a64ycbcl7" path="res://assets/detective caminando.png" id="2_detective"]
 [ext_resource type="Texture2D" uid="uid://c6r6g520tric4" path="res://assets/aviso.png" id="3_aviso"]
 [ext_resource type="Texture2D" uid="uid://o1owqgo3htc6" path="res://assets/reloj.png" id="4_pista"]
 [ext_resource type="Texture2D" uid="uid://dhtofrqbrqd1d" path="res://assets/mounstruo.png" id="5_mounstruo"]
 [ext_resource type="Texture2D" uid="uid://1iheevab3vp8" path="res://assets/cinta.png" id="6_cinta"]
-[ext_resource type="Texture2D" path="res://assets/Guante.png" id="7_guante"]
-[ext_resource type="Texture2D" path="res://assets/llave.png" id="8_llave"]
-[ext_resource type="Texture2D" path="res://assets/perfume.png" id="9_perfume"]
-[ext_resource type="Texture2D" path="res://assets/huellas.png" id="10_huellas"]
+[ext_resource type="Texture2D" uid="uid://dqk1x3h0oqui6" path="res://assets/Guante.png" id="7_guante"]
+[ext_resource type="Texture2D" uid="uid://btibbv7rq1ovp" path="res://assets/llave.png" id="8_llave"]
+[ext_resource type="Texture2D" uid="uid://b6it2nyrlaqa5" path="res://assets/perfume.png" id="9_perfume"]
+[ext_resource type="Texture2D" uid="uid://v7ecxl2tjjo1" path="res://assets/huellas.png" id="10_huellas"]
 
 [sub_resource type="RectangleShape2D" id="Wall_borde_superior"]
-size = Vector2(1280, 92)
+size = Vector2(1280, 88)
 
 [sub_resource type="RectangleShape2D" id="Wall_borde_inferior"]
-size = Vector2(1280, 18)
+size = Vector2(1280, 24)
 
 [sub_resource type="RectangleShape2D" id="Wall_borde_izquierdo"]
-size = Vector2(32, 720)
+size = Vector2(40, 720)
 
 [sub_resource type="RectangleShape2D" id="Wall_borde_derecho"]
-size = Vector2(32, 720)
+size = Vector2(40, 720)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_horiz"]
-size = Vector2(510, 92)
+size = Vector2(528, 96)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_pata_izq"]
-size = Vector2(128, 100)
+size = Vector2(125, 119)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_izq_pata_der"]
-size = Vector2(92, 100)
+size = Vector2(102, 112)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_med_izq_horiz"]
-size = Vector2(174, 66)
+size = Vector2(172, 69)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_med_izq_vert"]
-size = Vector2(60, 68)
+size = Vector2(70, 78)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_centro_horiz"]
-size = Vector2(220, 92)
+size = Vector2(228, 102)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_centro_pata"]
-size = Vector2(92, 100)
+size = Vector2(99, 115)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_der_horiz"]
-size = Vector2(224, 92)
+size = Vector2(228, 95)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_sup_der_pata"]
-size = Vector2(112, 100)
+size = Vector2(105, 110)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_med_der_horiz"]
-size = Vector2(190, 84)
+size = Vector2(182, 85)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_med_der_vert"]
-size = Vector2(54, 50)
+size = Vector2(64, 60)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_sup_a"]
-size = Vector2(190, 84)
+size = Vector2(202, 100)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_vert"]
-size = Vector2(54, 70)
+size = Vector2(64, 80)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_sup_b"]
-size = Vector2(260, 84)
+size = Vector2(270, 95)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_izq_base"]
-size = Vector2(510, 88)
+size = Vector2(520, 112)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_sup"]
-size = Vector2(510, 84)
+size = Vector2(526, 101)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_vert"]
-size = Vector2(48, 70)
+size = Vector2(61, 80)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_base_a"]
-size = Vector2(286, 88)
+size = Vector2(296, 104)
 
 [sub_resource type="RectangleShape2D" id="Wall_muro_inf_der_base_b"]
-size = Vector2(160, 88)
+size = Vector2(177, 102)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player_body"]
-size = Vector2(24, 22)
+size = Vector2(18, 16)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player_sensor"]
-radius = 52.0
+radius = 23.537205
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_monster_body"]
 radius = 12.0
@@ -104,6 +104,25 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next_btn"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.05, 0.06, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.46, 0.22, 0.2, 0.96)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
 
 [node name="Habitacion3" type="Node2D" unique_id=1817933528]
 
@@ -135,47 +154,46 @@ puzzle_instantanea_path = NodePath("../HUDLayer/MinijuegoPuzzleInstantanea")
 minijuego_memory_path = NodePath("../HUDLayer/MinijuegoMemory")
 feedback_label_path = NodePath("../HUDLayer/HUD/BottomMargin/FeedbackPanel/VBox/AlertLabel")
 game_bridge_path = NodePath("../GameBridge")
-siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/SiguienteBtn")
+siguiente_habitacion_button_path = NodePath("../HUDLayer/HUD/SiguienteBtn")
 contenedor_estrellas_path = NodePath("../HUDLayer/HUD/TopBarMargin/TopBar/HBox/EstrellasBox")
-ruta_siguiente_escena = "res://scenes/Habitacion4.tscn"
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1687808816]
 position = Vector2(640, 360)
-scale = Vector2(0.478505, 0.478723)
+scale = Vector2(0.477969, 0.478723)
 texture = ExtResource("1_hab3")
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=1687808900]
 
 [node name="borde_superior" type="CollisionShape2D" parent="Walls" unique_id=539999269]
-position = Vector2(640, 46)
+position = Vector2(640, 44)
 shape = SubResource("Wall_borde_superior")
 
 [node name="borde_inferior" type="CollisionShape2D" parent="Walls" unique_id=145780167]
-position = Vector2(640, 711)
+position = Vector2(640, 708)
 shape = SubResource("Wall_borde_inferior")
 
 [node name="borde_izquierdo" type="CollisionShape2D" parent="Walls" unique_id=1456016470]
-position = Vector2(16, 360)
+position = Vector2(20, 360)
 shape = SubResource("Wall_borde_izquierdo")
 
 [node name="borde_derecho" type="CollisionShape2D" parent="Walls" unique_id=38554046]
-position = Vector2(1264, 360)
+position = Vector2(1260, 360)
 shape = SubResource("Wall_borde_derecho")
 
 [node name="muro_sup_izq_horiz" type="CollisionShape2D" parent="Walls" unique_id=776431536]
-position = Vector2(351, 184)
+position = Vector2(352, 175)
 shape = SubResource("Wall_muro_sup_izq_horiz")
 
 [node name="muro_sup_izq_pata_izq" type="CollisionShape2D" parent="Walls" unique_id=1314347895]
-position = Vector2(160, 280)
+position = Vector2(151.5, 279.5)
 shape = SubResource("Wall_muro_sup_izq_pata_izq")
 
 [node name="muro_sup_izq_pata_der" type="CollisionShape2D" parent="Walls" unique_id=172454617]
-position = Vector2(560, 280)
+position = Vector2(566, 281)
 shape = SubResource("Wall_muro_sup_izq_pata_der")
 
 [node name="muro_med_izq_horiz" type="CollisionShape2D" parent="Walls" unique_id=1671805291]
-position = Vector2(359, 299)
+position = Vector2(363, 302.5)
 shape = SubResource("Wall_muro_med_izq_horiz")
 
 [node name="muro_med_izq_vert" type="CollisionShape2D" parent="Walls" unique_id=1915373976]
@@ -183,23 +201,23 @@ position = Vector2(416, 366)
 shape = SubResource("Wall_muro_med_izq_vert")
 
 [node name="muro_sup_centro_horiz" type="CollisionShape2D" parent="Walls" unique_id=1003486268]
-position = Vector2(784, 184)
+position = Vector2(786, 180)
 shape = SubResource("Wall_muro_sup_centro_horiz")
 
 [node name="muro_sup_centro_pata" type="CollisionShape2D" parent="Walls" unique_id=677568984]
-position = Vector2(720, 280)
+position = Vector2(721.5, 279.5)
 shape = SubResource("Wall_muro_sup_centro_pata")
 
 [node name="muro_sup_der_horiz" type="CollisionShape2D" parent="Walls" unique_id=1543076761]
-position = Vector2(1072, 184)
+position = Vector2(1075, 172.5)
 shape = SubResource("Wall_muro_sup_der_horiz")
 
 [node name="muro_sup_der_pata" type="CollisionShape2D" parent="Walls" unique_id=1081091193]
-position = Vector2(1128, 280)
+position = Vector2(1136.5, 280)
 shape = SubResource("Wall_muro_sup_der_pata")
 
 [node name="muro_med_der_horiz" type="CollisionShape2D" parent="Walls" unique_id=1949767604]
-position = Vector2(927, 308)
+position = Vector2(925, 312.5)
 shape = SubResource("Wall_muro_med_der_horiz")
 
 [node name="muro_med_der_vert" type="CollisionShape2D" parent="Walls" unique_id=992240835]
@@ -207,7 +225,7 @@ position = Vector2(933, 375)
 shape = SubResource("Wall_muro_med_der_vert")
 
 [node name="muro_inf_izq_sup_a" type="CollisionShape2D" parent="Walls" unique_id=495725953]
-position = Vector2(191, 436)
+position = Vector2(190, 433)
 shape = SubResource("Wall_muro_inf_izq_sup_a")
 
 [node name="muro_inf_izq_vert" type="CollisionShape2D" parent="Walls" unique_id=1874582780]
@@ -215,7 +233,7 @@ position = Vector2(123, 513)
 shape = SubResource("Wall_muro_inf_izq_vert")
 
 [node name="muro_inf_izq_sup_b" type="CollisionShape2D" parent="Walls" unique_id=1724617761]
-position = Vector2(476, 436)
+position = Vector2(476, 435.5)
 shape = SubResource("Wall_muro_inf_izq_sup_b")
 
 [node name="muro_inf_izq_base" type="CollisionShape2D" parent="Walls" unique_id=642842352]
@@ -223,19 +241,19 @@ position = Vector2(351, 592)
 shape = SubResource("Wall_muro_inf_izq_base")
 
 [node name="muro_inf_der_sup" type="CollisionShape2D" parent="Walls" unique_id=1632809814]
-position = Vector2(929, 436)
+position = Vector2(932, 436.5)
 shape = SubResource("Wall_muro_inf_der_sup")
 
 [node name="muro_inf_der_vert" type="CollisionShape2D" parent="Walls" unique_id=627912441]
-position = Vector2(1160, 513)
+position = Vector2(1161.5, 513)
 shape = SubResource("Wall_muro_inf_der_vert")
 
 [node name="muro_inf_der_base_a" type="CollisionShape2D" parent="Walls" unique_id=67644197]
-position = Vector2(817, 592)
+position = Vector2(817, 589)
 shape = SubResource("Wall_muro_inf_der_base_a")
 
 [node name="muro_inf_der_base_b" type="CollisionShape2D" parent="Walls" unique_id=251816078]
-position = Vector2(1104, 592)
+position = Vector2(1107.5, 590)
 shape = SubResource("Wall_muro_inf_der_base_b")
 
 [node name="AvisoOculto" type="Sprite2D" parent="." unique_id=1883169744]
@@ -254,21 +272,21 @@ texture = ExtResource("4_pista")
 [node name="RelojOculto" type="Sprite2D" parent="." unique_id=1188924060]
 visible = false
 modulate = Color(1, 0.95, 1, 0.95)
-position = Vector2(1216, 114)
+position = Vector2(1216, 110)
 scale = Vector2(0.032, 0.032)
 texture = ExtResource("4_pista")
 
 [node name="GuanteOculto" type="Sprite2D" parent="." unique_id=1188924061]
 visible = false
 modulate = Color(1, 0.95, 1, 0.95)
-position = Vector2(928, 114)
+position = Vector2(928, 110)
 scale = Vector2(0.032, 0.032)
 texture = ExtResource("7_guante")
 
 [node name="LlaveOculta" type="Sprite2D" parent="." unique_id=1188924062]
 visible = false
 modulate = Color(1, 0.95, 1, 0.95)
-position = Vector2(316, 114)
+position = Vector2(316, 110)
 scale = Vector2(0.032, 0.032)
 texture = ExtResource("8_llave")
 
@@ -298,15 +316,16 @@ game_bridge_path = NodePath("../GameBridge")
 interaction_area_path = NodePath("InteractionArea")
 sprite_path = NodePath("Sprite2D")
 position = Vector2(64, 668)
+collision_layer = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=1460218799]
 texture_filter = 3
-position = Vector2(0, -14)
-scale = Vector2(0.075, 0.075)
+position = Vector2(0, -16)
+scale = Vector2(0.06361607, 0.053173274)
 texture = ExtResource("2_detective")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=2014366855]
-position = Vector2(1, 2)
+position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_player_body")
 
 [node name="InteractionArea" type="Area2D" parent="Player" unique_id=1750605911]
@@ -316,6 +335,7 @@ shape = SubResource("CircleShape2D_player_sensor")
 
 [node name="Mounstruo" type="MounstruoPersecutorController" parent="." unique_id=489838040]
 player_path = NodePath("../Player")
+visible = false
 position = Vector2(64, 668)
 collision_layer = 2
 
@@ -356,7 +376,6 @@ visor_pistas_path = NodePath("../VisorPistas")
 clue_panel_path = NodePath("PanelsHBox/CluePanel")
 clue_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/CluesBtn")
 alert_label_path = NodePath("BottomMargin/FeedbackPanel/VBox/AlertLabel")
-reset_button_path = NodePath("TopBarMargin/TopBar/HBox/ResetBtn")
 suspects_panel_path = NodePath("PanelsHBox/SuspectsPanel")
 suspects_toggle_button_path = NodePath("TopBarMargin/TopBar/HBox/SuspectsBtn")
 suspects_label_path = NodePath("PanelsHBox/SuspectsPanel/VBox/SuspectsLabel")
@@ -392,7 +411,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.86, 0.64, 1)
 theme_override_font_sizes/font_size = 16
-text = "Habitación 3 — Pasillos Oscuros  |  WASD / Flechas  |  E / Espacio: Estrella"
+text = "Habitacion 3 - Pasillos Oscuros  |  WASD / Flechas  |  E / Espacio: Estrella"
 clip_text = true
 text_overrun_behavior = 3
 
@@ -415,11 +434,6 @@ layout_mode = 2
 focus_mode = 0
 text = "Sospechosos"
 
-[node name="ResetBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=987524885]
-layout_mode = 2
-focus_mode = 0
-text = "Reiniciar"
-
 [node name="MapBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1505583437]
 layout_mode = 2
 focus_mode = 0
@@ -428,13 +442,7 @@ text = "Mapa"
 [node name="MenuBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=1697453630]
 layout_mode = 2
 focus_mode = 0
-text = "Menú"
-
-[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD/TopBarMargin/TopBar/HBox" unique_id=2016985041]
-visible = false
-layout_mode = 2
-focus_mode = 0
-text = "Siguiente habitación"
+text = "Menu"
 
 [node name="PanelsHBox" type="HBoxContainer" parent="HUDLayer/HUD" unique_id=1174532265]
 layout_mode = 1
@@ -541,8 +549,32 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
 theme_override_font_sizes/font_size = 16
-text = "Explora los pasillos con WASD/Flechas. Usa tu linterna desde Inventario para revelar la pista oculta."
+text = "Te acechan desde las sombras... Pulsa E o Espacio cuando este cerca para alejarlo."
 autowrap_mode = 3
+
+[node name="SiguienteBtn" type="Button" parent="HUDLayer/HUD" unique_id=2016985041]
+visible = false
+z_index = 25
+custom_minimum_size = Vector2(280, 56)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -304.0
+offset_top = -130.0
+offset_right = -24.0
+offset_bottom = -74.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_next_btn")
+disabled = true
+text = "Siguiente habitacion"
 
 [node name="VisorPistas" type="VisorPistasController" parent="HUDLayer" unique_id=1426012772]
 clue_tree_path = NodePath("../HUD/PanelsHBox/CluePanel/VBox/ClueTree")
@@ -563,10 +595,24 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="MinijuegoMemory" type="MinijuegoMemoryController" parent="HUDLayer" unique_id=400669799]
-ruta_imagen_memory = "res://assets/memory.png"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -1.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = true

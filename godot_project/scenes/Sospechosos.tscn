@@ -105,7 +105,7 @@ custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 17
-text = "Damián"
+text = "Damian"
 
 [node name="HeaderHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
 layout_mode = 2
@@ -135,7 +135,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.96, 0.96, 1)
 theme_override_font_sizes/font_size = 19
-text = "Dice: \"Limpiaba y revisaba una cerradura dañada. En esta casa pasan cosas extrañas, quizá paranormales.\""
+text = "Dice: \"Limpiaba y revisaba una cerradura dañada. En esta casa pasan cosas extrañas, quiza paranormales.\""
 autowrap_mode = 3
 
 [node name="KeyFactLabel" type="Label" parent="BottomMargin/Panel/VBox"]
@@ -143,7 +143,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.82, 0.90, 0.96, 1)
 theme_override_font_sizes/font_size = 18
-text = "Dato clave: Conoce cada rincón y mecanismo; menciona sucesos extraños."
+text = "Dato clave: Conoce cada rincon y mecanismo; menciona sucesos extraños."
 autowrap_mode = 3
 
 [node name="FooterHBox" type="HBoxContainer" parent="BottomMargin/Panel/VBox"]
@@ -155,14 +155,14 @@ custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "← Anterior"
+text = "Anterior"
 
 [node name="NextButton" type="Button" parent="BottomMargin/Panel/VBox/FooterHBox"]
 custom_minimum_size = Vector2(140, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "Siguiente →"
+text = "Siguiente"
 
 [node name="Spacer" type="Control" parent="BottomMargin/Panel/VBox/FooterHBox"]
 layout_mode = 2
@@ -173,4 +173,17 @@ custom_minimum_size = Vector2(240, 40)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 17
-text = "Volver al Menú Principal"
+text = "Volver al Menu Principal"
+
+
+[node name="MusicaFondo" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0
+
+[node name="MusicaAmbienteController" type="MusicaAmbienteController" parent="."]
+audio_player_path = NodePath("../MusicaFondo")
+ruta_musica = "res://assets/audio/misterio_fondo.ogg"
+volumen_db = -14.0
+reproducir_al_iniciar = false
+solo_iniciar_en_mapa_nivel = true
+bucle_activo = true
+continuar_entre_escenas = false

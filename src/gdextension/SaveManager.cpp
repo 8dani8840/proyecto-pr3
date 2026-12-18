@@ -40,7 +40,7 @@ void SaveManager::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "save_file_path"),
                  "set_save_file_path", "get_save_file_path");
 
-    // Métodos públicos
+    // Metodos publicos
     ClassDB::bind_method(D_METHOD("save_game"), &SaveManager::save_game);
     ClassDB::bind_method(D_METHOD("load_game"), &SaveManager::load_game);
     ClassDB::bind_method(D_METHOD("has_save_file"), &SaveManager::has_save_file);
@@ -61,7 +61,7 @@ GameBridge* SaveManager::resolve_bridge() const {
 }
 
 // ============================================================================
-// Serialización: SnapshotProgreso (DeSiGNAR) -> JSON -> user:// (FileAccess)
+// Serializacion: SnapshotProgreso (DeSiGNAR) -> JSON -> user:// (FileAccess)
 // ============================================================================
 bool SaveManager::save_snapshot_to_disk(const SnapshotProgreso& snapshot, const String& path) {
     Dictionary root;
@@ -79,7 +79,7 @@ bool SaveManager::save_snapshot_to_disk(const SnapshotProgreso& snapshot, const 
         room_dict["id"] = hab.id;
         room_dict["estado"] = to_godot_utf8(SerializadorProgreso::estadoACodigo(hab.estado));
 
-        // Serializar la DLList<std::string> de pistas recolectadas en esa habitación
+        // Serializar la DLList<std::string> de pistas recolectadas en esa habitacion
         Array clues_array;
         for (Designar::DLList<std::string>::Iterator it(hab.pistasRecolectadas);
              it.has_current(); it.next()) {
@@ -91,7 +91,7 @@ bool SaveManager::save_snapshot_to_disk(const SnapshotProgreso& snapshot, const 
     }
     root["habitaciones"] = rooms_array;
 
-    // 2. Serializar el DynArray<int> del historial de navegación
+    // 2. Serializar el DynArray<int> del historial de navegacion
     Array history_array;
     for (Designar::nat_t i = 0; i < snapshot.historialNavegacion.size(); ++i) {
         history_array.push_back(snapshot.historialNavegacion[i]);
@@ -111,7 +111,20 @@ bool SaveManager::save_snapshot_to_disk(const SnapshotProgreso& snapshot, const 
     }
     root["pistas_visuales"] = visual_clues_array;
 
-    // 3. Convertir a JSON legible con sangría y escribir en user:// con FileAccess
+    // 4. Serializar el DynArray<SnapshotItemInventario> acumulado del InventarioHash (DeSiGNAR)
+    Array inv_array;
+    for (Designar::nat_t i = 0; i < snapshot.inventario.size(); ++i) {
+        const SnapshotItemInventario& item = snapshot.inventario[i];
+        Dictionary item_dict;
+        item_dict["clave"] = to_godot_utf8(item.clave);
+        item_dict["nombre"] = to_godot_utf8(item.nombre);
+        item_dict["descripcion"] = to_godot_utf8(item.descripcion);
+        item_dict["usado"] = item.usado;
+        inv_array.push_back(item_dict);
+    }
+    root["inventario"] = inv_array;
+
+    // 5. Convertir a JSON legible con sangria y escribir en user:// con FileAccess
     String json_text = JSON::stringify(root, "  ");
     Ref<FileAccess> file = FileAccess::open(path, FileAccess::WRITE);
     if (file.is_null()) {
@@ -126,7 +139,7 @@ bool SaveManager::save_snapshot_to_disk(const SnapshotProgreso& snapshot, const 
 }
 
 // ============================================================================
-// Deserialización: user:// (FileAccess) -> JSON -> SnapshotProgreso (DeSiGNAR)
+// Deserializacion: user:// (FileAccess) -> JSON -> SnapshotProgreso (DeSiGNAR)
 // ============================================================================
 bool SaveManager::load_snapshot_from_disk(SnapshotProgreso& out_snapshot, const String& path) {
     out_snapshot = SnapshotProgreso();
@@ -152,7 +165,7 @@ bool SaveManager::load_snapshot_from_disk(SnapshotProgreso& out_snapshot, const 
     // Parsear el JSON usando el parser nativo de Godot 4.7
     Variant parsed = JSON::parse_string(json_text);
     if (parsed.get_type() != Variant::DICTIONARY) {
-        UtilityFunctions::push_warning("SaveManager: formato JSON inválido en archivo de guardado.");
+        UtilityFunctions::push_warning("SaveManager: formato JSON invalido en archivo de guardado.");
         return false;
     }
 
@@ -179,7 +192,7 @@ bool SaveManager::load_snapshot_from_disk(SnapshotProgreso& out_snapshot, const 
 
             SnapshotHabitacion snap_hab(id, estado);
 
-            // Reconstruir la DLList<std::string> de pistas recolectadas de esta habitación
+            // Reconstruir la DLList<std::string> de pistas recolectadas de esta habitacion
             Variant clues_var = room_dict.get("pistas_recolectadas", Array());
             if (clues_var.get_type() == Variant::ARRAY) {
                 Array clues_array = clues_var;
@@ -195,7 +208,7 @@ bool SaveManager::load_snapshot_from_disk(SnapshotProgreso& out_snapshot, const 
         }
     }
 
-    // 2. Reconstruir el DynArray<int> del historial de navegación
+    // 2. Reconstruir el DynArray<int> del historial de navegacion
     out_snapshot.historialNavegacion.clear();
     Variant hist_var = root.get("historial_navegacion", Array());
     if (hist_var.get_type() == Variant::ARRAY) {
@@ -225,6 +238,26 @@ bool SaveManager::load_snapshot_from_disk(SnapshotProgreso& out_snapshot, const 
         }
     }
 
+    // 4. Reconstruir el DynArray<SnapshotItemInventario> para restaurar el InventarioHash
+    out_snapshot.inventario.clear();
+    Variant inv_var = root.get("inventario", Array());
+    if (inv_var.get_type() == Variant::ARRAY) {
+        Array inv_array = inv_var;
+        for (int i = 0; i < inv_array.size(); ++i) {
+            if (inv_array[i].get_type() != Variant::DICTIONARY) {
+                continue;
+            }
+            Dictionary item_dict = inv_array[i];
+            std::string clave = from_godot_utf8(String(item_dict.get("clave", "")));
+            std::string nombre = from_godot_utf8(String(item_dict.get("nombre", "")));
+            std::string desc = from_godot_utf8(String(item_dict.get("descripcion", "")));
+            bool usado = bool(item_dict.get("usado", false));
+            if (!clave.empty()) {
+                out_snapshot.inventario.append(SnapshotItemInventario(clave, nombre, desc, usado));
+            }
+        }
+    }
+
     return !out_snapshot.habitaciones.is_empty();
 }
 
@@ -250,7 +283,7 @@ String SaveManager::get_absolute_save_path(const String& path) {
 }
 
 // ============================================================================
-// Métodos de instancia (para uso como nodo en escenas de Godot)
+// Metodos de instancia (para uso como nodo en escenas de Godot)
 // ============================================================================
 
 bool SaveManager::save_game() {

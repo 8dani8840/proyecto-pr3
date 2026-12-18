@@ -24,7 +24,7 @@
 
 class GameBridge;
 
-// Registro de enlace entre un ID de habitación (1..5) y su botón en el mapa.
+// Registro de enlace entre un ID de habitacion (1..5) y su boton en el mapa.
 // Se almacena dentro de un Designar::DynArray<RoomHotspotBinding>.
 struct RoomHotspotBinding {
     int room_id;
@@ -54,14 +54,14 @@ private:
 
     godot::String back_scene_path;
 
-    // Rutas de los 5 botones interactivos ubicados sobre los números 1..5 del mapa
+    // Rutas de los 5 botones interactivos ubicados sobre los numeros 1..5 del mapa
     godot::NodePath room1_button_path;
     godot::NodePath room2_button_path;
     godot::NodePath room3_button_path;
     godot::NodePath room4_button_path;
     godot::NodePath room5_button_path;
 
-    // Colección DeSiGNAR con los enlaces registrados de las 5 habitaciones
+    // Coleccion DeSiGNAR con los enlaces registrados de las 5 habitaciones
     Designar::DynArray<RoomHotspotBinding> room_bindings;
 
     GameBridge* resolve_bridge() const;

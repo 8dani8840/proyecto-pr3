@@ -106,14 +106,14 @@ void TypewriterController::_ready() {
         return;
     }
 
-    // Conectar botón de regreso al Menú Principal si está presente
+    // Conectar boton de regreso al Menu Principal si esta presente
     if (!this->back_button_path.is_empty()) {
         if (Button* btn = Object::cast_to<Button>(get_node_or_null(this->back_button_path))) {
             btn->connect("pressed", Callable(this, "_on_back_pressed"));
         }
     }
 
-    // Ocultar aviso de continuación hasta que termine el texto
+    // Ocultar aviso de continuacion hasta que termine el texto
     if (!this->hint_label_path.is_empty()) {
         if (Label* hint = Object::cast_to<Label>(get_node_or_null(this->hint_label_path))) {
             hint->set_visible(false);
@@ -173,7 +173,7 @@ void TypewriterController::_process(double delta) {
         return;
     }
 
-    // Eliminamos el avance automático por temporizador en "Comienzo":
+    // Eliminamos el avance automatico por temporizador en "Comienzo":
     // la pantalla permanece esperando a que el jugador presione cualquier tecla.
 }
 
@@ -197,7 +197,7 @@ void TypewriterController::_input(const Ref<InputEvent>& event) {
         return;
     }
 
-    // En modo "suspects": si aún se está escribiendo y pulsa Espacio/Enter, completar el texto
+    // En modo "suspects": si aun se esta escribiendo y pulsa Espacio/Enter, completar el texto
     if (!this->typing_finished) {
         Key code = key_event->get_keycode();
         if (code == KEY_SPACE || code == KEY_ENTER || code == KEY_KP_ENTER) {

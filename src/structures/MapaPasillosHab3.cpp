@@ -2,7 +2,7 @@
 #include <cmath>
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 RectParedHab3::RectParedHab3() {
@@ -71,7 +71,7 @@ Punto2DHab3::Punto2DHab3(float px, float py) {
 }
 
 // ============================================================================
-// Implementación de MapaPasillosHab3 (DynArray + AVLTree + DynQueue DeSiGNAR)
+// Implementacion de MapaPasillosHab3 (DynArray + AVLTree + DynQueue DeSiGNAR)
 // ============================================================================
 
 MapaPasillosHab3::MapaPasillosHab3() {
@@ -89,70 +89,75 @@ void MapaPasillosHab3::inicializarParedes() {
 
     // ------------------------------------------------------------------------
     // 1. Muros perimetrales exteriores de habitacion3.png (1280 x 720)
+    //    Sincronizados al pixel con Habitacion3.tscn para cubrir por completo
+    //    el muro superior de ladrillo, el borde inferior y los laterales,
+    //    dejando unicamente el piso transitable libre.
     // ------------------------------------------------------------------------
-    this->paredes.append(RectParedHab3("borde_superior", 0.0f, 0.0f, 1280.0f, 92.0f));
-    this->paredes.append(RectParedHab3("borde_inferior", 0.0f, 702.0f, 1280.0f, 18.0f));
-    this->paredes.append(RectParedHab3("borde_izquierdo", 0.0f, 0.0f, 32.0f, 720.0f));
-    this->paredes.append(RectParedHab3("borde_derecho", 1248.0f, 0.0f, 32.0f, 720.0f));
+    this->paredes.append(RectParedHab3("borde_superior",     0.0f,   0.0f, 1280.0f,  88.0f));
+    this->paredes.append(RectParedHab3("borde_inferior",     0.0f, 696.0f, 1280.0f,  24.0f));
+    this->paredes.append(RectParedHab3("borde_izquierdo",    0.0f,   0.0f,   40.0f, 720.0f));
+    this->paredes.append(RectParedHab3("borde_derecho",   1240.0f,   0.0f,   40.0f, 720.0f));
 
     // ------------------------------------------------------------------------
-    // 2. Bloques de muros interiores alineados con la imagen habitacion3.png
-    //    Cada rectángulo deja libres únicamente los pasillos de piedra.
+    // 2. Bloques de muros interiores calibrados exactamente sobre el cuerpo y
+    //    frente visual de ladrillo de habitacion3.png (almacenados en
+    //    Designar::DynArray<RectParedHab3> y replicados en Habitacion3.tscn).
+    //    Impiden que la detective suba o atraviese muros sin bloquear pasillos.
     // ------------------------------------------------------------------------
 
-    // Cuadrante superior izquierdo (galería superior + muro en L)
-    this->paredes.append(RectParedHab3("muro_sup_izq_horiz", 96.0f, 138.0f, 510.0f, 92.0f));
-    this->paredes.append(RectParedHab3("muro_sup_izq_pata_izq", 96.0f, 230.0f, 128.0f, 100.0f));
-    this->paredes.append(RectParedHab3("muro_sup_izq_pata_der", 514.0f, 230.0f, 92.0f, 100.0f));
-    this->paredes.append(RectParedHab3("muro_med_izq_horiz", 272.0f, 266.0f, 174.0f, 66.0f));
-    this->paredes.append(RectParedHab3("muro_med_izq_vert", 386.0f, 332.0f, 60.0f, 68.0f));
+    // Cuadrante superior izquierdo (galeria superior + pilares + muro en L)
+    this->paredes.append(RectParedHab3("muro_sup_izq_horiz",     88.0f, 127.0f, 528.0f,  96.0f));
+    this->paredes.append(RectParedHab3("muro_sup_izq_pata_izq",  89.0f, 220.0f, 125.0f, 119.0f));
+    this->paredes.append(RectParedHab3("muro_sup_izq_pata_der", 515.0f, 225.0f, 102.0f, 112.0f));
+    this->paredes.append(RectParedHab3("muro_med_izq_horiz",    277.0f, 268.0f, 172.0f,  69.0f));
+    this->paredes.append(RectParedHab3("muro_med_izq_vert",     381.0f, 327.0f,  70.0f,  78.0f));
 
     // Cuadrante superior centro-derecha
-    this->paredes.append(RectParedHab3("muro_sup_centro_horiz", 674.0f, 138.0f, 220.0f, 92.0f));
-    this->paredes.append(RectParedHab3("muro_sup_centro_pata", 674.0f, 230.0f, 92.0f, 100.0f));
+    this->paredes.append(RectParedHab3("muro_sup_centro_horiz", 672.0f, 129.0f, 228.0f, 102.0f));
+    this->paredes.append(RectParedHab3("muro_sup_centro_pata",  672.0f, 222.0f,  99.0f, 115.0f));
 
     // Cuadrante superior derecho
-    this->paredes.append(RectParedHab3("muro_sup_der_horiz", 960.0f, 138.0f, 224.0f, 92.0f));
-    this->paredes.append(RectParedHab3("muro_sup_der_pata", 1072.0f, 230.0f, 112.0f, 100.0f));
-    this->paredes.append(RectParedHab3("muro_med_der_horiz", 832.0f, 266.0f, 190.0f, 84.0f));
-    this->paredes.append(RectParedHab3("muro_med_der_vert", 906.0f, 350.0f, 54.0f, 50.0f));
+    this->paredes.append(RectParedHab3("muro_sup_der_horiz",    961.0f, 125.0f, 228.0f,  95.0f));
+    this->paredes.append(RectParedHab3("muro_sup_der_pata",    1084.0f, 225.0f, 105.0f, 110.0f));
+    this->paredes.append(RectParedHab3("muro_med_der_horiz",    834.0f, 270.0f, 182.0f,  85.0f));
+    this->paredes.append(RectParedHab3("muro_med_der_vert",     901.0f, 345.0f,  64.0f,  60.0f));
 
     // Cuadrante inferior izquierdo (pasillos horizontales y retorno)
-    this->paredes.append(RectParedHab3("muro_inf_izq_sup_a", 96.0f, 394.0f, 190.0f, 84.0f));
-    this->paredes.append(RectParedHab3("muro_inf_izq_vert", 96.0f, 478.0f, 54.0f, 70.0f));
-    this->paredes.append(RectParedHab3("muro_inf_izq_sup_b", 346.0f, 394.0f, 260.0f, 84.0f));
-    this->paredes.append(RectParedHab3("muro_inf_izq_base", 96.0f, 548.0f, 510.0f, 88.0f));
+    this->paredes.append(RectParedHab3("muro_inf_izq_sup_a",     89.0f, 383.0f, 202.0f, 100.0f));
+    this->paredes.append(RectParedHab3("muro_inf_izq_vert",      91.0f, 473.0f,  64.0f,  80.0f));
+    this->paredes.append(RectParedHab3("muro_inf_izq_sup_b",    341.0f, 388.0f, 270.0f,  95.0f));
+    this->paredes.append(RectParedHab3("muro_inf_izq_base",      91.0f, 536.0f, 520.0f, 112.0f));
 
-    // Cuadrante inferior derecho (ajustado exactamente a los pasillos y puertas de habitacion3.png)
-    this->paredes.append(RectParedHab3("muro_inf_der_sup", 674.0f, 394.0f, 510.0f, 84.0f));
-    this->paredes.append(RectParedHab3("muro_inf_der_vert", 1136.0f, 478.0f, 48.0f, 70.0f));
-    this->paredes.append(RectParedHab3("muro_inf_der_base_a", 674.0f, 548.0f, 286.0f, 88.0f));
-    this->paredes.append(RectParedHab3("muro_inf_der_base_b", 1024.0f, 548.0f, 160.0f, 88.0f));
+    // Cuadrante inferior derecho (ajustado a los pasillos y puertas de habitacion3.png)
+    this->paredes.append(RectParedHab3("muro_inf_der_sup",      669.0f, 386.0f, 526.0f, 101.0f));
+    this->paredes.append(RectParedHab3("muro_inf_der_vert",    1131.0f, 473.0f,  61.0f,  80.0f));
+    this->paredes.append(RectParedHab3("muro_inf_der_base_a",   669.0f, 537.0f, 296.0f, 104.0f));
+    this->paredes.append(RectParedHab3("muro_inf_der_base_b",  1019.0f, 539.0f, 177.0f, 102.0f));
 }
 
 void MapaPasillosHab3::inicializarZonasClave() {
     this->zonasClave.clear();
 
     // Todas las zonas clave se almacenan en Designar::AVLTree para consulta O(log n)
-    // y están ubicadas exactamente en el centro de los pasillos transitables.
+    // y estan ubicadas exactamente en el centro de los pasillos transitables.
     this->zonasClave.insert(ZonaPasilloHab3(
         "spawn_jugador", 64.0f, 668.0f, "Entrada inferior izquierda del pasillo."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "spawn_mounstruo", 64.0f, 668.0f, "Punto de aparición inicial de mounstruo detrás del jugador."));
+        "spawn_mounstruo", 64.0f, 668.0f, "Punto de aparicion inicial de mounstruo detras del jugador."));
     this->zonasClave.insert(ZonaPasilloHab3(
         "aviso_oculto", 316.0f, 362.0f, "Pasillo central izquierdo donde yace el aviso oculto."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_damian_reloj", 1216.0f, 114.0f, "Esquina superior derecha para el reloj (Damián)."));
+        "pista_damian_reloj", 1216.0f, 110.0f, "Esquina superior derecha para el reloj (Damian)."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_alice_instantanea", 1216.0f, 668.0f, "Pasillo inferior derecho para la instantánea (Alice)."));
+        "pista_alice_instantanea", 1216.0f, 668.0f, "Pasillo inferior derecho para la instantanea (Alice)."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_kael_guante", 928.0f, 114.0f, "Pasillo superior derecho para el Guante (Kael)."));
+        "pista_alice_guante", 928.0f, 110.0f, "Pasillo superior derecho para el Guante oculto (Alice)."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_kael_llave", 316.0f, 114.0f, "Pasillo superior izquierdo para la llave con minijuego memory (Kael)."));
+        "pista_kael_llave", 316.0f, 110.0f, "Pasillo superior izquierdo para la llave con minijuego memory (Kael)."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_damian_perfume", 928.0f, 668.0f, "Pasillo inferior derecho para el perfume (Damián)."));
+        "pista_damian_perfume", 928.0f, 668.0f, "Pasillo inferior derecho para el perfume (Damian)."));
     this->zonasClave.insert(ZonaPasilloHab3(
-        "pista_damian_huellas", 640.0f, 504.0f, "Pasillo vertical central inferior para las huellas (Damián)."));
+        "pista_huellas", 640.0f, 504.0f, "Pasillo vertical central inferior donde se ocultan las huellas (Damian y Kael)."));
     this->zonasClave.insert(ZonaPasilloHab3(
         "pista_cinta", 640.0f, 260.0f, "Pasillo vertical central donde se oculta la cinta de cabello (Kael o Alice)."));
 }
@@ -165,11 +170,10 @@ void MapaPasillosHab3::construirRejillaTransitable() {
     }
 
     // Marcamos como no transitable (0) cualquier celda cuyo centro choque con un muro
-    const float margenEntidad = 12.0f;
     for (int fila = 0; fila < FILAS; ++fila) {
         for (int col = 0; col < COLUMNAS; ++col) {
             Punto2DHab3 centro = celdaAMundo(col, fila);
-            bool libre = esPosicionTransitable(centro.x, centro.y, margenEntidad);
+            bool libre = esPosicionTransitable(centro.x, centro.y, MARGEN_REJILLA_ENTIDAD);
             this->rejillaTransitable[static_cast<Designar::nat_t>(indiceCelda(col, fila))] = libre ? 1 : 0;
         }
     }
@@ -204,7 +208,7 @@ CeldaGridHab3 MapaPasillosHab3::buscarCeldaLibreCercana(CeldaGridHab3 origen) co
         return origen;
     }
 
-    // Búsqueda radial pequeña para proyectar una posición pegada a un muro hacia el pasillo
+    // Busqueda radial pequeña para proyectar una posicion pegada a un muro hacia el pasillo
     for (int radio = 1; radio <= 4; ++radio) {
         for (int df = -radio; df <= radio; ++df) {
             for (int dc = -radio; dc <= radio; ++dc) {
@@ -245,6 +249,35 @@ bool MapaPasillosHab3::esPosicionTransitable(float x, float y, float margen) con
         }
     }
     return true;
+}
+
+bool MapaPasillosHab3::tieneLineaDirectaSinMuros(float x1, float y1,
+                                                 float x2, float y2,
+                                                 float margen) const {
+    float dx = x2 - x1;
+    float dy = y2 - y1;
+    float dist = std::sqrt((dx * dx) + (dy * dy));
+    if (dist <= 1.0f) {
+        return true;
+    }
+
+    // Muestreamos cada 8 pixeles a lo largo del segmento validando contra
+    // todos los muros del Designar::DynArray<RectParedHab3>.
+    int pasos = static_cast<int>(dist / 8.0f) + 1;
+    for (int i = 1; i < pasos; ++i) {
+        float t = static_cast<float>(i) / static_cast<float>(pasos);
+        float px = x1 + (dx * t);
+        float py = y1 + (dy * t);
+        if (!esPosicionTransitable(px, py, margen)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Punto2DHab3 MapaPasillosHab3::obtenerCentroCeldaLibreCercana(float x, float y) const {
+    CeldaGridHab3 libre = buscarCeldaLibreCercana(mundoACelda(x, y));
+    return celdaAMundo(libre.col, libre.fila);
 }
 
 Punto2DHab3 MapaPasillosHab3::calcularSiguientePasoBFS(float origenX, float origenY,

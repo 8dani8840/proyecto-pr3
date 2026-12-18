@@ -1,7 +1,7 @@
 #include "structures/SerializadorProgreso.hpp"
 
 // ============================================================================
-// Constructores con asignaciones explícitas en el cuerpo
+// Constructores con asignaciones explicitas en el cuerpo
 // ============================================================================
 
 SnapshotHabitacion::SnapshotHabitacion() {
@@ -16,17 +16,36 @@ SnapshotHabitacion::SnapshotHabitacion(int idHabitacion, EstadoAccesoHabitacion 
     this->pistasRecolectadas.clear();
 }
 
+SnapshotItemInventario::SnapshotItemInventario() {
+    this->clave = "";
+    this->nombre = "";
+    this->descripcion = "";
+    this->usado = false;
+}
+
+SnapshotItemInventario::SnapshotItemInventario(const std::string& p_clave,
+                                               const std::string& p_nombre,
+                                               const std::string& p_descripcion,
+                                               bool p_usado) {
+    this->clave = p_clave;
+    this->nombre = p_nombre;
+    this->descripcion = p_descripcion;
+    this->usado = p_usado;
+}
+
 SnapshotProgreso::SnapshotProgreso() {
     this->versionFormato = SerializadorProgreso::VERSION_ACTUAL;
     this->habitacionActual = 0;
     this->maximaHabitacionDesbloqueada = 1;
+    this->culpableActualId = "";
     this->habitaciones.clear();
     this->historialNavegacion.clear();
     this->pistasVisuales.clear();
+    this->inventario.clear();
 }
 
 // ============================================================================
-// SerializadorProgreso — Conversión bidireccional con DeSiGNAR
+// SerializadorProgreso - Conversion bidireccional con DeSiGNAR
 // ============================================================================
 
 std::string SerializadorProgreso::estadoACodigo(EstadoAccesoHabitacion estado) {
@@ -64,7 +83,7 @@ SnapshotProgreso SerializadorProgreso::extraerSnapshot(const GestorProgresoHabit
 
         SnapshotHabitacion item(hab.id, hab.estado);
 
-        // Copiamos la DLList de pistas recolectadas de esta habitación
+        // Copiamos la DLList de pistas recolectadas de esta habitacion
         for (Designar::DLList<std::string>::Iterator it(hab.pistasRecolectadas);
              it.has_current(); it.next()) {
             item.pistasRecolectadas.append(it.get_current());
@@ -87,31 +106,31 @@ SnapshotProgreso SerializadorProgreso::extraerSnapshot(const GestorProgresoHabit
 
 bool SerializadorProgreso::aplicarSnapshot(GestorProgresoHabitaciones& gestor,
                                            const SnapshotProgreso& snapshot) {
-    // Partimos siempre de una configuración limpia (habitación 1 desbloqueada, 2..5 bloqueadas)
+    // Partimos siempre de una configuracion limpia (habitacion 1 desbloqueada, 2..5 bloqueadas)
     gestor.reiniciar();
 
     if (snapshot.habitaciones.is_empty()) {
         return false;
     }
 
-    // 1. Restaurar estado y pistas recolectadas de cada habitación presente en el snapshot
+    // 1. Restaurar estado y pistas recolectadas de cada habitacion presente en el snapshot
     for (Designar::nat_t i = 0; i < snapshot.habitaciones.size(); ++i) {
         const SnapshotHabitacion& item = snapshot.habitaciones[i];
         if (!gestor.existeHabitacion(item.id)) {
             continue;
         }
 
-        // Aplicamos estado y lista DLList de pistas mediante el método dedicado del gestor
+        // Aplicamos estado y lista DLList de pistas mediante el metodo dedicado del gestor
         gestor.restaurarEstadoHabitacion(item.id, item.estado, item.pistasRecolectadas);
     }
 
     // 2. Garantizar consistencia secuencial (1 siempre desbloqueada; si N resuelta -> N+1 desbloqueada)
     gestor.asegurarConsistenciaSecuencial();
 
-    // 3. Restaurar historial LIFO (DynStack) preservando el orden cronológico
+    // 3. Restaurar historial LIFO (DynStack) preservando el orden cronologico
     gestor.restaurarHistorialNavegacion(snapshot.historialNavegacion);
 
-    // 4. Restaurar la habitación actual solo si existe y está desbloqueada; si no, volver al mapa (0)
+    // 4. Restaurar la habitacion actual solo si existe y esta desbloqueada; si no, volver al mapa (0)
     if (snapshot.habitacionActual > 0 && gestor.estaDesbloqueada(snapshot.habitacionActual)) {
         gestor.setHabitacionActual(snapshot.habitacionActual);
     } else {

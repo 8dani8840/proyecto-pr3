@@ -4,27 +4,29 @@
 // ============================================================================
 // Habitacion3Controller.hpp
 // Controlador GDExtension (C++17, Godot 4.7) que orquesta habitacion3:
-//   1) Límites de pasillos generados desde MapaPasillosHab3 (Designar::DynArray
+//   1) Limites de pasillos generados desde MapaPasillosHab3 (Designar::DynArray
 //      + Designar::AVLTree) para que el jugador camine solo por pasillos.
 //   2) `aviso` oculto: al pasar encima se muestra en grande y se guarda en
 //      Inventario (DeSiGNAR Hash) como "aviso" (NO en Pistas).
-//   3) Persecución de `mounstruo`: aparece detrás del jugador tras avanzar un
+//   3) Persecucion de `mounstruo`: aparece detras del jugador tras avanzar un
 //      poco, con aro de luz propio en HaloAtmosferaController; si atrapa al
 //      jugador, habitacion3 se reinicia desde cero.
 //   4) 2 estrellas (`oportunidad`) arriba controladas por Designar::DynStack:
-//      al pulsar E o Espacio cuando `mounstruo` está cerca, se lanza una
-//      estrella hacia él; al impactar ambos se desvanecen, `mounstruo`
-//      reaparece donde comenzó y queda 1 estrella menos.
+//      al pulsar E o Espacio cuando `mounstruo` esta cerca, se lanza una
+//      estrella hacia el; al impactar ambos se desvanecen, `mounstruo`
+//      reaparece donde comenzo y queda 1 estrella menos.
 //   5) Uso de linterna desde Inventario ("Usar linterna"): cambia el sprite a
 //      `detective_con_linterna`, activa aro LED rosa/morado claro y revela la
-//      pista oculta según el culpable activo:
-//        - Damián: `reloj` (en grande + Pistas AVLTree)
+//      pista oculta segun el culpable activo:
+//        - Damian: `reloj` (en grande + Pistas AVLTree)
 //        - Alice: `instantanea` en puzzle (pausa a `mounstruo` mientras
 //          se arma y reanuda al terminar + Pistas AVLTree)
 //        - Kael: `Guante` (en grande + Pistas AVLTree)
-//   6) Al completar la pista de habitacion3, habilita "Siguiente habitación".
+//   6) Al completar la pista de habitacion3, habilita "Siguiente habitacion".
 // ============================================================================
 
+#include "EstilizadorBotonSiguiente.hpp"
+#include "structures/ControladorParpadeoLinterna.hpp"
 #include "structures/EstadoHabitacion3.hpp"
 #include "structures/MapaPasillosHab3.hpp"
 #include <array.hpp>
@@ -77,7 +79,7 @@ private:
     godot::NodePath contenedor_estrellas_path;
     godot::String ruta_siguiente_escena;
 
-    // Parámetros ajustables desde el Inspector de Godot
+    // Parametros ajustables desde el Inspector de Godot
     float radio_recoger_aviso;
     float radio_recoger_pista;
     float radio_atrapar_jugador;
@@ -85,7 +87,7 @@ private:
     float distancia_activar_mounstruo;
     float velocidad_estrella;
 
-    // Rutas de recursos gráficos
+    // Rutas de recursos graficos
     godot::String ruta_sprite_normal;
     godot::String ruta_sprite_linterna;
     godot::String ruta_imagen_aviso;
@@ -102,10 +104,14 @@ private:
     // Estructuras DeSiGNAR de habitacion3
     EstadoHabitacion3 estado;
     MapaPasillosHab3 mapa_pasillos;
+    ControladorParpadeoLinterna parpadeo_linterna;
+    EstilizadorBotonSiguiente estilizador_boton_siguiente;
+    godot::BaseButton* boton_siguiente_cache;
 
-    // Estado runtime de persecución y proyectil de estrella
+    // Estado runtime de persecucion, minijuego memory y proyectil de estrella
     godot::Vector2 spawn_jugador;
     godot::Vector2 spawn_mounstruo;
+    godot::String pista_memory_activa; // "llave" (Kael) o "huellas" (Damian)
     bool estaba_en_pista_oculta;
     double cooldown_reabrir_pista;
     bool estrella_en_vuelo;
@@ -139,12 +145,13 @@ private:
     void configurar_pistas_reveladas_desde_designar();
     void configurar_pista_oculta_por_culpable();
     void actualizar_visibilidad_objetos() const;
-    void actualizar_visibilidad_siguiente_habitacion() const;
+    void actualizar_visibilidad_siguiente_habitacion();
+    godot::BaseButton* resolver_boton_siguiente() const;
     void mostrar_mensaje_feedback(const godot::String& mensaje) const;
 
     void intentar_lanzar_estrella();
     void actualizar_proyectil_estrella(double delta);
-    void reiniciar_habitacion_desde_cero(const godot::String& motivo);
+    void reiniciar_habitacion_desde_cero(const godot::String& motivo, bool eliminar_pistas_hab3);
 
 protected:
     static void _bind_methods();
@@ -157,7 +164,10 @@ public:
     void _process(double delta) override;
     void _unhandled_input(const godot::Ref<godot::InputEvent>& event) override;
 
-    // Callbacks de señales de Godot
+    // Consulta el estado DeSiGNAR de `aviso` en habitacion3 (requerido para encender la linterna)
+    bool esta_aviso_encontrado() const;
+
+    // Callbacks de senales de Godot
     void _on_linterna_usada();
     void _on_pausa_cambiada(bool en_pausa);
     void _on_puzzle_instantanea_completado(int movimientos);

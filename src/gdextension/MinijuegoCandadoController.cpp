@@ -17,12 +17,15 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoCandadoController::MinijuegoCandadoController() {
     this->ruta_imagen_candado = String("res://assets/candado.png");
     this->ruta_imagen_llave = String("res://assets/llave.png");
+    this->ruta_imagen_arana = String("res://assets/arana.png");
     this->ruta_imagen_perfume = String("res://assets/perfume.png");
+    this->ruta_imagen_calabera = String("res://assets/calabera.png");
+    this->ruta_imagen_pergamino = String("res://assets/pergamino.png");
     this->activo = false;
     this->contador_semilla = 1u;
 
@@ -32,9 +35,9 @@ MinijuegoCandadoController::MinijuegoCandadoController() {
     this->label_estado = nullptr;
     this->boton_salir = nullptr;
 
-    this->labels_arriba.clear();
+    this->iconos_arriba.clear();
     this->botones_centro.clear();
-    this->labels_abajo.clear();
+    this->iconos_abajo.clear();
     this->texturas_simbolos.clear();
 }
 
@@ -91,13 +94,14 @@ void MinijuegoCandadoController::construir_ui_si_es_necesario() {
         return;
     }
 
-    // Cargamos texturas de referencia en Designar::DynArray
+    // Cargamos todas las imagenes del candado en Designar::DynArray (sin joya):
+    // 0 = llave, 1 = arana, 2 = perfume, 3 = calabera, 4 = pergamino
     this->texturas_simbolos.clear();
-    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_llave));   // 0: LLAVE
-    this->texturas_simbolos.append(Ref<Texture2D>());                          // 1: COLGANTE
-    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_perfume)); // 2: PERFUME
-    this->texturas_simbolos.append(Ref<Texture2D>());                          // 3: CALAVERA
-    this->texturas_simbolos.append(Ref<Texture2D>());                          // 4: ARANA
+    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_llave));     // 0: LLAVE
+    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_arana));     // 1: ARANA
+    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_perfume));   // 2: PERFUME
+    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_calabera));  // 3: CALABERA
+    this->texturas_simbolos.append(cargar_textura(this->ruta_imagen_pergamino)); // 4: PERGAMINO
 
     this->fondo_oscuro = memnew(ColorRect);
     this->fondo_oscuro->set_anchors_preset(PRESET_FULL_RECT);
@@ -131,7 +135,7 @@ void MinijuegoCandadoController::construir_ui_si_es_necesario() {
     vbox->add_child(cabecera);
 
     Label* titulo = memnew(Label);
-    titulo->set_text(String("Candado del Cofre — Alinea 3 LLAVES en la línea central"));
+    titulo->set_text(String("Candado del Cofre - Alinea 3 LLAVES en la linea central"));
     titulo->set_h_size_flags(SIZE_EXPAND_FILL);
     titulo->add_theme_color_override("font_color", Color(0.98f, 0.86f, 0.56f, 1.0f));
     titulo->add_theme_font_size_override("font_size", 20);
@@ -173,16 +177,16 @@ void MinijuegoCandadoController::construir_ui_si_es_necesario() {
     fila_discos->add_theme_constant_override("separation", 24);
     centro_discos->add_child(fila_discos);
 
-    this->labels_arriba.clear();
+    this->iconos_arriba.clear();
     this->botones_centro.clear();
-    this->labels_abajo.clear();
+    this->iconos_abajo.clear();
 
     for (int i = 0; i < CandadoTresLlaves::TOTAL_DISCOS; ++i) {
         PanelContainer* marco_disco = memnew(PanelContainer);
         Ref<StyleBoxFlat> estilo_marco;
         estilo_marco.instantiate();
-        estilo_marco->set_bg_color(Color(0.22f, 0.16f, 0.10f, 0.96f));
-        estilo_marco->set_border_color(Color(0.75f, 0.56f, 0.28f, 0.95f));
+        estilo_marco->set_bg_color(Color(0.14f, 0.11f, 0.09f, 0.96f));
+        estilo_marco->set_border_color(Color(0.62f, 0.46f, 0.24f, 0.95f));
         estilo_marco->set_border_width_all(2);
         estilo_marco->set_corner_radius_all(8);
         estilo_marco->set_content_margin_all(10.0f);
@@ -194,18 +198,22 @@ void MinijuegoCandadoController::construir_ui_si_es_necesario() {
         marco_disco->add_child(col);
 
         Button* btn_up = memnew(Button);
-        btn_up->set_text(String("▲"));
+        btn_up->set_text(String("^"));
         btn_up->set_focus_mode(FOCUS_NONE);
-        btn_up->set_custom_minimum_size(Vector2(128.0f, 32.0f));
+        btn_up->set_custom_minimum_size(Vector2(128.0f, 30.0f));
         btn_up->connect("pressed", Callable(this, "_on_girar_disco_pressed").bind(i, -1));
         col->add_child(btn_up);
 
-        Label* lbl_top = memnew(Label);
-        lbl_top->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
-        lbl_top->add_theme_color_override("font_color", Color(0.68f, 0.62f, 0.52f, 0.85f));
-        lbl_top->add_theme_font_size_override("font_size", 12);
-        col->add_child(lbl_top);
-        this->labels_arriba.append(lbl_top);
+        // Vista previa visual del simbolo anterior en la secuencia de la rueda
+        CenterContainer* cont_top = memnew(CenterContainer);
+        col->add_child(cont_top);
+        TextureRect* ico_top = memnew(TextureRect);
+        ico_top->set_custom_minimum_size(Vector2(52.0f, 44.0f));
+        ico_top->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
+        ico_top->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
+        ico_top->set_modulate(Color(0.85f, 0.82f, 0.78f, 0.58f));
+        cont_top->add_child(ico_top);
+        this->iconos_arriba.append(ico_top);
 
         Button* btn_mid = memnew(Button);
         btn_mid->set_custom_minimum_size(Vector2(128.0f, 92.0f));
@@ -217,17 +225,21 @@ void MinijuegoCandadoController::construir_ui_si_es_necesario() {
         col->add_child(btn_mid);
         this->botones_centro.append(btn_mid);
 
-        Label* lbl_bot = memnew(Label);
-        lbl_bot->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
-        lbl_bot->add_theme_color_override("font_color", Color(0.68f, 0.62f, 0.52f, 0.85f));
-        lbl_bot->add_theme_font_size_override("font_size", 12);
-        col->add_child(lbl_bot);
-        this->labels_abajo.append(lbl_bot);
+        // Vista previa visual del simbolo siguiente en la secuencia de la rueda
+        CenterContainer* cont_bot = memnew(CenterContainer);
+        col->add_child(cont_bot);
+        TextureRect* ico_bot = memnew(TextureRect);
+        ico_bot->set_custom_minimum_size(Vector2(52.0f, 44.0f));
+        ico_bot->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
+        ico_bot->set_stretch_mode(TextureRect::STRETCH_KEEP_ASPECT_CENTERED);
+        ico_bot->set_modulate(Color(0.85f, 0.82f, 0.78f, 0.58f));
+        cont_bot->add_child(ico_bot);
+        this->iconos_abajo.append(ico_bot);
 
         Button* btn_down = memnew(Button);
-        btn_down->set_text(String("▼"));
+        btn_down->set_text(String("v"));
         btn_down->set_focus_mode(FOCUS_NONE);
-        btn_down->set_custom_minimum_size(Vector2(128.0f, 32.0f));
+        btn_down->set_custom_minimum_size(Vector2(128.0f, 30.0f));
         btn_down->connect("pressed", Callable(this, "_on_girar_disco_pressed").bind(i, 1));
         col->add_child(btn_down);
     }
@@ -245,23 +257,23 @@ void MinijuegoCandadoController::refrescar_discos_ui() {
             llaves_alineadas = llaves_alineadas + 1;
         }
 
-        if (i < static_cast<int>(this->labels_arriba.size()) && this->labels_arriba[static_cast<Designar::nat_t>(i)] != nullptr) {
-            this->labels_arriba[static_cast<Designar::nat_t>(i)]->set_text(
-                String::utf8(CandadoTresLlaves::nombreSimbolo(sym_arriba).c_str())
-            );
+        auto obtener_tex_simbolo = [&](SimboloCandado sym) -> Ref<Texture2D> {
+            int idx_sym = static_cast<int>(sym);
+            if (idx_sym >= 0 && idx_sym < static_cast<int>(this->texturas_simbolos.size())) {
+                return this->texturas_simbolos[static_cast<Designar::nat_t>(idx_sym)];
+            }
+            return Ref<Texture2D>();
+        };
+
+        if (i < static_cast<int>(this->iconos_arriba.size()) && this->iconos_arriba[static_cast<Designar::nat_t>(i)] != nullptr) {
+            this->iconos_arriba[static_cast<Designar::nat_t>(i)]->set_texture(obtener_tex_simbolo(sym_arriba));
         }
-        if (i < static_cast<int>(this->labels_abajo.size()) && this->labels_abajo[static_cast<Designar::nat_t>(i)] != nullptr) {
-            this->labels_abajo[static_cast<Designar::nat_t>(i)]->set_text(
-                String::utf8(CandadoTresLlaves::nombreSimbolo(sym_abajo).c_str())
-            );
+        if (i < static_cast<int>(this->iconos_abajo.size()) && this->iconos_abajo[static_cast<Designar::nat_t>(i)] != nullptr) {
+            this->iconos_abajo[static_cast<Designar::nat_t>(i)]->set_texture(obtener_tex_simbolo(sym_abajo));
         }
         if (i < static_cast<int>(this->botones_centro.size()) && this->botones_centro[static_cast<Designar::nat_t>(i)] != nullptr) {
             Button* btn = this->botones_centro[static_cast<Designar::nat_t>(i)];
-            int idx_sym = static_cast<int>(sym_centro);
-            Ref<Texture2D> tex;
-            if (idx_sym >= 0 && idx_sym < static_cast<int>(this->texturas_simbolos.size())) {
-                tex = this->texturas_simbolos[static_cast<Designar::nat_t>(idx_sym)];
-            }
+            Ref<Texture2D> tex = obtener_tex_simbolo(sym_centro);
             btn->set_button_icon(tex);
             btn->set_text(tex.is_valid() ? String("") : String::utf8(CandadoTresLlaves::nombreSimbolo(sym_centro).c_str()));
 
@@ -284,7 +296,7 @@ void MinijuegoCandadoController::refrescar_discos_ui() {
 
     if (this->label_estado != nullptr) {
         this->label_estado->set_text(
-            String("Llaves alineadas en la línea central: ") +
+            String("Llaves alineadas en la linea central: ") +
             String::num_int64(llaves_alineadas) + String(" / 3  |  Giros: ") +
             String::num_int64(this->candado.getTotalGiros())
         );

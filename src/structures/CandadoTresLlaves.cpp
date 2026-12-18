@@ -1,7 +1,7 @@
 #include "structures/CandadoTresLlaves.hpp"
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 DiscoCandado::DiscoCandado() {
@@ -14,11 +14,12 @@ DiscoCandado::DiscoCandado(int p_indice) {
     this->indiceDisco = p_indice;
     this->posicionActual = 1;
     this->simbolos.clear();
+    // Secuencia fija en Designar::DynArray: llave + arana, perfume, calabera, pergamino (sin joya)
     this->simbolos.append(SimboloCandado::LLAVE);
-    this->simbolos.append(SimboloCandado::COLGANTE);
-    this->simbolos.append(SimboloCandado::PERFUME);
-    this->simbolos.append(SimboloCandado::CALAVERA);
     this->simbolos.append(SimboloCandado::ARANA);
+    this->simbolos.append(SimboloCandado::PERFUME);
+    this->simbolos.append(SimboloCandado::CALABERA);
+    this->simbolos.append(SimboloCandado::PERGAMINO);
 }
 
 SimboloCandado DiscoCandado::getSimboloEnOffset(int offset) const {
@@ -46,7 +47,7 @@ MovimientoDiscoCandado::MovimientoDiscoCandado(int p_disco, int p_delta, Simbolo
 }
 
 // ============================================================================
-// Implementación de CandadoTresLlaves (DynArray + DynStack de DeSiGNAR)
+// Implementacion de CandadoTresLlaves (DynArray + DynStack de DeSiGNAR)
 // ============================================================================
 
 CandadoTresLlaves::CandadoTresLlaves() {
@@ -72,7 +73,7 @@ void CandadoTresLlaves::inicializar(unsigned int semilla) {
 
     for (int i = 0; i < TOTAL_DISCOS; ++i) {
         DiscoCandado d(i);
-        // Posición inicial distinta a 0 (LLAVE) para que el jugador deba girar los discos
+        // Posicion inicial distinta a 0 (LLAVE) para que el jugador deba girar los discos
         d.posicionActual = 1 + siguienteAleatorio(SIMBOLOS_POR_DISCO - 1);
         this->discos.append(d);
     }
@@ -144,11 +145,11 @@ int CandadoTresLlaves::getTotalGiros() const {
 
 std::string CandadoTresLlaves::nombreSimbolo(SimboloCandado simbolo) {
     switch (simbolo) {
-        case SimboloCandado::LLAVE:    return "Llave";
-        case SimboloCandado::COLGANTE: return "Colgante";
-        case SimboloCandado::PERFUME:  return "Perfume";
-        case SimboloCandado::CALAVERA: return "Calavera";
-        case SimboloCandado::ARANA:    return "Araña";
+        case SimboloCandado::LLAVE:     return "Llave";
+        case SimboloCandado::ARANA:     return "Arana";
+        case SimboloCandado::PERFUME:   return "Perfume";
+        case SimboloCandado::CALABERA:  return "Calabera";
+        case SimboloCandado::PERGAMINO: return "Pergamino";
     }
     return "Desconocido";
 }

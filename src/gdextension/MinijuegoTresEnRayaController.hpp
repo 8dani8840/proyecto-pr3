@@ -6,17 +6,17 @@
 // Controlador GDExtension (C++17, Godot 4.7) del minijuego tipo 3 en raya /
 // Candy Crush del sello de la pared en habitacion1.
 //
-// Características principales:
+// Caracteristicas principales:
 //   - Respaldado 100% por estructuras DeSiGNAR (TableroTresEnRaya con DynArray,
-//     DLList, DynQueue y DynStack; además de DynArray para texturas/botones y
-//     DLList para el ciclo de vida de partículas de mini-explosiones).
-//   - Recorta en tiempo de ejecución los 6 íconos góticos de res://assets/tres_en_raya.jpg
+//     DLList, DynQueue y DynStack; ademas de DynArray para texturas/botones y
+//     DLList para el ciclo de vida de particulas de mini-explosiones).
+//   - Recorta en tiempo de ejecucion los 6 iconos goticos de res://assets/tres_en_raya.jpg
 //     mediante AtlasTexture y usa la propia imagen como referencia visual.
-//   - Detecta combinaciones de 3 o más en fila/columna, dispara mini-explosiones
-//     (CPUParticles2D radiales coloreadas + destello), aplica gravedad/relleno
-//     y encadena combos en cascada durante ~35 segundos (configurable 30-40s).
-//   - Al finalizar el tiempo, emite `minijuego_completado(puntaje, combinaciones)`
-//     para revelar la Daga y guardarla en el Árbol AVL.
+//   - Detecta combinaciones de 3 o mas en fila, columna o diagonal, dispara
+//     mini-explosiones (CPUParticles2D radiales coloreadas + destello), aplica
+//     gravedad/relleno y suma 200 puntos por cada acierto sin limite de tiempo.
+//   - Al alcanzar 2000 puntos (10 aciertos), emite `minijuego_completado(puntaje,
+//     combinaciones)` para revelar la pista de habitacion1 y guardarla en AVL.
 // ============================================================================
 
 #include "structures/TableroTresEnRaya.hpp"
@@ -36,15 +36,16 @@
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/string.hpp>
 
-// Fases internas de animación del minijuego (sin bloquear el hilo principal)
+// Fases internas de animacion del minijuego (sin bloquear el hilo principal)
 enum class FaseAnimacionMinijuego {
     INACTIVO = 0,
     ESPERANDO_JUGADOR = 1,
     ANIMANDO_EXPLOSION = 2,
-    EVALUANDO_CASCADA = 3
+    EVALUANDO_CASCADA = 3,
+    FINALIZANDO_VICTORIA = 4
 };
 
-// Registro en DLList de DeSiGNAR para limpiar automáticamente cada mini-explosión
+// Registro en DLList de DeSiGNAR para limpiar automaticamente cada mini-explosion
 struct ExplosionVisualActiva {
     godot::Control* nodoContenedor;
     double tiempoRestante;
@@ -57,18 +58,18 @@ class MinijuegoTresEnRayaController : public godot::Control {
     GDCLASS(MinijuegoTresEnRayaController, godot::Control)
 
 private:
-    // Propiedades configurables en el Inspector de Godot
+    // Propiedades configurables en el Inspector de Godot (modo por puntos, sin tiempo)
     int filas;
     int columnas;
-    double duracion_segundos;
+    int puntaje_objetivo;
+    int puntos_por_acierto;
     godot::String ruta_atlas_fichas;
 
-    // Motor lógico 100% DeSiGNAR
+    // Motor logico 100% DeSiGNAR
     TableroTresEnRaya tablero;
 
-    // Estado de ejecución y selección del jugador
+    // Estado de ejecucion y seleccion del jugador
     bool activo;
-    double tiempo_restante;
     double temporizador_fase;
     FaseAnimacionMinijuego fase_animacion;
     int fila_seleccionada;
@@ -84,15 +85,14 @@ private:
     godot::PanelContainer* panel_principal;
     godot::TextureRect* fondo_referencia;
     godot::Label* label_objetivo;
-    godot::Label* label_tiempo;
     godot::Label* label_puntaje;
     godot::Label* label_estado_combo;
-    godot::ProgressBar* barra_tiempo;
+    godot::ProgressBar* barra_progreso_puntaje;
     godot::GridContainer* grilla_tablero;
     godot::Control* capa_explosiones;
     godot::Button* boton_cerrar;
 
-    // Helpers de construcción visual y efectos
+    // Helpers de construccion visual y efectos
     void construir_interfaz_si_es_necesario();
     void cargar_texturas_desde_atlas();
     void reconstruir_grilla_botones();
@@ -113,13 +113,13 @@ public:
     void _ready() override;
     void _process(double delta) override;
 
-    // Inicia una nueva partida del minijuego (reinicia tablero y temporizador de ~35s)
+    // Inicia una nueva partida del minijuego por puntos (meta 2000 pts, 200 por acierto)
     void iniciar_minijuego();
 
     // Cierra el minijuego manualmente sin completar
     void cancelar_minijuego();
 
-    // Indica si el minijuego está actualmente abierto y en curso
+    // Indica si el minijuego esta actualmente abierto y en curso
     bool esta_activo() const;
 
     // Callbacks de botones
@@ -133,8 +133,11 @@ public:
     void set_columnas(int p_columnas);
     int get_columnas() const;
 
-    void set_duracion_segundos(double p_segundos);
-    double get_duracion_segundos() const;
+    void set_puntaje_objetivo(int p_objetivo);
+    int get_puntaje_objetivo() const;
+
+    void set_puntos_por_acierto(int p_puntos);
+    int get_puntos_por_acierto() const;
 
     void set_ruta_atlas_fichas(const godot::String& p_ruta);
     godot::String get_ruta_atlas_fichas() const;

@@ -1,7 +1,8 @@
-﻿// GameBridge.cpp — Implementación del puente entre GameEngine (DeSiGNAR) y Godot 4.7
+﻿// GameBridge.cpp - Implementacion del puente entre GameEngine (DeSiGNAR) y Godot 4.7
 #include "GameBridge.hpp"
 #include "SaveManager.hpp"
 #include "VisorPistasController.hpp"
+#include "structures/ReconstructorProgresoPrevio.hpp"
 #include "game/ConfigCulpable.hpp"
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/core/class_db.hpp>
@@ -35,20 +36,20 @@ godot::Dictionary estado_habitacion_a_diccionario(const EstadoHabitacion& hab) {
 } // namespace
 
 GameBridge::GameBridge() {
-    // Asegurar que la instancia compartida de GameEngine esté inicializada
+    // Asegurar que la instancia compartida de GameEngine este inicializada
     (void)shared_engine();
 }
 
 GameEngine& GameBridge::shared_engine() {
-    // Instancia estática compartida: conserva inventario, pistas AVL y desbloqueos
+    // Instancia estatica compartida: conserva inventario, pistas AVL y desbloqueos
     // de habitaciones 1..5 entre cambios de escena (MainScene -> Comienzo -> MapaNivel -> HabitacionN).
     static GameEngine instance;
     return instance;
 }
 
 bool& GameBridge::progress_loaded_once() {
-    // Garantiza que la carga automática desde disco se ejecute una sola vez
-    // al iniciar la aplicación (evitando sobreescribir el estado vivo al cambiar de escena).
+    // Garantiza que la carga automatica desde disco se ejecute una sola vez
+    // al iniciar la aplicacion (evitando sobreescribir el estado vivo al cambiar de escena).
     static bool loaded = false;
     return loaded;
 }
@@ -80,7 +81,7 @@ void GameBridge::_bind_methods() {
     ClassDB::bind_method(D_METHOD("can_interact", "object_id"), &GameBridge::can_interact);
     ClassDB::bind_method(D_METHOD("get_interactable_prompt", "object_id"), &GameBridge::get_interactable_prompt);
 
-    // Sospechosos e Introducción
+    // Sospechosos e Introduccion
     ClassDB::bind_method(D_METHOD("get_suspects"), &GameBridge::get_suspects);
     ClassDB::bind_method(D_METHOD("get_suspect_by_id", "id"), &GameBridge::get_suspect_by_id);
     ClassDB::bind_method(D_METHOD("get_suspect_by_index", "index"), &GameBridge::get_suspect_by_index);
@@ -123,9 +124,11 @@ void GameBridge::_bind_methods() {
                          &GameBridge::get_room_navigation_history, DEFVAL(10));
     ClassDB::bind_method(D_METHOD("get_max_unlocked_room"), &GameBridge::get_max_unlocked_room);
 
-    // Guardado y carga automática persistente (user:// + DeSiGNAR)
+    // Guardado y carga automatica persistente (user:// + DeSiGNAR)
     ClassDB::bind_method(D_METHOD("save_progress"), &GameBridge::save_progress);
     ClassDB::bind_method(D_METHOD("load_progress"), &GameBridge::load_progress);
+    ClassDB::bind_method(D_METHOD("ensure_previous_rooms_state", "room_id"),
+                         &GameBridge::ensure_previous_rooms_state);
     ClassDB::bind_method(D_METHOD("has_saved_progress"), &GameBridge::has_saved_progress);
     ClassDB::bind_method(D_METHOD("delete_saved_progress"), &GameBridge::delete_saved_progress);
     ClassDB::bind_method(D_METHOD("get_save_file_absolute_path"), &GameBridge::get_save_file_absolute_path);
@@ -139,7 +142,7 @@ void GameBridge::_bind_methods() {
     ClassDB::bind_method(D_METHOD("is_game_over"), &GameBridge::is_game_over);
     ClassDB::bind_method(D_METHOD("reset_game"), &GameBridge::reset_game);
 
-    // Señales para actualización reactiva de la UI (HUDController, MapController, RoomController)
+    // Señales para actualizacion reactiva de la UI (HUDController, MapController, RoomController)
     ADD_SIGNAL(MethodInfo("scene_changed",
                           PropertyInfo(Variant::INT, "scene_id"),
                           PropertyInfo(Variant::STRING, "title")));
@@ -171,9 +174,9 @@ void GameBridge::_ready() {
         return;
     }
 
-    // Carga automática al iniciar el juego: si existe user://cold_case_save.json,
+    // Carga automatica al iniciar el juego: si existe user://cold_case_save.json,
     // restaura el progreso guardado en las estructuras DeSiGNAR; si es primera
-    // partida, mantiene la configuración inicial (solo Habitación 1 desbloqueada).
+    // partida, mantiene la configuracion inicial (solo Habitacion 1 desbloqueada).
     if (!progress_loaded_once()) {
         progress_loaded_once() = true;
         if (SaveManager::save_file_exists()) {
@@ -244,6 +247,8 @@ bool GameBridge::collect_item(godot::String key, godot::String name, godot::Stri
     if (ok) {
         emit_signal("inventory_changed");
         emit_pending_alerts_signal();
+        // Persistimos de inmediato el inventario acumulado (Designar::SeparateChainingHashTable)
+        save_progress();
     }
     return ok;
 }
@@ -343,7 +348,7 @@ godot::Dictionary GameBridge::interact_with(godot::String object_id) {
     GameEngine& engine = shared_engine();
     std::string id = from_godot_utf8(object_id);
 
-    // Guardamos el estado previo de la habitación activa para detectar resolución/desbloqueo
+    // Guardamos el estado previo de la habitacion activa para detectar resolucion/desbloqueo
     int room_before = engine.getHabitacionActualId();
     bool was_resolved_before = (room_before > 0) ? engine.estaHabitacionResuelta(room_before) : false;
 
@@ -374,7 +379,7 @@ godot::Dictionary GameBridge::interact_with(godot::String object_id) {
                 emit_signal("room_unlocked", next_room);
             }
         }
-        // Autoguardado inmediato tras recolectar una evidencia o resolver una habitación
+        // Autoguardado inmediato tras recolectar una evidencia o resolver una habitacion
         save_progress();
     }
     if (res.cambioEscena) {
@@ -403,7 +408,7 @@ godot::String GameBridge::get_interactable_prompt(godot::String object_id) const
     return to_godot_utf8("[E / Espacio] Examinar: " + obj->nombre);
 }
 
-// ---- Sospechosos e Introducción ----
+// ---- Sospechosos e Introduccion ----
 
 godot::Array GameBridge::get_suspects() const {
     godot::Array result;
@@ -520,7 +525,7 @@ godot::Dictionary GameBridge::try_enter_room(int room_id) {
     d["message"] = to_godot_utf8(res.mensaje);
 
     if (res.permitido) {
-        // Guardamos automáticamente la habitación actual y el historial DynStack
+        // Guardamos automaticamente la habitacion actual y el historial DynStack
         save_progress();
     } else {
         emit_signal("room_access_denied", room_id, to_godot_utf8(res.mensaje));
@@ -594,14 +599,14 @@ int GameBridge::get_max_unlocked_room() const {
     return shared_engine().getMaximaHabitacionDesbloqueada();
 }
 
-// ---- Guardado y Carga Automática Persistente (user:// + DeSiGNAR) ----
+// ---- Guardado y Carga Automatica Persistente (user:// + DeSiGNAR) ----
 
 bool GameBridge::save_progress() {
     if (Engine::get_singleton()->is_editor_hint()) {
         return false;
     }
     SnapshotProgreso snapshot = shared_engine().exportarSnapshotProgreso();
-    // Exportamos también el AVLTree global de pistas visuales (Designar::DynArray<PistaVisual>)
+    // Exportamos tambien el AVLTree global de pistas visuales (Designar::DynArray<PistaVisual>)
     snapshot.pistasVisuales = VisorPistasController::exportar_pistas_visuales_avl();
     return SaveManager::save_snapshot_to_disk(snapshot);
 }
@@ -616,121 +621,64 @@ bool GameBridge::load_progress() {
     }
     bool ok = shared_engine().aplicarSnapshotProgreso(snapshot);
     if (ok) {
-        // Restauramos en el Designar::AVLTree global todas las pistas visuales acumuladas (Hab 1..4)
-        if (!snapshot.pistasVisuales.is_empty()) {
-            VisorPistasController::importar_pistas_visuales_avl(snapshot.pistasVisuales);
-        } else {
-            // Retrocompatibilidad: si el archivo de guardado previo no tenía `pistas_visuales`,
-            // reconstruimos en un Designar::DynArray<PistaVisual> las pistas limpias de las
-            // habitaciones anteriores que ya estaban RESUELTAS según el culpable guardado.
-            Designar::DynArray<PistaVisual> reconstruidas;
-            std::string culp = shared_engine().getCulpableActualId();
-
-            if (shared_engine().estaHabitacionResuelta(1)) {
-                reconstruidas.append(PistaVisual(
-                    "Copa y anillo brillante",
-                    "res://assets/pista1.png",
-                    "Copa caída con líquido morado y un anillo brillante hallados en la Habitación 1."
-                ));
-                reconstruidas.append(PistaVisual(
-                    "Daga",
-                    "res://assets/daga.png",
-                    "Daga obtenida al abrir el cofre oculto en la Habitación 1."
-                ));
-            }
-            if (shared_engine().estaHabitacionResuelta(2)) {
-                if (culp == "damian") {
-                    reconstruidas.append(PistaVisual(
-                        "foto",
-                        "res://assets/foto.png",
-                        "Fotografía reconstruida en la Biblioteca (Habitación 2)."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "carta",
-                        "res://assets/carta.png",
-                        "Carta armada en la Biblioteca (Habitación 2)."
-                    ));
-                } else if (culp == "alice") {
-                    reconstruidas.append(PistaVisual(
-                        "Frase",
-                        "res://assets/Frase.png",
-                        "Frase reconstruida en la Biblioteca (Habitación 2)."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "herencia",
-                        "res://assets/herencia.png",
-                        "Documento de herencia reconstruido en la Biblioteca (Habitación 2)."
-                    ));
-                } else if (culp == "kael") {
-                    reconstruidas.append(PistaVisual(
-                        "notita",
-                        "res://assets/notita.png",
-                        "Notita armada en la Biblioteca (Habitación 2)."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "mapa de joyas",
-                        "res://assets/mapa_joyas.png",
-                        "Mapa de joyas reconstruido en la Biblioteca (Habitación 2)."
-                    ));
-                }
-            }
-            if (shared_engine().estaHabitacionResuelta(3)) {
-                if (culp == "damian") {
-                    reconstruidas.append(PistaVisual(
-                        "reloj",
-                        "res://assets/reloj.png",
-                        "Reloj detenido hallado en los pasillos de la Habitación 3."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "perfume",
-                        "res://assets/perfume.png",
-                        "Frasco de perfume hallado en los pasillos de la Habitación 3."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "huellas",
-                        "res://assets/huellas.png",
-                        "Huellas ocultas reveladas en los pasillos de la Habitación 3."
-                    ));
-                } else if (culp == "alice") {
-                    reconstruidas.append(PistaVisual(
-                        "cinta de cabello",
-                        "res://assets/cinta.png",
-                        "Cinta de cabello hallada en los pasillos de la Habitación 3."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "instantanea",
-                        "res://assets/instantanea.png",
-                        "Instantánea reconstruida en la Habitación 3."
-                    ));
-                } else if (culp == "kael") {
-                    reconstruidas.append(PistaVisual(
-                        "Guante",
-                        "res://assets/Guante.png",
-                        "Guante hallado en los pasillos de la Habitación 3."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "cinta de cabello",
-                        "res://assets/cinta.png",
-                        "Cinta de cabello hallada en los pasillos de la Habitación 3."
-                    ));
-                    reconstruidas.append(PistaVisual(
-                        "llave",
-                        "res://assets/llave.png",
-                        "Llave recuperada en el minijuego de memoria de la Habitación 3."
-                    ));
-                }
-            }
-
-            if (!reconstruidas.is_empty()) {
-                VisorPistasController::importar_pistas_visuales_avl(reconstruidas);
-            }
-        }
+        // Restauramos en el Designar::AVLTree global UNICAMENTE las pistas visuales
+        // de las habitaciones estrictamente anteriores (1 .. habitacionObjetivo - 1)
+        // segun el culpable activo, excluyendo la habitacion actual para que el
+        // jugador deba explorar y resolver la sala en la que se quedo.
+        int maxDesbloqueada = shared_engine().getMaximaHabitacionDesbloqueada();
+        int habitacionObjetivo = ReconstructorProgresoPrevio::determinarHabitacionObjetivoRestauracion(
+            shared_engine().getHabitacionActualId(),
+            maxDesbloqueada
+        );
+        std::string culp = shared_engine().getCulpableActualId();
+        Designar::DynArray<PistaVisual> previas =
+            ReconstructorProgresoPrevio::generarPistasVisualesPrevias(habitacionObjetivo, culp);
+        VisorPistasController::importar_pistas_visuales_avl(previas);
 
         emit_signal("inventory_changed");
         emit_signal("clues_changed");
-        emit_signal("room_progress_changed", shared_engine().getMaximaHabitacionDesbloqueada());
+        emit_signal("room_progress_changed", maxDesbloqueada);
     }
     return ok;
+}
+
+void GameBridge::ensure_previous_rooms_state(int room_id) {
+    if (room_id < 1) {
+        return;
+    }
+
+    GameEngine& engine = shared_engine();
+    std::string culp = engine.getCulpableActualId();
+
+    // Limite estricto = room_id: solo se restauran pistas e inventario de las
+    // habitaciones anteriores (1 .. room_id - 1), nunca de la habitacion actual.
+    // Ejemplo: al entrar/volver a habitacion3 se cargan solo habitacion1 y habitacion2.
+    engine.limpiarInventario();
+    Designar::DynArray<SnapshotItemInventario> itemsPrevios =
+        ReconstructorProgresoPrevio::generarInventarioPrevio(room_id, culp);
+    for (Designar::nat_t i = 0; i < itemsPrevios.size(); ++i) {
+        const SnapshotItemInventario& item = itemsPrevios[i];
+        engine.recogerObjeto(item.clave, item.nombre, item.descripcion);
+        if (item.clave == "oportunidad" && !engine.fuePoderRecogido("oportunidad")) {
+            engine.obtenerPoder("oportunidad", "Oportunidad", item.descripcion, "res://assets/oportunidad.png", 1);
+        } else if (item.clave == "oportunidad_hab2" && !engine.fuePoderRecogido("oportunidad_hab2")) {
+            engine.obtenerPoder("oportunidad_hab2", "Oportunidad", item.descripcion, "res://assets/oportunidad.png", 2);
+        }
+    }
+    // Vaciamos alertas generadas por la restauracion silenciosa del inventario previo
+    // (evita que al entrar a habitacion4 salte la alerta heredada de la linterna).
+    while (engine.hayAlertasPendientes()) {
+        engine.siguienteAlerta();
+    }
+
+    // Reconstruimos el Designar::AVLTree de Pistas con SOLO las habitaciones previas
+    // filtradas estrictamente por el culpable activo (sin pistas de room_id).
+    Designar::DynArray<PistaVisual> pistasPrevias =
+        ReconstructorProgresoPrevio::generarPistasVisualesPrevias(room_id, culp);
+    VisorPistasController::importar_pistas_visuales_avl(pistasPrevias);
+
+    emit_signal("inventory_changed");
+    emit_signal("clues_changed");
 }
 
 bool GameBridge::has_saved_progress() const {
@@ -808,15 +756,35 @@ godot::String GameBridge::get_culprit_id() const {
 }
 
 godot::String GameBridge::rotate_culprit() {
-    return to_godot_utf8(shared_engine().rotarCulpableCaso());
+    std::string anterior = shared_engine().getCulpableActualId();
+    std::string nuevo = shared_engine().rotarCulpableCaso();
+    if (nuevo != anterior) {
+        // Limpiamos el AVLTree de pistas visuales al cambiar de caso para evitar mezclas
+        VisorPistasController::limpiar_gestor_compartido();
+        emit_signal("clues_changed");
+    }
+    return to_godot_utf8(nuevo);
 }
 
 godot::String GameBridge::select_random_culprit(int seed) {
-    return to_godot_utf8(shared_engine().seleccionarCulpableAleatorioCaso(static_cast<unsigned int>(seed)));
+    std::string anterior = shared_engine().getCulpableActualId();
+    std::string nuevo = shared_engine().seleccionarCulpableAleatorioCaso(static_cast<unsigned int>(seed));
+    if (nuevo != anterior) {
+        VisorPistasController::limpiar_gestor_compartido();
+        emit_signal("clues_changed");
+    }
+    return to_godot_utf8(nuevo);
 }
 
 bool GameBridge::set_culprit_id(godot::String id) {
-    return shared_engine().establecerCulpableCaso(from_godot_utf8(id));
+    std::string anterior = shared_engine().getCulpableActualId();
+    bool cambiado = shared_engine().establecerCulpableCaso(from_godot_utf8(id));
+    if (cambiado && shared_engine().getCulpableActualId() != anterior) {
+        // Evita residuos del culpable anterior en el AVLTree de Pistas
+        VisorPistasController::limpiar_gestor_compartido();
+        emit_signal("clues_changed");
+    }
+    return cambiado;
 }
 
 bool GameBridge::is_manual_culprit_selection_enabled() const {

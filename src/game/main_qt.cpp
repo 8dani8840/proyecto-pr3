@@ -1,5 +1,5 @@
 // ============================================================
-// main_qt.cpp — Punto de entrada de la versión Qt6 (GUI)
+// main_qt.cpp - Punto de entrada de la version Qt6 (GUI)
 // ============================================================
 
 #include <QApplication>
@@ -9,7 +9,7 @@
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
-    // ---- Identidad de la aplicación ----
+    // ---- Identidad de la aplicacion ----
     QApplication::setApplicationName("Cold Case");
     QApplication::setApplicationVersion("1.0");
     QApplication::setOrganizationName("Enigma Byte Studio");

@@ -18,13 +18,18 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoMemoryController::MinijuegoMemoryController() {
     this->ruta_imagen_memory = String("res://assets/memory.png");
     this->activo = false;
     this->temporizador_cierre = 0.0;
+    this->temporizador_resolucion_par_jugador = 0.0;
+    this->temporizador_resolucion_par_ia = 0.0;
     this->temporizador_turno_ia = 0.0;
+    this->ia_mostrando_primera_carta = false;
+    this->ia_carta_pendiente_a = -1;
+    this->ia_carta_pendiente_b = -1;
     this->contador_semilla = 1u;
 
     this->fondo_oscuro = nullptr;
@@ -47,6 +52,8 @@ void MinijuegoMemoryController::_bind_methods() {
                  "set_ruta_imagen_memory", "get_ruta_imagen_memory");
 
     ClassDB::bind_method(D_METHOD("iniciar_minijuego"), &MinijuegoMemoryController::iniciar_minijuego);
+    ClassDB::bind_method(D_METHOD("iniciar_minijuego_con_titulo", "titulo", "instruccion"),
+                         &MinijuegoMemoryController::iniciar_minijuego_con_titulo);
     ClassDB::bind_method(D_METHOD("cerrar_minijuego", "cancelado"), &MinijuegoMemoryController::cerrar_minijuego);
     ClassDB::bind_method(D_METHOD("esta_activo"), &MinijuegoMemoryController::esta_activo);
     ClassDB::bind_method(D_METHOD("_on_carta_pressed", "indice"), &MinijuegoMemoryController::_on_carta_pressed);
@@ -102,7 +109,7 @@ void MinijuegoMemoryController::construir_ui_si_es_necesario() {
     vbox->add_child(cabecera);
 
     this->label_titulo = memnew(Label);
-    this->label_titulo->set_text(String("Memoria de la Llave — Encuentra 1 par de LUPAS"));
+    this->label_titulo->set_text(String("Memoria de la Llave - Encuentra 1 par de LUPAS"));
     this->label_titulo->set_h_size_flags(SIZE_EXPAND_FILL);
     this->label_titulo->add_theme_color_override("font_color", Color(0.97f, 0.87f, 0.62f, 1.0f));
     this->label_titulo->add_theme_font_size_override("font_size", 21);
@@ -157,6 +164,19 @@ void MinijuegoMemoryController::construir_ui_si_es_necesario() {
         estilo_hover->set_corner_radius_all(8);
         btn->add_theme_stylebox_override("hover", estilo_hover);
 
+        // Estilo explicito para botones deshabilitados (cartas descubiertas o turno IA):
+        // evita que Godot 4 atenue los iconos de las cartas volteadas, garantizando que
+        // el jugador vea con total nitidez el par descubierto por la IA antes de retirarlo.
+        Ref<StyleBoxFlat> estilo_disabled;
+        estilo_disabled.instantiate();
+        estilo_disabled->set_bg_color(Color(0.18f, 0.14f, 0.25f, 0.98f));
+        estilo_disabled->set_border_color(Color(0.84f, 0.68f, 0.36f, 0.98f));
+        estilo_disabled->set_border_width_all(2);
+        estilo_disabled->set_corner_radius_all(8);
+        btn->add_theme_stylebox_override("disabled", estilo_disabled);
+        btn->add_theme_color_override("icon_disabled_color", Color(1.0f, 1.0f, 1.0f, 1.0f));
+        btn->add_theme_color_override("font_disabled_color", Color(0.92f, 0.88f, 0.78f, 1.0f));
+
         btn->connect("pressed", Callable(this, "_on_carta_pressed").bind(i));
         this->grid_cartas->add_child(btn);
         this->botones_cartas.append(btn);
@@ -186,8 +206,8 @@ void MinijuegoMemoryController::cargar_texturas_desde_memory() {
     int ancho = img_origen->get_width();
     int alto = img_origen->get_height();
 
-    // Detectamos automáticamente los márgenes blancos exteriores de `memory.png`
-    // para recortar exactamente la cuadrícula 4x6 de cartas.
+    // Detectamos automaticamente los margenes blancos exteriores de `memory.png`
+    // para recortar exactamente la cuadricula 4x6 de cartas.
     int min_x = ancho;
     int max_x = 0;
     int min_y = alto;
@@ -226,7 +246,7 @@ void MinijuegoMemoryController::cargar_texturas_desde_memory() {
             int rw = static_cast<int>(ancho_celda);
             int rh = static_cast<int>(alto_celda);
 
-            // Margen interno mínimo para retirar bordes blancos entre cartas
+            // Margen interno minimo para retirar bordes blancos entre cartas
             int pad_x = static_cast<int>(ancho_celda * 0.04f);
             int pad_y = static_cast<int>(alto_celda * 0.04f);
             rx += pad_x;
@@ -255,7 +275,7 @@ void MinijuegoMemoryController::refrescar_tablero_ui() {
         }
 
         if (carta->eliminada) {
-            // Carta emparejada -> retirada visualmente del tablero manteniendo la cuadrícula
+            // Carta emparejada -> retirada visualmente del tablero manteniendo la cuadricula
             btn->set_disabled(true);
             btn->set_button_icon(Ref<Texture2D>());
             btn->set_text(String(""));
@@ -266,6 +286,11 @@ void MinijuegoMemoryController::refrescar_tablero_ui() {
         btn->set_modulate(Color(1.0f, 1.0f, 1.0f, 1.0f));
 
         if (carta->bocaArriba) {
+            // Resaltado sutil mientras el jugador o la IA muestran el par recien encontrado antes de retirarlo
+            if (this->juego.estaEsperandoResolucionParIA() ||
+                this->juego.estaEsperandoResolucionParJugador()) {
+                btn->set_modulate(Color(1.0f, 0.94f, 0.68f, 1.0f));
+            }
             int idx_tex = carta->srcFila * JuegoMemoria::COLUMNAS + carta->srcCol;
             if (idx_tex >= 0 && idx_tex < static_cast<int>(this->texturas_cartas.size())) {
                 btn->set_button_icon(this->texturas_cartas[static_cast<Designar::nat_t>(idx_tex)]);
@@ -280,6 +305,8 @@ void MinijuegoMemoryController::refrescar_tablero_ui() {
             btn->set_text(String("?"));
             bool habilitado = (this->juego.getTurnoActual() == TurnoMemoria::JUGADOR) &&
                               !this->juego.estaEsperandoCierre() &&
+                              !this->juego.estaEsperandoResolucionParJugador() &&
+                              !this->juego.estaEsperandoResolucionParIA() &&
                               !this->juego.ganoJugador();
             btn->set_disabled(!habilitado);
         }
@@ -305,9 +332,21 @@ void MinijuegoMemoryController::actualizar_texto_estado(const String& mensaje_ex
 }
 
 void MinijuegoMemoryController::iniciar_minijuego() {
+    iniciar_minijuego_con_titulo(
+        String("Memoria - Encuentra 1 par de LUPAS"),
+        String("Voltea 2 cartas por turno. Encuentra 1 par de LUPAS para desbloquear la pista.")
+    );
+}
+
+void MinijuegoMemoryController::iniciar_minijuego_con_titulo(const String& titulo,
+                                                             const String& instruccion) {
     construir_ui_si_es_necesario();
     if (this->texturas_cartas.is_empty()) {
         cargar_texturas_desde_memory();
+    }
+
+    if (this->label_titulo != nullptr && !titulo.is_empty()) {
+        this->label_titulo->set_text(titulo);
     }
 
     unsigned int semilla = this->contador_semilla * 131u;
@@ -319,14 +358,17 @@ void MinijuegoMemoryController::iniciar_minijuego() {
     this->juego.inicializar(semilla);
     this->activo = true;
     this->temporizador_cierre = 0.0;
+    this->temporizador_resolucion_par_jugador = 0.0;
+    this->temporizador_resolucion_par_ia = 0.0;
     this->temporizador_turno_ia = 0.0;
+    this->ia_mostrando_primera_carta = false;
+    this->ia_carta_pendiente_a = -1;
+    this->ia_carta_pendiente_b = -1;
 
     set_visible(true);
     set_mouse_filter(MOUSE_FILTER_STOP);
     refrescar_tablero_ui();
-    actualizar_texto_estado(
-        String("Voltea 2 cartas por turno. Encuentra 1 par de LUPAS para obtener la llave.")
-    );
+    actualizar_texto_estado(instruccion);
 }
 
 void MinijuegoMemoryController::cerrar_minijuego(bool cancelado) {
@@ -348,7 +390,8 @@ bool MinijuegoMemoryController::esta_activo() const {
 
 void MinijuegoMemoryController::_on_carta_pressed(int indice) {
     if (!this->activo || this->juego.getTurnoActual() != TurnoMemoria::JUGADOR ||
-        this->juego.estaEsperandoCierre()) {
+        this->juego.estaEsperandoCierre() || this->juego.estaEsperandoResolucionParJugador() ||
+        this->juego.estaEsperandoResolucionParIA()) {
         return;
     }
 
@@ -362,17 +405,20 @@ void MinijuegoMemoryController::_on_carta_pressed(int indice) {
     if (res == ResultadoVolteoMemoria::PRIMERA_CARTA) {
         actualizar_texto_estado(String("Selecciona la segunda carta."));
     } else if (res == ResultadoVolteoMemoria::PAR_LUPA_VICTORIA_JUGADOR) {
-        int turnos = this->juego.getTotalTurnosJugados();
-        cerrar_minijuego(false);
-        emit_signal("memory_completado", turnos);
-    } else if (res == ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO) {
-        this->temporizador_turno_ia = 0.65;
+        // Mostramos claramente el par de lupas antes de resolver y cerrar el minijuego
+        this->temporizador_resolucion_par_jugador = 1.15;
         actualizar_texto_estado(
-            String("¡Par retirado! Pero necesitas un par de LUPAS. Ahora juega la IA...")
+            String("Encontraste un par de LUPAS... mostrando cartas antes de completar.")
+        );
+    } else if (res == ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO) {
+        // Mostramos claramente el par del jugador antes de retirarlo del tablero
+        this->temporizador_resolucion_par_jugador = 1.15;
+        actualizar_texto_estado(
+            String("Par encontrado... mostrando cartas antes de retirarlas.")
         );
     } else if (res == ResultadoVolteoMemoria::NO_COINCIDE) {
         this->temporizador_cierre = 0.80;
-        actualizar_texto_estado(String("No coinciden. Las cartas se voltearán y jugará la IA..."));
+        actualizar_texto_estado(String("No coinciden. Las cartas se voltearan y jugara la IA..."));
     }
 }
 
@@ -393,7 +439,7 @@ void MinijuegoMemoryController::_process(double delta) {
             refrescar_tablero_ui();
             if (this->juego.getTurnoActual() == TurnoMemoria::IA) {
                 this->temporizador_turno_ia = 0.55;
-                actualizar_texto_estado(String("La IA está eligiendo dos cartas..."));
+                actualizar_texto_estado(String("La IA esta eligiendo dos cartas..."));
             } else {
                 actualizar_texto_estado(String("Tu turno. Busca un par de LUPAS."));
             }
@@ -401,34 +447,100 @@ void MinijuegoMemoryController::_process(double delta) {
         return;
     }
 
-    // 2. Turno automático de la IA (protegiendo siempre al menos 1 par de lupas para Elara)
+    // 1a. Pausa visible para mostrar las dos cartas que el jugador emparejo antes de retirarlas
+    if (this->juego.estaEsperandoResolucionParJugador()) {
+        this->temporizador_resolucion_par_jugador = this->temporizador_resolucion_par_jugador - delta;
+        if (this->temporizador_resolucion_par_jugador <= 0.0) {
+            bool fue_lupa = this->juego.esParJugadorPendienteLupa();
+            this->juego.resolverParJugadorPendiente();
+            refrescar_tablero_ui();
+            if (fue_lupa) {
+                int turnos = this->juego.getTotalTurnosJugados();
+                cerrar_minijuego(false);
+                emit_signal("memory_completado", turnos);
+            } else {
+                this->temporizador_turno_ia = 0.55;
+                actualizar_texto_estado(
+                    String("Par retirado. Necesitas un par de LUPAS. Ahora juega la IA...")
+                );
+            }
+        }
+        return;
+    }
+
+    // 1b. Pausa visible para mostrar las dos cartas que la IA emparejo antes de retirarlas
+    if (this->juego.estaEsperandoResolucionParIA()) {
+        this->temporizador_resolucion_par_ia = this->temporizador_resolucion_par_ia - delta;
+        if (this->temporizador_resolucion_par_ia <= 0.0) {
+            bool fue_lupa = this->juego.esParIAPendienteLupa();
+            this->juego.resolverParIAPendiente();
+            refrescar_tablero_ui();
+            if (fue_lupa) {
+                actualizar_texto_estado(
+                    String("La IA retiro un par de lupas, pero aun queda 1 par de LUPAS disponible. Tu turno.")
+                );
+            } else {
+                actualizar_texto_estado(
+                    String("La IA retiro el par encontrado del tablero. Tu turno, busca las LUPAS.")
+                );
+            }
+        }
+        return;
+    }
+
+    // 2. Turno automatico de la IA en dos tiempos visibles:
+    //    Paso A: voltea la primera carta y la muestra 0.55s.
+    //    Paso B: voltea la segunda carta; si forman par, las deja visibles 1.35s antes de retirarlas.
     if (this->juego.getTurnoActual() == TurnoMemoria::IA && !this->juego.ganoJugador()) {
         this->temporizador_turno_ia = this->temporizador_turno_ia - delta;
         if (this->temporizador_turno_ia <= 0.0) {
-            int cA = -1;
-            int cB = -1;
-            if (!this->juego.elegirJugadaIA(cA, cB)) {
-                // Si no queda jugada válida para la IA (ej. solo queda el par de lupas), cede a Elara
-                this->juego.ejecutarJugadaIA(-1, -1);
+            if (!this->ia_mostrando_primera_carta) {
+                int cA = -1;
+                int cB = -1;
+                if (!this->juego.elegirJugadaIA(cA, cB)) {
+                    // Si no queda jugada valida para la IA (ej. solo queda el par de lupas), cede a Elara
+                    this->juego.ejecutarJugadaIA(-1, -1);
+                    refrescar_tablero_ui();
+                    actualizar_texto_estado(String("La IA pasa el turno. Te toca encontrar las lupas."));
+                    return;
+                }
+
+                // Paso A: mostramos primero la primera carta volteada por la IA
+                this->ia_carta_pendiente_a = cA;
+                this->ia_carta_pendiente_b = cB;
+                this->ia_mostrando_primera_carta = true;
+                this->juego.revelarPrimeraCartaIA(cA);
                 refrescar_tablero_ui();
-                actualizar_texto_estado(String("La IA pasa el turno. ¡Te toca encontrar las lupas!"));
+                this->temporizador_turno_ia = 0.55;
+                actualizar_texto_estado(String("La IA volteo su primera carta..."));
                 return;
             }
+
+            // Paso B: mostramos la segunda carta de la IA y evaluamos si formo par
+            int cA = this->ia_carta_pendiente_a;
+            int cB = this->ia_carta_pendiente_b;
+            this->ia_mostrando_primera_carta = false;
+            this->ia_carta_pendiente_a = -1;
+            this->ia_carta_pendiente_b = -1;
 
             ResultadoVolteoMemoria res_ia = this->juego.ejecutarJugadaIA(cA, cB);
             refrescar_tablero_ui();
 
             if (res_ia == ResultadoVolteoMemoria::PAR_LUPA_IA) {
+                // Dejamos ambas cartas visibles 1.35s para que el jugador vea el par antes de retirarlo
+                this->temporizador_resolucion_par_ia = 1.35;
                 actualizar_texto_estado(
-                    String("La IA halló un par de lupas, pero aún queda 1 par de LUPAS disponible. ¡Tu turno!")
+                    String("La IA encontro un par de lupas... mostrando cartas antes de retirarlas.")
                 );
             } else if (res_ia == ResultadoVolteoMemoria::PAR_OTRO_SIMBOLO) {
+                // Dejamos ambas cartas visibles 1.35s para que el jugador vea el par antes de retirarlo
+                this->temporizador_resolucion_par_ia = 1.35;
                 actualizar_texto_estado(
-                    String("La IA retiró un par de símbolos del tablero. ¡Tu turno, busca las LUPAS!")
+                    String("La IA encontro un par... mostrando cartas antes de retirarlas.")
                 );
             } else if (res_ia == ResultadoVolteoMemoria::NO_COINCIDE) {
-                this->temporizador_cierre = 0.85;
-                actualizar_texto_estado(String("La IA no acertó. Volteando cartas..."));
+                this->temporizador_cierre = 0.95;
+                actualizar_texto_estado(String("La IA no acerto. Volteando cartas..."));
             }
         }
     }

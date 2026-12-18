@@ -2,7 +2,7 @@
 #include <cstdlib>
 
 // ============================================================================
-// Implementación de structs auxiliares con asignaciones explícitas
+// Implementacion de structs auxiliares con asignaciones explicitas
 // ============================================================================
 
 CoordenadaCelda::CoordenadaCelda() {
@@ -45,8 +45,22 @@ MovimientoTablero::MovimientoTablero(int fA, int cA, int fB, int cB, int elimina
     this->fichasEliminadas = eliminadas;
 }
 
+RegistroAciertoTresEnRaya::RegistroAciertoTresEnRaya() {
+    this->numeroAcierto = 0;
+    this->puntosSumados = 0;
+    this->puntajeAcumulado = 0;
+    this->fichasEliminadas = 0;
+}
+
+RegistroAciertoTresEnRaya::RegistroAciertoTresEnRaya(int num, int sumados, int acumulado, int eliminadas) {
+    this->numeroAcierto = num;
+    this->puntosSumados = sumados;
+    this->puntajeAcumulado = acumulado;
+    this->fichasEliminadas = eliminadas;
+}
+
 // ============================================================================
-// Implementación de TableroTresEnRaya (100% DeSiGNAR)
+// Implementacion de TableroTresEnRaya (100% DeSiGNAR)
 // ============================================================================
 
 TableroTresEnRaya::TableroTresEnRaya() {
@@ -54,12 +68,15 @@ TableroTresEnRaya::TableroTresEnRaya() {
     this->columnas = 6;
     this->tiposFicha = 6;
     this->puntaje = 0;
+    this->puntajeObjetivo = 2000;
+    this->puntosPorAcierto = 200;
     this->combinacionesTotales = 0;
     this->comboActual = 0;
     this->estadoRng = 2463534242u;
     this->celdas.clear();
     this->ultimasCoincidencias.clear();
     this->colaExplosiones.clear();
+    this->registroAciertosAVL.clear();
     this->historialMovimientos.clear();
 }
 
@@ -68,7 +85,7 @@ int TableroTresEnRaya::indiceLineal(int fila, int columna) const {
 }
 
 int TableroTresEnRaya::generarTipoAleatorio() {
-    // Generador pseudoaleatorio lineal congruencial rápido y portable
+    // Generador pseudoaleatorio lineal congruencial rapido y portable
     this->estadoRng = (1664525u * this->estadoRng) + 1013904223u;
     unsigned int valor = (this->estadoRng >> 16) & 0x7FFFu;
     return static_cast<int>(valor % static_cast<unsigned int>(this->tiposFicha));
@@ -93,6 +110,24 @@ bool TableroTresEnRaya::formaCoincidenciaEnInicializacion(int fila, int columna,
         }
     }
 
+    // Revisar diagonal superior izquierda
+    if (fila >= 2 && columna >= 2) {
+        int d1 = this->celdas[static_cast<Designar::nat_t>(indiceLineal(fila - 1, columna - 1))];
+        int d2 = this->celdas[static_cast<Designar::nat_t>(indiceLineal(fila - 2, columna - 2))];
+        if (d1 == tipo && d2 == tipo) {
+            return true;
+        }
+    }
+
+    // Revisar diagonal superior derecha
+    if (fila >= 2 && (columna + 2) < this->columnas) {
+        int d1 = this->celdas[static_cast<Designar::nat_t>(indiceLineal(fila - 1, columna + 1))];
+        int d2 = this->celdas[static_cast<Designar::nat_t>(indiceLineal(fila - 2, columna + 2))];
+        if (d1 == tipo && d2 == tipo) {
+            return true;
+        }
+    }
+
     return false;
 }
 
@@ -108,6 +143,7 @@ void TableroTresEnRaya::inicializar(int numFilas, int numColumnas, int numTipos,
     this->celdas.clear();
     this->ultimasCoincidencias.clear();
     this->colaExplosiones.clear();
+    this->registroAciertosAVL.clear();
     this->historialMovimientos.clear();
 
     // Reservamos todas las celdas en el DynArray de DeSiGNAR inicializadas en CELDA_VACIA
@@ -149,8 +185,32 @@ int TableroTresEnRaya::getPuntaje() const {
     return this->puntaje;
 }
 
+int TableroTresEnRaya::getPuntajeObjetivo() const {
+    return this->puntajeObjetivo;
+}
+
+int TableroTresEnRaya::getPuntosPorAcierto() const {
+    return this->puntosPorAcierto;
+}
+
+void TableroTresEnRaya::setPuntajeObjetivo(int objetivo) {
+    this->puntajeObjetivo = (objetivo >= 200) ? objetivo : 2000;
+}
+
+void TableroTresEnRaya::setPuntosPorAcierto(int puntos) {
+    this->puntosPorAcierto = (puntos > 0) ? puntos : 200;
+}
+
+bool TableroTresEnRaya::alcanzoPuntajeObjetivo() const {
+    return this->puntaje >= this->puntajeObjetivo;
+}
+
 int TableroTresEnRaya::getCombinacionesTotales() const {
     return this->combinacionesTotales;
+}
+
+int TableroTresEnRaya::getTotalAciertosAVL() const {
+    return static_cast<int>(this->registroAciertosAVL.size());
 }
 
 int TableroTresEnRaya::getComboActual() const {
@@ -181,14 +241,14 @@ bool TableroTresEnRaya::sonAdyacentes(int f1, int c1, int f2, int c2) const {
 int TableroTresEnRaya::detectarYMarcarCoincidencias(int nivelCombo) {
     this->ultimasCoincidencias.clear();
 
-    // Máscara booleana en DynArray de DeSiGNAR para marcar sin duplicar cruces en L o T
+    // Mascara booleana en DynArray de DeSiGNAR para marcar sin duplicar cruces en L o T
     Designar::DynArray<bool> marcadas;
     int total = this->filas * this->columnas;
     for (int i = 0; i < total; ++i) {
         marcadas.append(false);
     }
 
-    // 1. Escaneo horizontal (filas): buscamos rachas de 3 o más fichas iguales
+    // 1. Escaneo horizontal (filas): buscamos rachas de 3 o mas fichas iguales
     for (int f = 0; f < this->filas; ++f) {
         int c = 0;
         while (c < this->columnas) {
@@ -214,7 +274,7 @@ int TableroTresEnRaya::detectarYMarcarCoincidencias(int nivelCombo) {
         }
     }
 
-    // 2. Escaneo vertical (columnas): buscamos rachas de 3 o más fichas iguales
+    // 2. Escaneo vertical (columnas): buscamos rachas de 3 o mas fichas iguales
     for (int c = 0; c < this->columnas; ++c) {
         int f = 0;
         while (f < this->filas) {
@@ -240,8 +300,48 @@ int TableroTresEnRaya::detectarYMarcarCoincidencias(int nivelCombo) {
         }
     }
 
+    // 2B. Escaneo diagonal descendente (\\): buscamos rachas de 3 o mas fichas iguales
+    for (int f = 0; f < this->filas; ++f) {
+        for (int c = 0; c < this->columnas; ++c) {
+            int tipo = getFicha(f, c);
+            if (tipo == CELDA_VACIA) {
+                continue;
+            }
+            if ((f + 2) < this->filas && (c + 2) < this->columnas &&
+                getFicha(f + 1, c + 1) == tipo && getFicha(f + 2, c + 2) == tipo) {
+                int k = 0;
+                while ((f + k) < this->filas && (c + k) < this->columnas &&
+                       getFicha(f + k, c + k) == tipo) {
+                    int idx = indiceLineal(f + k, c + k);
+                    marcadas[static_cast<Designar::nat_t>(idx)] = true;
+                    k = k + 1;
+                }
+            }
+        }
+    }
+
+    // 2C. Escaneo diagonal ascendente (/): buscamos rachas de 3 o mas fichas iguales
+    for (int f = 0; f < this->filas; ++f) {
+        for (int c = 0; c < this->columnas; ++c) {
+            int tipo = getFicha(f, c);
+            if (tipo == CELDA_VACIA) {
+                continue;
+            }
+            if ((f + 2) < this->filas && (c - 2) >= 0 &&
+                getFicha(f + 1, c - 1) == tipo && getFicha(f + 2, c - 2) == tipo) {
+                int k = 0;
+                while ((f + k) < this->filas && (c - k) >= 0 &&
+                       getFicha(f + k, c - k) == tipo) {
+                    int idx = indiceLineal(f + k, c - k);
+                    marcadas[static_cast<Designar::nat_t>(idx)] = true;
+                    k = k + 1;
+                }
+            }
+        }
+    }
+
     // 3. Recolectamos las celdas marcadas en DLList, encolamos sus mini-explosiones
-    //    en DynQueue y vaciamos la celda (-1) para que actúe la gravedad.
+    //    en DynQueue y vaciamos la celda (-1) para que actue la gravedad.
     int eliminadas = 0;
     for (int f = 0; f < this->filas; ++f) {
         for (int c = 0; c < this->columnas; ++c) {
@@ -258,7 +358,13 @@ int TableroTresEnRaya::detectarYMarcarCoincidencias(int nivelCombo) {
 
     if (eliminadas > 0) {
         this->combinacionesTotales = this->combinacionesTotales + 1;
-        this->puntaje = this->puntaje + (eliminadas * 100 * nivelCombo);
+        this->puntaje = this->puntaje + this->puntosPorAcierto;
+        this->registroAciertosAVL.insert(RegistroAciertoTresEnRaya(
+            this->combinacionesTotales,
+            this->puntosPorAcierto,
+            this->puntaje,
+            eliminadas
+        ));
     }
 
     return eliminadas;
@@ -280,14 +386,14 @@ bool TableroTresEnRaya::intentarIntercambio(int f1, int c1, int f2, int c2) {
     // Evaluamos si el intercambio genera al menos 3 iguales en fila o columna
     int eliminadas = detectarYMarcarCoincidencias(1);
     if (eliminadas == 0) {
-        // Movimiento inválido: revertimos el intercambio
+        // Movimiento invalido: revertimos el intercambio
         this->celdas[static_cast<Designar::nat_t>(idx2)] = this->celdas[static_cast<Designar::nat_t>(idx1)];
         this->celdas[static_cast<Designar::nat_t>(idx1)] = tmp;
         this->comboActual = 0;
         return false;
     }
 
-    // Movimiento válido: iniciamos racha de combo y apilamos en DynStack
+    // Movimiento valido: iniciamos racha de combo y apilamos en DynStack
     this->comboActual = 1;
     this->historialMovimientos.push(MovimientoTablero(f1, c1, f2, c2, eliminadas));
     return true;
@@ -308,7 +414,7 @@ int TableroTresEnRaya::aplicarGravedadYRelleno() {
             }
         }
 
-        // Rellenamos las celdas vacías que quedaron arriba con fichas nuevas aleatorias
+        // Rellenamos las celdas vacias que quedaron arriba con fichas nuevas aleatorias
         for (int f = filaEscritura; f >= 0; --f) {
             int nueva = generarTipoAleatorio();
             this->celdas[static_cast<Designar::nat_t>(indiceLineal(f, c))] = nueva;
@@ -331,7 +437,7 @@ bool TableroTresEnRaya::evaluarCascada() {
 }
 
 bool TableroTresEnRaya::tieneMovimientosPosibles() const {
-    // Comprobación ligera: probamos virtualmente cada par adyacente horizontal y vertical
+    // Comprobacion ligera: probamos virtualmente cada par adyacente horizontal y vertical
     for (int f = 0; f < this->filas; ++f) {
         for (int c = 0; c < this->columnas; ++c) {
             // Probar intercambio con el vecino derecho

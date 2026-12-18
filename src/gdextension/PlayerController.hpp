@@ -1,8 +1,8 @@
 #ifndef PLAYER_CONTROLLER_HPP
 #define PLAYER_CONTROLLER_HPP
 
-// PlayerController.hpp — Controlador 2D nativo en C++17 (CharacterBody2D)
-// Maneja movimiento por la mansión, colisiones y detección de zonas InteractableZone.
+// PlayerController.hpp - Controlador 2D nativo en C++17 (CharacterBody2D)
+// Maneja movimiento por la mansion, colisiones y deteccion de zonas InteractableZone.
 #include <godot_cpp/classes/character_body2d.hpp>
 #include <godot_cpp/classes/area2d.hpp>
 #include <godot_cpp/classes/label.hpp>
@@ -64,7 +64,7 @@ public:
     void set_interact_action(const godot::String& p_action);
     godot::String get_interact_action() const;
 
-    // Acción manual (por si se dispara desde un botón en pantalla)
+    // Accion manual (por si se dispara desde un boton en pantalla)
     bool trigger_interaction();
     godot::String get_current_object_id() const;
 };

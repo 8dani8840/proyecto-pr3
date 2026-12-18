@@ -4,10 +4,10 @@
 #include <string>
 
 // ============================================================
-// Categorías de pista para el expediente de la investigadora.
+// Categorias de pista para el expediente de la investigadora.
 // ============================================================
 enum class CategoriaPista {
-    FISICA,     // Evidencia física: manchas, huellas, armas
+    FISICA,     // Evidencia fisica: manchas, huellas, armas
     DOCUMENTAL, // Documentos: cartas, contratos, registros
     TESTIMONIAL,// Testimonios: grabaciones, declaraciones
     DIGITAL,    // Evidencia digital: correos, archivos
@@ -27,7 +27,7 @@ inline std::string categoriaAString(CategoriaPista cat) {
 
 // Convierte string a enum CategoriaPista
 inline CategoriaPista stringACategoria(const std::string& s) {
-    if (s == "Fisica" || s == "FISICA" || s == "fisica" || s == "Física") return CategoriaPista::FISICA;
+    if (s == "Fisica" || s == "FISICA" || s == "fisica" || s == "Fisica") return CategoriaPista::FISICA;
     if (s == "Documental" || s == "DOCUMENTAL" || s == "documental")       return CategoriaPista::DOCUMENTAL;
     if (s == "Testimonial" || s == "TESTIMONIAL" || s == "testimonial")    return CategoriaPista::TESTIMONIAL;
     if (s == "Digital" || s == "DIGITAL" || s == "digital")                return CategoriaPista::DIGITAL;
@@ -35,13 +35,13 @@ inline CategoriaPista stringACategoria(const std::string& s) {
 }
 
 // ============================================================
-// Pista: unidad de evidencia que se almacena en el Árbol AVL.
-// La clave de comparación es el ID numérico único.
+// Pista: unidad de evidencia que se almacena en el Arbol AVL.
+// La clave de comparacion es el ID numerico unico.
 // ============================================================
 struct Pista {
     int id;                    // Clave para el AVL
     std::string titulo;        // Nombre corto de la pista
-    std::string descripcion;   // Descripción narrativa completa
+    std::string descripcion;   // Descripcion narrativa completa
     CategoriaPista categoria;
     bool analizada;            // ¿Ya fue analizada por la investigadora?
 

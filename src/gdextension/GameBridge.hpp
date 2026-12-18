@@ -1,7 +1,7 @@
 ﻿#ifndef GAME_BRIDGE_HPP
 #define GAME_BRIDGE_HPP
 
-// GameBridge.hpp — Puente GDExtension entre GameEngine (C++17 + DeSiGNAR) y Godot 4
+// GameBridge.hpp - Puente GDExtension entre GameEngine (C++17 + DeSiGNAR) y Godot 4
 #include <godot_cpp/classes/node.hpp>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/variant/string.hpp>
@@ -14,7 +14,7 @@ class GameBridge : public godot::Node {
 
 private:
     // Instancia compartida de GameEngine para conservar el progreso DeSiGNAR
-    // al cambiar de escena (Menú -> Comienzo -> MapaNivel -> Habitación 1..5).
+    // al cambiar de escena (Menu -> Comienzo -> MapaNivel -> Habitacion 1..5).
     static GameEngine& shared_engine();
     static bool& progress_loaded_once();
 
@@ -43,7 +43,7 @@ public:
     godot::Array get_inventory() const;
     int get_total_items() const;
 
-    // ---- Pistas (Árbol AVL DeSiGNAR) ----
+    // ---- Pistas (Arbol AVL DeSiGNAR) ----
     bool add_clue(godot::String title, godot::String desc, godot::String category);
     bool analyze_clue(int id);
     godot::Array get_clues() const;
@@ -55,7 +55,7 @@ public:
     bool can_interact(godot::String object_id) const;
     godot::String get_interactable_prompt(godot::String object_id) const;
 
-    // ---- Sospechosos e Introducción (DeSiGNAR DynArray + DLList + Hash) ----
+    // ---- Sospechosos e Introduccion (DeSiGNAR DynArray + DLList + Hash) ----
     godot::Array get_suspects() const;
     godot::Dictionary get_suspect_by_id(godot::String id) const;
     godot::Dictionary get_suspect_by_index(int index) const;
@@ -95,9 +95,10 @@ public:
     godot::Array get_room_navigation_history(int max_items = 10) const;
     int get_max_unlocked_room() const;
 
-    // ---- Guardado y Carga Automática Persistente (user:// + DeSiGNAR) ----
+    // ---- Guardado y Carga Automatica Persistente (user:// + DeSiGNAR) ----
     bool save_progress();
     bool load_progress();
+    void ensure_previous_rooms_state(int room_id);
     bool has_saved_progress() const;
     bool delete_saved_progress();
     godot::String get_save_file_absolute_path() const;

@@ -1,16 +1,16 @@
 #include "structures/GestorSospechosos.hpp"
 
 // ============================================================================
-// GestorSospechosos.cpp — Implementación 100% respaldada por DeSiGNAR
+// GestorSospechosos.cpp - Implementacion 100% respaldada por DeSiGNAR
 // Combina:
-//   1) DynArray<Sospechoso> para acceso directo por índice (0..2)
-//   2) SeparateChainingHashTable<IndiceSospechoso> para búsqueda O(1) por id
+//   1) DynArray<Sospechoso> para acceso directo por indice (0..2)
+//   2) SeparateChainingHashTable<IndiceSospechoso> para busqueda O(1) por id
 //   3) DLList<Sospechoso> para recorrido ordenado de fichas
 // ============================================================================
 
 GestorSospechosos::GestorSospechosos()
     : indicePorId(11, CmpIndiceSospechoso(), &GestorSospechosos::hashIndiceSospechoso) {
-    // Inicialización explícita de las colecciones DeSiGNAR
+    // Inicializacion explicita de las colecciones DeSiGNAR
     this->catalogoOrdenado.clear();
     this->listaPerfiles.clear();
 }
@@ -24,7 +24,7 @@ void GestorSospechosos::registrar(const Sospechoso& sospechoso) {
         existente->declaracion = sospechoso.declaracion;
         existente->datoClave = sospechoso.datoClave;
 
-        // Sincronizar también la entrada correspondiente en la DLList de DeSiGNAR
+        // Sincronizar tambien la entrada correspondiente en la DLList de DeSiGNAR
         for (Designar::DLList<Sospechoso>::Iterator it(this->listaPerfiles);
              it.has_current(); it.next()) {
             Sospechoso& item = it.get_current();
@@ -39,7 +39,7 @@ void GestorSospechosos::registrar(const Sospechoso& sospechoso) {
         return;
     }
 
-    // 2. Insertar en el DynArray y registrar su posición en la Tabla Hash
+    // 2. Insertar en el DynArray y registrar su posicion en la Tabla Hash
     Designar::nat_t pos = this->catalogoOrdenado.size();
     this->catalogoOrdenado.append(sospechoso);
     this->indicePorId.insert(IndiceSospechoso(sospechoso.id, pos));

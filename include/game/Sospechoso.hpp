@@ -4,12 +4,12 @@
 // ============================================================================
 // Sospechoso.hpp
 // Modelo de dominio para cada sospechoso del juego de misterio en 2D.
-// Contiene únicamente los campos oficiales de la ficha de investigación:
-//   - id          : identificador único en minúsculas ("kael", "alice", "damian")
-//   - nombre      : nombre visible ("Kael", "Alice", "Damián")
-//   - rolVinculo  : rol o vínculo con la víctima / mansión
+// Contiene unicamente los campos oficiales de la ficha de investigacion:
+//   - id          : identificador unico en minusculas ("kael", "alice", "damian")
+//   - nombre      : nombre visible ("Kael", "Alice", "Damian")
+//   - rolVinculo  : rol o vinculo con la victima / mansion
 //   - declaracion : testimonio literal ("Dice")
-//   - datoClave   : información relevante para la investigación
+//   - datoClave   : informacion relevante para la investigacion
 // ============================================================================
 
 #include <string>

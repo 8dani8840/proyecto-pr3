@@ -50,7 +50,7 @@ private:
     // Helper: obtener claves del inventario para validar condiciones de escenas
     Designar::DynArray<std::string> obtenerClavesInventario() const;
 
-    // Helper: registrar acción y agregar alerta
+    // Helper: registrar accion y agregar alerta
     void registrarAccion(TipoEvento tipo, const std::string& descripcion);
 
 public:
@@ -64,14 +64,15 @@ public:
     // Reinicia completamente la partida y todas las estructuras DeSiGNAR
     void reiniciar();
 
-    // ---- Gestión de Inventario (Tabla Hash DeSiGNAR) ----
+    // ---- Gestion de Inventario (Tabla Hash DeSiGNAR) ----
     bool recogerObjeto(const std::string& clave, const std::string& nombre, const std::string& desc);
     bool usarObjeto(const std::string& clave);
     bool tieneObjeto(const std::string& clave) const;
     ObjetoInventario* consultarObjeto(const std::string& clave);
     Designar::DynArray<ObjetoInventario> obtenerInventario() const;
+    void limpiarInventario();
 
-    // ---- Gestión de Pistas (Árbol AVL DeSiGNAR) ----
+    // ---- Gestion de Pistas (Arbol AVL DeSiGNAR) ----
     bool agregarPista(const std::string& titulo, const std::string& desc, CategoriaPista cat);
     bool marcarPistaAnalizada(int id);
     Pista* buscarPista(int id);

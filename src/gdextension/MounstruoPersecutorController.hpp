@@ -5,14 +5,14 @@
 // MounstruoPersecutorController.hpp
 // Controlador GDExtension (C++17, Godot 4.7) para `mounstruo` en habitacion3.
 //
-// Características:
-//   - IA de persecución por pasillos respaldada por MapaPasillosHab3
+// Caracteristicas:
+//   - IA de persecucion por pasillos respaldada por MapaPasillosHab3
 //     (BFS sobre rejilla con Designar::DynQueue + muros en Designar::DynArray).
-//   - Velocidad moderada ("no tan rápido") para mantener tensión justa.
-//   - Pausa automática durante el minijuego de `instantanea` (Alice) y
-//     reanudación automática al terminar o cerrar el puzzle.
+//   - Velocidad moderada ("no tan rapido") para mantener tension justa.
+//   - Pausa automatica durante el minijuego de `instantanea` (Alice) y
+//     reanudacion automatica al terminar o cerrar el puzzle.
 //   - Desvanecimiento suave al recibir el impacto de una estrella `oportunidad`
-//     y reaparición en su punto de inicio original.
+//     y reaparicion en su punto de inicio original.
 // ============================================================================
 
 #include "structures/MapaPasillosHab3.hpp"
@@ -43,6 +43,8 @@ private:
 
     godot::Vector2 posicion_inicio;
     godot::Vector2 objetivo_actual_bfs;
+    godot::Vector2 posicion_anterior_fisica;
+    double tiempo_sin_avance;
 
     godot::Sprite2D* sprite_mounstruo;
     MapaPasillosHab3 mapa_pasillos;

@@ -3,23 +3,23 @@
 
 // ============================================================================
 // MapaHabitacion4.hpp
-// Modelo geométrico y de dominio 100% C++17 + DeSiGNAR para habitacion4
-// (Dormitorio Gótico — `res://assets/habitacion4.png` en viewport 1280x720).
+// Modelo geometrico y de dominio 100% C++17 + DeSiGNAR para habitacion4
+// (Dormitorio Gotico - `res://assets/habitacion4.png` en viewport 1280x720).
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   1) Designar::DynArray<ObstaculoHab4>:
-//        Almacena los límites exteriores de la habitación y los rectángulos
-//        de colisión real sobre cada mueble visible (cama con dosel, tocador,
-//        maletas, armario, chimenea, sillón, escritorio, cajas, cofre y librero)
-//        para construir los CollisionShape2D dentro del StaticBody2D `Walls`.
+//        Almacena UNICAMENTE las colisiones esenciales de habitacion4:
+//        los 4 limites exteriores de la sala y los 2 muebles principales
+//        estrictamente necesarios (tocador izquierdo y cama con dosel central)
+//        con holgura suficiente para que Elara se mueva con comodidad.
 //   2) Designar::AVLTree<ZonaInteresHab4, CmpZonaInteresHab4>:
-//        Árbol AVL autobalanceado con búsqueda O(log n) para las coordenadas
-//        clave de habitacion4 (spawn del jugador y puntos de interés para
-//        cámara con zoom e inspección).
+//        Arbol AVL autobalanceado con busqueda O(log n) para las coordenadas
+//        clave de habitacion4 (spawn del jugador y puntos de interes para
+//        camara con zoom e inspeccion).
 //   3) Designar::SeparateChainingHashTable<EstadoZonaHab4, CmpEstadoZonaHab4>:
-//        Tabla Hash O(1) que registra qué zonas/muebles han sido inspeccionados.
+//        Tabla Hash O(1) que registra que zonas/muebles han sido inspeccionados.
 //   4) Designar::DynStack<std::string>:
-//        Bitácora LIFO de eventos ocurridos dentro de habitacion4.
+//        Bitacora LIFO de eventos ocurridos dentro de habitacion4.
 // ============================================================================
 
 #include <array.hpp>
@@ -90,6 +90,11 @@ public:
     ~MapaHabitacion4() = default;
 
     void reiniciar();
+
+    // Aplica ajustes especificos de colision segun el culpable activo sobre el
+    // Designar::DynArray<ObstaculoHab4> (para Alice baja la colision a la altura
+    // de la cama/mesa sin alterar los casos de Damian ni Kael).
+    void aplicarAjusteCulpable(const std::string& culpableId);
 
     // Retorna el DynArray de muros y muebles para construir StaticBody2D en Godot 4.7
     const Designar::DynArray<ObstaculoHab4>& obtenerObstaculos() const;

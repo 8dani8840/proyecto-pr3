@@ -7,7 +7,7 @@
 #include <avltree.hpp>
 
 // ============================================================
-// ArbolAVL: Árbol Binario de Búsqueda autobalanceado (AVL).
+// ArbolAVL: Arbol Binario de Busqueda autobalanceado (AVL).
 // Respaldado internamente por DeSiGNAR::AVLTree.
 // ============================================================
 class ArbolAVL {

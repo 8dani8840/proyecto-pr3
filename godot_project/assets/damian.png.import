@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://377mf5235xme"
-path="res://.godot/imported/habitacion2.jpeg-7679922fdee3ab18c941ac0dfc926199.ctex"
+uid="uid://chdmyixdjavjr"
+path="res://.godot/imported/damian.png-659788458c294819df819299f8f559e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/habitacion2.jpeg"
-dest_files=["res://.godot/imported/habitacion2.jpeg-7679922fdee3ab18c941ac0dfc926199.ctex"]
+source_file="res://assets/damian.png"
+dest_files=["res://.godot/imported/damian.png-659788458c294819df819299f8f559e7.ctex"]
 
 [params]
 

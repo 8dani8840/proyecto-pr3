@@ -12,7 +12,7 @@
 // ============================================================
 class ColaAlertas {
 private:
-    static const int CAPACIDAD_MAX = 50; // Límite de alertas pendientes
+    static const int CAPACIDAD_MAX = 50; // Limite de alertas pendientes
     Designar::DynQueue<Evento> cola;
 
 public:

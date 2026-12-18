@@ -3,6 +3,7 @@
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
+#include <godot_cpp/classes/style_box_flat.hpp>
 #include <godot_cpp/variant/callable.hpp>
 #include <godot_cpp/variant/color.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
@@ -89,7 +90,7 @@ void MapController::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::NODE_PATH, "room5_button_path"),
                  "set_room5_button_path", "get_room5_button_path");
 
-    // Métodos públicos y callbacks
+    // Metodos publicos y callbacks
     ClassDB::bind_method(D_METHOD("refresh_map_ui"), &MapController::refresh_map_ui);
     ClassDB::bind_method(D_METHOD("_on_room_button_pressed", "room_id"), &MapController::_on_room_button_pressed);
     ClassDB::bind_method(D_METHOD("_on_back_pressed"), &MapController::_on_back_pressed);
@@ -149,7 +150,7 @@ void MapController::_ready() {
 
     GameBridge* bridge = resolve_bridge();
 
-    // Construir la colección DynArray (DeSiGNAR) y conectar cada botón 1..5
+    // Construir la coleccion DynArray (DeSiGNAR) y conectar cada boton 1..5
     rebuild_room_bindings();
 
     for (Designar::nat_t i = 0; i < this->room_bindings.size(); ++i) {
@@ -158,19 +159,19 @@ void MapController::_ready() {
             continue;
         }
         if (Button* btn = Object::cast_to<Button>(get_node_or_null(binding.button_path))) {
-            // Enlazamos la señal pressed pasando el ID de la habitación (1..5)
+            // Enlazamos la señal pressed pasando el ID de la habitacion (1..5)
             btn->connect("pressed", Callable(this, "_on_room_button_pressed").bind(binding.room_id));
         }
     }
 
-    // Conectar botón de regreso al Menú Principal si existe
+    // Conectar boton de regreso al Menu Principal si existe
     if (!this->back_button_path.is_empty()) {
         if (Button* back_btn = Object::cast_to<Button>(get_node_or_null(this->back_button_path))) {
             back_btn->connect("pressed", Callable(this, "_on_back_pressed"));
         }
     }
 
-    // Conectar botón opcional de reinicio de partida (borra el guardado en user://)
+    // Conectar boton opcional de reinicio de partida (borra el guardado en user://)
     if (!this->reset_button_path.is_empty()) {
         if (Button* reset_btn = Object::cast_to<Button>(get_node_or_null(this->reset_button_path))) {
             reset_btn->connect("pressed", Callable(this, "_on_reset_pressed"));
@@ -180,7 +181,7 @@ void MapController::_ready() {
     // Refrescar el estado visual de las 5 habitaciones desde DeSiGNAR
     refresh_map_ui();
 
-    // Mostrar el mensaje más reciente de la cola FIFO de DeSiGNAR si existe
+    // Mostrar el mensaje mas reciente de la cola FIFO de DeSiGNAR si existe
     if (bridge != nullptr && bridge->has_map_messages()) {
         String last_message("");
         while (bridge->has_map_messages()) {
@@ -198,7 +199,7 @@ void MapController::refresh_map_ui() {
         return;
     }
 
-    // Recorremos el DynArray de DeSiGNAR y aplicamos feedback visual según el estado
+    // Recorremos el DynArray de DeSiGNAR y aplicamos feedback visual segun el estado
     for (Designar::nat_t i = 0; i < this->room_bindings.size(); ++i) {
         const RoomHotspotBinding& binding = this->room_bindings[i];
         if (binding.button_path.is_empty()) {
@@ -221,29 +222,58 @@ void MapController::refresh_map_ui() {
         int required = int(info.get("clues_required", 0));
         String room_name = String(info.get("name", ""));
 
-        // Importante: NO deshabilitamos el botón bloqueado para que el jugador pueda
-        // hacer clic y recibir el aviso visual/sonoro de que aún está bloqueado.
+        // Importante: NO deshabilitamos el boton bloqueado para que el jugador pueda
+        // hacer clic y recibir el aviso visual/sonoro de que aun esta bloqueado.
         if (resolved) {
-            btn->set_text(String::num_int64(binding.room_id) + String(" ✓"));
-            btn->set_modulate(Color(0.55f, 1.0f, 0.65f, 0.95f));
+            // Estilo estrictamente negro/gris oscuro para el OK sobre mapa_nivel (nunca verde)
+            btn->set_text(String::num_int64(binding.room_id) + String(" OK"));
+            btn->set_modulate(Color(1.0f, 1.0f, 1.0f, 1.0f));
+            btn->add_theme_color_override("font_color", Color(0.88f, 0.88f, 0.88f, 1.0f));
+            btn->add_theme_color_override("font_hover_color", Color(0.96f, 0.96f, 0.96f, 1.0f));
+            btn->add_theme_color_override("font_pressed_color", Color(0.75f, 0.75f, 0.75f, 1.0f));
+
+            Ref<StyleBoxFlat> estilo_ok_negro;
+            estilo_ok_negro.instantiate();
+            estilo_ok_negro->set_bg_color(Color(0.08f, 0.08f, 0.08f, 0.96f)); // #141414
+            estilo_ok_negro->set_border_color(Color(0.30f, 0.30f, 0.30f, 0.95f)); // gris discreto
+            estilo_ok_negro->set_border_width_all(2);
+            estilo_ok_negro->set_corner_radius_all(28);
+            btn->add_theme_stylebox_override("normal", estilo_ok_negro);
+
+            Ref<StyleBoxFlat> estilo_ok_hover;
+            estilo_ok_hover.instantiate();
+            estilo_ok_hover->set_bg_color(Color(0.14f, 0.14f, 0.14f, 0.98f)); // #242424
+            estilo_ok_hover->set_border_color(Color(0.45f, 0.45f, 0.45f, 1.0f));
+            estilo_ok_hover->set_border_width_all(2);
+            estilo_ok_hover->set_corner_radius_all(28);
+            btn->add_theme_stylebox_override("hover", estilo_ok_hover);
+
+            Ref<StyleBoxFlat> estilo_ok_pressed;
+            estilo_ok_pressed.instantiate();
+            estilo_ok_pressed->set_bg_color(Color(0.05f, 0.05f, 0.05f, 0.98f)); // #0d0d0d
+            estilo_ok_pressed->set_border_color(Color(0.24f, 0.24f, 0.24f, 0.95f));
+            estilo_ok_pressed->set_border_width_all(2);
+            estilo_ok_pressed->set_corner_radius_all(28);
+            btn->add_theme_stylebox_override("pressed", estilo_ok_pressed);
+
             btn->set_tooltip_text(room_name + String(" (Resuelta)"));
         } else if (unlocked) {
             btn->set_text(String::num_int64(binding.room_id));
             btn->set_modulate(Color(1.0f, 0.92f, 0.55f, 1.0f));
             if (required > 0) {
                 btn->set_tooltip_text(
-                    room_name + String(" — Disponible (") +
+                    room_name + String(" - Disponible (") +
                     String::num_int64(collected) + String("/") +
                     String::num_int64(required) + String(" pistas)")
                 );
             } else {
-                btn->set_tooltip_text(room_name + String(" — Disponible"));
+                btn->set_tooltip_text(room_name + String(" - Disponible"));
             }
         } else {
-            btn->set_text(String("🔒 ") + String::num_int64(binding.room_id));
+            btn->set_text(String("[Bloqueada] ") + String::num_int64(binding.room_id));
             btn->set_modulate(Color(0.62f, 0.58f, 0.58f, 0.80f));
             btn->set_tooltip_text(
-                room_name + String(" — Bloqueada (resuelve primero la Habitación ") +
+                room_name + String(" - Bloqueada (resuelve primero la Habitacion ") +
                 String::num_int64(binding.room_id - 1) + String(")")
             );
         }
@@ -256,25 +286,25 @@ void MapController::_on_room_button_pressed(int room_id) {
         return;
     }
 
-    // Consultamos al gestor DeSiGNAR si la habitación está desbloqueada
+    // Consultamos al gestor DeSiGNAR si la habitacion esta desbloqueada
     Dictionary access = bridge->try_enter_room(room_id);
     bool allowed = bool(access.get("allowed", false));
     String scene_path = String(access.get("scene_path", ""));
     String message = String(access.get("message", ""));
 
     if (!allowed) {
-        // Habitación bloqueada: impedir entrada y mostrar feedback claro
+        // Habitacion bloqueada: impedir entrada y mostrar feedback claro
         update_feedback_message(message, true);
         play_locked_sound();
         emit_signal("room_locked_clicked", room_id, message);
         return;
     }
 
-    // Validar que el archivo .tscn de la habitación exista antes de cambiar escena
+    // Validar que el archivo .tscn de la habitacion exista antes de cambiar escena
     ResourceLoader* loader = ResourceLoader::get_singleton();
     if (scene_path.is_empty() || (loader != nullptr && !loader->exists(scene_path))) {
-        String missing_msg = String("La escena de la Habitación ") + String::num_int64(room_id) +
-                             String(" aún no está creada: ") + scene_path;
+        String missing_msg = String("La escena de la Habitacion ") + String::num_int64(room_id) +
+                             String(" aun no esta creada: ") + scene_path;
         update_feedback_message(missing_msg, true);
         return;
     }
@@ -300,12 +330,12 @@ void MapController::_on_reset_pressed() {
         return;
     }
 
-    // Reinicia las estructuras DeSiGNAR (solo Habitación 1 desbloqueada)
+    // Reinicia las estructuras DeSiGNAR (solo Habitacion 1 desbloqueada)
     // y elimina el archivo user://cold_case_save.json del disco.
     bridge->reset_game();
     refresh_map_ui();
     update_feedback_message(
-        String("Progreso reiniciado. Solo la Habitación 1 está disponible."),
+        String("Progreso reiniciado. Solo la Habitacion 1 esta disponible."),
         false
     );
 }

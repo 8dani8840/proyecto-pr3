@@ -30,7 +30,7 @@ int PuzzlePiezasFoto::siguienteAleatorio(int limite) {
     if (limite <= 1) {
         return 0;
     }
-    // LCG clásico: rápido, portable y suficiente para barajar piezas
+    // LCG clasico: rapido, portable y suficiente para barajar piezas
     this->estadoRng = (1664525u * this->estadoRng) + 1013904223u;
     unsigned int valor = (this->estadoRng >> 16) & 0x7FFFu;
     return static_cast<int>(valor % static_cast<unsigned int>(limite));
@@ -57,7 +57,7 @@ void PuzzlePiezasFoto::inicializar(int numFilas, int numColumnas, unsigned int s
         this->ranuras[static_cast<Designar::nat_t>(j)] = tmp;
     }
 
-    // 3. Si por azar quedó armada, intercambiamos las dos primeras ranuras
+    // 3. Si por azar quedo armada, intercambiamos las dos primeras ranuras
     if (estaResuelto() && total >= 2) {
         int tmp = this->ranuras[0];
         this->ranuras[0] = this->ranuras[1];

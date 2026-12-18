@@ -12,7 +12,7 @@
 using namespace godot;
 
 // ============================================================================
-// Implementación de OpcionCulpable con asignaciones explícitas
+// Implementacion de OpcionCulpable con asignaciones explicitas
 // ============================================================================
 
 OpcionCulpable::OpcionCulpable() {
@@ -26,12 +26,12 @@ OpcionCulpable::OpcionCulpable(const std::string& idOpcion, const std::string& t
 }
 
 // ============================================================================
-// Implementación de SelectorCulpableController (100% DeSiGNAR)
+// Implementacion de SelectorCulpableController (100% DeSiGNAR)
 // ============================================================================
 
 SelectorCulpableController::SelectorCulpableController() {
     this->game_bridge_path = NodePath();
-    this->permitir_seleccion_manual = true;
+    this->permitir_seleccion_manual = false;
     this->opciones.clear();
     this->label_titulo = nullptr;
     this->desplegable_culpable = nullptr;
@@ -39,7 +39,7 @@ SelectorCulpableController::SelectorCulpableController() {
 }
 
 bool& SelectorCulpableController::asignacion_automatica_hecha() {
-    // Evita re-sortear el culpable si el jugador vuelve al menú durante la misma sesión
+    // Evita re-sortear el culpable si el jugador vuelve al menu durante la misma sesion
     static bool hecha = false;
     return hecha;
 }
@@ -69,7 +69,7 @@ GameBridge* SelectorCulpableController::resolver_bridge() const {
             return b;
         }
     }
-    // Respaldo automático: busca GameBridge en la raíz de la escena actual si la ruta relativa varía
+    // Respaldo automatico: busca GameBridge en la raiz de la escena actual si la ruta relativa varia
     if (SceneTree* tree = get_tree()) {
         if (Node* raiz = tree->get_current_scene()) {
             return Object::cast_to<GameBridge>(raiz->get_node_or_null(NodePath("GameBridge")));
@@ -81,10 +81,10 @@ GameBridge* SelectorCulpableController::resolver_bridge() const {
 void SelectorCulpableController::poblar_opciones_designar() {
     // Cargamos las opciones en Designar::DynArray (cero std::vector)
     this->opciones.clear();
-    this->opciones.append(OpcionCulpable("auto", "Automático (Sorpresa)"));
+    this->opciones.append(OpcionCulpable("auto", "Automatico (Sorpresa)"));
     this->opciones.append(OpcionCulpable("kael", "Kael"));
     this->opciones.append(OpcionCulpable("alice", "Alice"));
-    this->opciones.append(OpcionCulpable("damian", "Damián"));
+    this->opciones.append(OpcionCulpable("damian", "Damian"));
 }
 
 void SelectorCulpableController::construir_ui_si_es_necesario() {
@@ -95,7 +95,7 @@ void SelectorCulpableController::construir_ui_si_es_necesario() {
     add_theme_constant_override("separation", 6);
 
     this->label_titulo = memnew(Label);
-    this->label_titulo->set_text("Modo prueba — Culpable de la partida:");
+    this->label_titulo->set_text("Modo prueba - Culpable de la partida:");
     this->label_titulo->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
     this->label_titulo->add_theme_font_size_override("font_size", 14);
     this->label_titulo->add_theme_color_override("font_color", Color(0.92f, 0.80f, 0.48f, 1.0f));
@@ -158,10 +158,10 @@ void SelectorCulpableController::_ready() {
         ConfigCulpable::PERMITIR_SELECCION_MANUAL_CULPABLE && this->permitir_seleccion_manual;
 
     if (!modo_manual_habilitado) {
-        // MODO FINAL / AUTOMÁTICO: ocultamos el selector por completo
+        // MODO FINAL / AUTOMATICO: ocultamos el selector por completo
         set_visible(false);
 
-        // Si no hay una partida guardada en disco y aún no se sorteó en esta sesión,
+        // Si no hay una partida guardada en disco y aun no se sorteo en esta sesion,
         // asignamos/rotamos un culpable sorpresivo en secreto usando Designar::DynQueue.
         if (bridge != nullptr && !asignacion_automatica_hecha()) {
             asignacion_automatica_hecha() = true;
@@ -173,7 +173,7 @@ void SelectorCulpableController::_ready() {
         return;
     }
 
-    // MODO PRUEBA: mostramos el selector manual en el menú principal
+    // MODO PRUEBA: mostramos el selector manual en el menu principal
     set_visible(true);
     poblar_opciones_designar();
     construir_ui_si_es_necesario();
@@ -192,11 +192,11 @@ void SelectorCulpableController::_on_opcion_seleccionada(int indice) {
 
     const OpcionCulpable& opcion = this->opciones[static_cast<Designar::nat_t>(indice)];
     if (opcion.id == "auto") {
-        // Modo automático dentro del selector: rota de forma sorpresiva sin revelar quién tocó
+        // Modo automatico dentro del selector: rota de forma sorpresiva sin revelar quien toco
         int semilla = static_cast<int>(Time::get_singleton()->get_ticks_msec());
         bridge->select_random_culprit(semilla);
         if (this->label_estado != nullptr) {
-            this->label_estado->set_text("Culpable asignado en secreto (Automático).");
+            this->label_estado->set_text("Culpable asignado en secreto (Automatico).");
         }
     } else {
         // Modo manual: fija al sospechoso elegido para probar sus pistas de inmediato

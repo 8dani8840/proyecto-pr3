@@ -3,8 +3,11 @@
 
 #include <godot_cpp/classes/center_container.hpp>
 #include <godot_cpp/classes/engine.hpp>
+#include <godot_cpp/classes/image.hpp>
+#include <godot_cpp/classes/image_texture.hpp>
 #include <godot_cpp/classes/input_event_key.hpp>
 #include <godot_cpp/classes/input_event_mouse_button.hpp>
+#include <godot_cpp/classes/project_settings.hpp>
 #include <godot_cpp/classes/resource_loader.hpp>
 #include <godot_cpp/classes/scene_tree.hpp>
 #include <godot_cpp/classes/style_box_flat.hpp>
@@ -31,7 +34,7 @@ inline std::string godot_to_std(const String& texto) {
 } // namespace
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 VisorPistasController::VisorPistasController() {
     this->clue_tree_path = NodePath();
@@ -42,11 +45,12 @@ VisorPistasController::VisorPistasController() {
     this->label_encabezado = nullptr;
     this->rect_imagen_grande = nullptr;
     this->label_descripcion = nullptr;
+    this->boton_accion_modal = nullptr;
     this->label_ayuda_cierre = nullptr;
 }
 
 GestorPistasVisuales& VisorPistasController::gestor_compartido() {
-    // Instancia única del AVLTree de pistas visuales mientras corre el juego
+    // Instancia unica del AVLTree de pistas visuales mientras corre el juego
     static GestorPistasVisuales instancia;
     return instancia;
 }
@@ -58,7 +62,7 @@ void VisorPistasController::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::NODE_PATH, "clue_tree_path"),
                  "set_clue_tree_path", "get_clue_tree_path");
 
-    // Métodos públicos expuestos a Godot
+    // Metodos publicos expuestos a Godot
     ClassDB::bind_method(D_METHOD("agregar_pista_visual", "nombre", "ruta_imagen", "texto_corto"),
                          &VisorPistasController::agregar_pista_visual);
     ClassDB::bind_method(D_METHOD("tiene_pista_visual", "nombre"),
@@ -69,6 +73,8 @@ void VisorPistasController::_bind_methods() {
                          &VisorPistasController::mostrar_modal_imagen);
     ClassDB::bind_method(D_METHOD("mostrar_modal_imagen_con_contexto", "ruta_imagen", "encabezado", "texto_corto", "contexto"),
                          &VisorPistasController::mostrar_modal_imagen_con_contexto);
+    ClassDB::bind_method(D_METHOD("mostrar_modal_imagen_con_accion", "ruta_imagen", "encabezado", "texto_corto", "contexto", "texto_boton_accion"),
+                         &VisorPistasController::mostrar_modal_imagen_con_accion);
     ClassDB::bind_method(D_METHOD("ocultar_modal"), &VisorPistasController::ocultar_modal);
     ClassDB::bind_method(D_METHOD("esta_modal_abierto"), &VisorPistasController::esta_modal_abierto);
     ClassDB::bind_method(D_METHOD("limpiar_pistas_visuales"), &VisorPistasController::limpiar_pistas_visuales);
@@ -80,13 +86,17 @@ void VisorPistasController::_bind_methods() {
                          &VisorPistasController::_on_overlay_gui_input);
     ClassDB::bind_method(D_METHOD("_on_tarjeta_gui_input", "event"),
                          &VisorPistasController::_on_tarjeta_gui_input);
+    ClassDB::bind_method(D_METHOD("_on_boton_accion_modal_pressed"),
+                         &VisorPistasController::_on_boton_accion_modal_pressed);
 
-    // Señales reactivas
+    // Senales reactivas
     ADD_SIGNAL(MethodInfo("pista_visual_agregada", PropertyInfo(Variant::STRING, "nombre")));
     ADD_SIGNAL(MethodInfo("modal_cerrado"));
     ADD_SIGNAL(MethodInfo("modal_imagen_pulsada",
                           PropertyInfo(Variant::STRING, "contexto"),
                           PropertyInfo(Variant::BOOL, "doble_clic")));
+    ADD_SIGNAL(MethodInfo("modal_accion_pulsada",
+                          PropertyInfo(Variant::STRING, "contexto")));
 }
 
 void VisorPistasController::_ready() {
@@ -94,7 +104,7 @@ void VisorPistasController::_ready() {
         return;
     }
 
-    // Este Control ocupa toda la pantalla pero deja pasar clics cuando el modal está oculto
+    // Este Control ocupa toda la pantalla pero deja pasar clics cuando el modal esta oculto
     set_anchors_preset(Control::PRESET_FULL_RECT);
     set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
 
@@ -117,7 +127,7 @@ void VisorPistasController::_unhandled_input(const Ref<InputEvent>& event) {
         return;
     }
 
-    // También permitimos cerrar la vista grande con la tecla ESC
+    // Tambien permitimos cerrar la vista grande con la tecla ESC
     Ref<InputEventKey> key_event = event;
     if (key_event.is_valid() && key_event->is_pressed() && key_event->get_keycode() == KEY_ESCAPE) {
         ocultar_modal();
@@ -139,13 +149,13 @@ void VisorPistasController::construir_modal_si_es_necesario() {
     this->overlay_fondo->connect("gui_input", Callable(this, "_on_overlay_gui_input"));
     add_child(this->overlay_fondo);
 
-    // 2. CenterContainer para centrar la tarjeta modal en cualquier resolución
+    // 2. CenterContainer para centrar la tarjeta modal en cualquier resolucion
     CenterContainer* centro = memnew(CenterContainer);
     centro->set_anchors_preset(Control::PRESET_FULL_RECT);
     centro->set_mouse_filter(Control::MOUSE_FILTER_PASS);
     this->overlay_fondo->add_child(centro);
 
-    // 3. Tarjeta central con borde dorado/gótico (detecta clic/doble clic directo sobre la imagen)
+    // 3. Tarjeta central con borde dorado/gotico (detecta clic/doble clic directo sobre la imagen)
     this->contenedor_imagen = memnew(PanelContainer);
     this->contenedor_imagen->set_name("TarjetaImagenPista");
     this->contenedor_imagen->set_custom_minimum_size(Vector2(620.0f, 470.0f));
@@ -174,7 +184,7 @@ void VisorPistasController::construir_modal_si_es_necesario() {
     this->label_encabezado->add_theme_color_override("font_color", Color(0.98f, 0.85f, 0.48f, 1.0f));
     vbox->add_child(this->label_encabezado);
 
-    // 6. TextureRect grande manteniendo proporción original de la imagen
+    // 6. TextureRect grande manteniendo proporcion original de la imagen
     this->rect_imagen_grande = memnew(TextureRect);
     this->rect_imagen_grande->set_custom_minimum_size(Vector2(540.0f, 320.0f));
     this->rect_imagen_grande->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
@@ -182,7 +192,7 @@ void VisorPistasController::construir_modal_si_es_necesario() {
     this->rect_imagen_grande->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
     vbox->add_child(this->rect_imagen_grande);
 
-    // 7. Descripción breve opcional
+    // 7. Descripcion breve opcional
     this->label_descripcion = memnew(Label);
     this->label_descripcion->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
     this->label_descripcion->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
@@ -190,7 +200,40 @@ void VisorPistasController::construir_modal_si_es_necesario() {
     this->label_descripcion->add_theme_color_override("font_color", Color(0.93f, 0.91f, 0.86f, 1.0f));
     vbox->add_child(this->label_descripcion);
 
-    // 8. Indicación discreta de cierre
+    // 7B. Boton de accion destacado sobre la tarjeta grande (oculto salvo cuando se solicita, ej. "usar llave")
+    this->boton_accion_modal = memnew(Button);
+    this->boton_accion_modal->set_name("BotonAccionModal");
+    this->boton_accion_modal->set_custom_minimum_size(Vector2(240.0f, 46.0f));
+    this->boton_accion_modal->set_h_size_flags(Control::SIZE_SHRINK_CENTER);
+    this->boton_accion_modal->set_focus_mode(Control::FOCUS_NONE);
+    this->boton_accion_modal->set_default_cursor_shape(Control::CURSOR_POINTING_HAND);
+    this->boton_accion_modal->set_visible(false);
+    this->boton_accion_modal->add_theme_font_size_override("font_size", 20);
+    this->boton_accion_modal->add_theme_color_override("font_color", Color(1.0f, 0.95f, 0.78f, 1.0f));
+
+    Ref<StyleBoxFlat> estilo_btn_accion;
+    estilo_btn_accion.instantiate();
+    estilo_btn_accion->set_bg_color(Color(0.24f, 0.16f, 0.06f, 0.98f));
+    estilo_btn_accion->set_border_color(Color(0.96f, 0.78f, 0.34f, 1.0f));
+    estilo_btn_accion->set_border_width_all(2);
+    estilo_btn_accion->set_corner_radius_all(8);
+    estilo_btn_accion->set_content_margin_all(10.0f);
+    this->boton_accion_modal->add_theme_stylebox_override("normal", estilo_btn_accion);
+
+    Ref<StyleBoxFlat> estilo_btn_hover;
+    estilo_btn_hover.instantiate();
+    estilo_btn_hover->set_bg_color(Color(0.36f, 0.24f, 0.09f, 1.0f));
+    estilo_btn_hover->set_border_color(Color(1.0f, 0.88f, 0.48f, 1.0f));
+    estilo_btn_hover->set_border_width_all(3);
+    estilo_btn_hover->set_corner_radius_all(8);
+    estilo_btn_hover->set_content_margin_all(10.0f);
+    this->boton_accion_modal->add_theme_stylebox_override("hover", estilo_btn_hover);
+    this->boton_accion_modal->add_theme_stylebox_override("pressed", estilo_btn_hover);
+
+    this->boton_accion_modal->connect("pressed", Callable(this, "_on_boton_accion_modal_pressed"));
+    vbox->add_child(this->boton_accion_modal);
+
+    // 8. Indicacion discreta de cierre
     this->label_ayuda_cierre = memnew(Label);
     this->label_ayuda_cierre->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
     this->label_ayuda_cierre->add_theme_font_size_override("font_size", 13);
@@ -207,14 +250,14 @@ bool VisorPistasController::agregar_pista_visual(const String& nombre,
     std::string nombre_limpio_std = GestorPistasVisuales::limpiarNombreVisible(godot_to_std(nombre));
     String nombre_limpio_gd = std_to_godot(nombre_limpio_std);
 
-    // Insertamos en Designar::AVLTree (evita duplicados automáticamente por clave `nombre`)
+    // Insertamos en Designar::AVLTree (evita duplicados automaticamente por clave `nombre`)
     bool insertada = gestor_compartido().insertarPista(
         nombre_limpio_std,
         godot_to_std(ruta_imagen),
         godot_to_std(texto_corto)
     );
 
-    // Actualizamos el panel visual para que aparezca el nombre limpio en orden alfabético
+    // Actualizamos el panel visual para que aparezca el nombre limpio en orden alfabetico
     refrescar_lista_pistas();
 
     if (insertada) {
@@ -236,8 +279,17 @@ Designar::DynArray<PistaVisual> VisorPistasController::exportar_pistas_visuales_
 }
 
 void VisorPistasController::importar_pistas_visuales_avl(const Designar::DynArray<PistaVisual>& pistas) {
-    // Restauramos todas las pistas acumuladas en el Designar::AVLTree global
-    // manteniendo el nombre limpio y su ruta de textura real.
+    // Limpiamos primero el Designar::AVLTree global antes de importar las pistas
+    // del caso cargado para impedir que se mezclen pistas de culpables anteriores.
+    gestor_compartido().limpiar();
+    for (Designar::nat_t i = 0; i < pistas.size(); ++i) {
+        const PistaVisual& pv = pistas[i];
+        gestor_compartido().insertarPista(pv.nombre, pv.rutaImagen, pv.textoCorto);
+    }
+}
+
+void VisorPistasController::fusionar_pistas_visuales_avl(const Designar::DynArray<PistaVisual>& pistas) {
+    // Inserta sin borrar las pistas ya presentes (Designar::AVLTree evita duplicados en O(log n))
     for (Designar::nat_t i = 0; i < pistas.size(); ++i) {
         const PistaVisual& pv = pistas[i];
         gestor_compartido().insertarPista(pv.nombre, pv.rutaImagen, pv.textoCorto);
@@ -290,6 +342,14 @@ void VisorPistasController::mostrar_modal_imagen_con_contexto(const String& ruta
                                                               const String& encabezado,
                                                               const String& texto_corto,
                                                               const String& contexto) {
+    mostrar_modal_imagen_con_accion(ruta_imagen, encabezado, texto_corto, contexto, String(""));
+}
+
+void VisorPistasController::mostrar_modal_imagen_con_accion(const String& ruta_imagen,
+                                                            const String& encabezado,
+                                                            const String& texto_corto,
+                                                            const String& contexto,
+                                                            const String& texto_boton_accion) {
     construir_modal_si_es_necesario();
     this->id_contexto_modal = contexto;
 
@@ -300,10 +360,29 @@ void VisorPistasController::mostrar_modal_imagen_con_contexto(const String& ruta
         );
     }
 
-    // Cargamos la textura desde res://assets/... usando ResourceLoader de Godot
+    if (this->boton_accion_modal != nullptr) {
+        bool mostrar_btn = !texto_boton_accion.is_empty();
+        this->boton_accion_modal->set_text(texto_boton_accion);
+        this->boton_accion_modal->set_visible(mostrar_btn);
+    }
+
+    // Cargamos la textura desde res://assets/... usando ResourceLoader con respaldo directo desde disco
     if (!ruta_imagen.is_empty()) {
-        Ref<Resource> res = ResourceLoader::get_singleton()->load(ruta_imagen);
-        Ref<Texture2D> textura = res;
+        Ref<Texture2D> textura;
+        ResourceLoader* loader = ResourceLoader::get_singleton();
+        if (loader != nullptr && loader->exists(ruta_imagen)) {
+            Ref<Resource> res = loader->load(ruta_imagen);
+            textura = res;
+        }
+        if (!textura.is_valid()) {
+            ProjectSettings* ps = ProjectSettings::get_singleton();
+            if (ps != nullptr) {
+                Ref<Image> img = Image::load_from_file(ps->globalize_path(ruta_imagen));
+                if (img.is_valid() && !img->is_empty()) {
+                    textura = ImageTexture::create_from_image(img);
+                }
+            }
+        }
         if (textura.is_valid()) {
             this->rect_imagen_grande->set_texture(textura);
         }
@@ -321,12 +400,15 @@ void VisorPistasController::mostrar_modal_imagen_con_contexto(const String& ruta
 void VisorPistasController::ocultar_modal() {
     this->id_contexto_modal = String("");
     this->ultimo_clic_tarjeta_msec = 0;
+    if (this->boton_accion_modal != nullptr) {
+        this->boton_accion_modal->set_visible(false);
+    }
     if (this->overlay_fondo != nullptr && this->overlay_fondo->is_visible()) {
         this->overlay_fondo->set_visible(false);
         emit_signal("modal_cerrado");
     }
 
-    // Deseleccionamos el ítem del Tree para poder volver a hacer clic en la misma pista luego
+    // Deseleccionamos el item del Tree para poder volver a hacer clic en la misma pista luego
     if (!this->clue_tree_path.is_empty()) {
         if (Tree* tree = Object::cast_to<Tree>(get_node_or_null(this->clue_tree_path))) {
             tree->deselect_all();
@@ -336,6 +418,23 @@ void VisorPistasController::ocultar_modal() {
 
 bool VisorPistasController::esta_modal_abierto() const {
     return this->overlay_fondo != nullptr && this->overlay_fondo->is_visible();
+}
+
+int VisorPistasController::eliminar_pistas_visuales_por_lista(const Designar::DynArray<std::string>& nombres) {
+    int eliminadas = gestor_compartido().eliminarPistasPorLista(nombres);
+    ocultar_modal();
+    refrescar_lista_pistas();
+
+    if (eliminadas > 0) {
+        if (SceneTree* tree = get_tree()) {
+            if (Node* raiz = tree->get_current_scene()) {
+                if (GameBridge* bridge = Object::cast_to<GameBridge>(raiz->get_node_or_null(NodePath("GameBridge")))) {
+                    bridge->save_progress();
+                }
+            }
+        }
+    }
+    return eliminadas;
 }
 
 void VisorPistasController::limpiar_pistas_visuales() {
@@ -407,6 +506,14 @@ void VisorPistasController::_on_tarjeta_gui_input(const Ref<InputEvent>& event) 
 
         String contexto_actual = this->id_contexto_modal;
         emit_signal("modal_imagen_pulsada", contexto_actual, es_doble);
+    }
+}
+
+void VisorPistasController::_on_boton_accion_modal_pressed() {
+    String contexto_actual = this->id_contexto_modal;
+    ocultar_modal();
+    if (!contexto_actual.is_empty()) {
+        emit_signal("modal_accion_pulsada", contexto_actual);
     }
 }
 

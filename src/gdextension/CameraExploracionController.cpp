@@ -8,14 +8,17 @@
 using namespace godot;
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 CameraExploracionController::CameraExploracionController() {
     this->player_path = NodePath();
-    this->zoom_normal = 1.12f;
-    this->zoom_interes = 1.26f;
+    // Zoom base en 1.0 para que la habitacion completa (1280x720) se distinga
+    // con proporciones naturales en pantalla, y un acercamiento moderado (1.10)
+    // al aproximarse a un punto de interes sin que parezca un recorte gigante.
+    this->zoom_normal = 1.00f;
+    this->zoom_interes = 1.10f;
     this->velocidad_zoom = 4.0f;
-    this->radio_zoom_poi = 160.0f;
+    this->radio_zoom_poi = 150.0f;
     this->limite_ancho = 1280;
     this->limite_alto = 720;
     this->puntos_interes.clear();
@@ -34,12 +37,12 @@ void CameraExploracionController::_bind_methods() {
 
     ClassDB::bind_method(D_METHOD("set_zoom_normal", "z"), &CameraExploracionController::set_zoom_normal);
     ClassDB::bind_method(D_METHOD("get_zoom_normal"), &CameraExploracionController::get_zoom_normal);
-    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "zoom_normal", PROPERTY_HINT_RANGE, "1.0,1.6,0.02"),
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "zoom_normal", PROPERTY_HINT_RANGE, "0.85,1.4,0.02"),
                  "set_zoom_normal", "get_zoom_normal");
 
     ClassDB::bind_method(D_METHOD("set_zoom_interes", "z"), &CameraExploracionController::set_zoom_interes);
     ClassDB::bind_method(D_METHOD("get_zoom_interes"), &CameraExploracionController::get_zoom_interes);
-    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "zoom_interes", PROPERTY_HINT_RANGE, "1.05,1.8,0.02"),
+    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "zoom_interes", PROPERTY_HINT_RANGE, "0.95,1.5,0.02"),
                  "set_zoom_interes", "get_zoom_interes");
 
     ClassDB::bind_method(D_METHOD("set_velocidad_zoom", "v"), &CameraExploracionController::set_velocidad_zoom);
@@ -64,6 +67,8 @@ void CameraExploracionController::_bind_methods() {
 
     ClassDB::bind_method(D_METHOD("agregar_punto_interes", "path"), &CameraExploracionController::agregar_punto_interes);
     ClassDB::bind_method(D_METHOD("limpiar_puntos_interes"), &CameraExploracionController::limpiar_puntos_interes);
+    ClassDB::bind_method(D_METHOD("actualizar_limites_habitacion", "ancho", "alto"),
+                         &CameraExploracionController::actualizar_limites_habitacion);
 }
 
 void CameraExploracionController::_ready() {
@@ -71,7 +76,7 @@ void CameraExploracionController::_ready() {
         return;
     }
 
-    // Configuramos seguimiento suave y límites exactos de la habitación (1280x720)
+    // Configuramos seguimiento suave y limites exactos de la habitacion (1280x720)
     set_enabled(true);
     set_position_smoothing_enabled(true);
     set_position_smoothing_speed(6.0f);
@@ -133,11 +138,11 @@ void CameraExploracionController::_process(double delta) {
         return;
     }
 
-    // 1. La cámara sigue al jugador en cada fotograma
+    // 1. La camara sigue al jugador en cada fotograma
     Vector2 pos_jugador = jugador->get_global_position();
     set_global_position(pos_jugador);
 
-    // 2. Comprobamos si el jugador está cerca de algún punto de interés en DynArray
+    // 2. Comprobamos si el jugador esta cerca de algun punto de interes en DynArray
     bool cerca_de_interes = false;
     float radio_sq = this->radio_zoom_poi * this->radio_zoom_poi;
     for (Designar::nat_t i = 0; i < this->puntos_interes.size(); ++i) {
@@ -150,7 +155,7 @@ void CameraExploracionController::_process(double delta) {
         }
     }
 
-    // 3. Interpolación suave (lerp) del zoom hacia el objetivo
+    // 3. Interpolacion suave (lerp) del zoom hacia el objetivo
     float objetivo = cerca_de_interes ? this->zoom_interes : this->zoom_normal;
     float actual = get_zoom().x;
     float t = std::min(1.0f, static_cast<float>(delta) * this->velocidad_zoom);
@@ -166,6 +171,19 @@ void CameraExploracionController::agregar_punto_interes(const NodePath& path) {
 
 void CameraExploracionController::limpiar_puntos_interes() {
     this->puntos_interes.clear();
+}
+
+void CameraExploracionController::actualizar_limites_habitacion(int ancho, int alto) {
+    if (ancho > 0) {
+        this->limite_ancho = ancho;
+    }
+    if (alto > 0) {
+        this->limite_alto = alto;
+    }
+    set_limit(SIDE_LEFT, 0);
+    set_limit(SIDE_TOP, 0);
+    set_limit(SIDE_RIGHT, this->limite_ancho);
+    set_limit(SIDE_BOTTOM, this->limite_alto);
 }
 
 // ---- Getters / Setters ----

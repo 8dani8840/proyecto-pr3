@@ -8,13 +8,13 @@
 //
 // Estructuras de DeSiGNAR utilizadas (cero std::vector, std::map, std::set):
 //   - JuegoMemoria (DynArray + DynQueue + SeparateChainingHashTable + AVLTree + DynStack):
-//       Administra las 24 cartas (2 pares de lupas + 10 pares de otros símbolos),
-//       la alternancia estricta de turnos Elara / IA y la prohibición absoluta
+//       Administra las 24 cartas (2 pares de lupas + 10 pares de otros simbolos),
+//       la alternancia estricta de turnos Elara / IA y la prohibicion absoluta
 //       de que la IA encuentre ambos pares de lupas.
 //   - Designar::DynArray<godot::Button*>:
 //       Referencias a los 24 botones de carta del GridContainer (4x6).
 //   - Designar::DynArray<godot::Ref<godot::Texture2D>>:
-//       Texturas recortadas dinámicamente desde `res://assets/memory.png`.
+//       Texturas recortadas dinamicamente desde `res://assets/memory.png`.
 // ============================================================================
 
 #include "structures/JuegoMemoria.hpp"
@@ -35,11 +35,16 @@ class MinijuegoMemoryController : public godot::Control {
 private:
     godot::String ruta_imagen_memory;
 
-    // Motor lógico 100% DeSiGNAR
+    // Motor logico 100% DeSiGNAR
     JuegoMemoria juego;
     bool activo;
     double temporizador_cierre;
+    double temporizador_resolucion_par_jugador;
+    double temporizador_resolucion_par_ia;
     double temporizador_turno_ia;
+    bool ia_mostrando_primera_carta;
+    int ia_carta_pendiente_a;
+    int ia_carta_pendiente_b;
     unsigned int contador_semilla;
 
     // Nodos UI construidos en C++ (cero GDScript)
@@ -70,6 +75,8 @@ public:
     void _process(double delta) override;
 
     void iniciar_minijuego();
+    void iniciar_minijuego_con_titulo(const godot::String& titulo,
+                                      const godot::String& instruccion);
     void cerrar_minijuego(bool cancelado);
     bool esta_activo() const;
 

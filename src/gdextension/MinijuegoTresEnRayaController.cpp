@@ -17,7 +17,7 @@
 using namespace godot;
 
 // ============================================================================
-// Implementación de ExplosionVisualActiva
+// Implementacion de ExplosionVisualActiva
 // ============================================================================
 ExplosionVisualActiva::ExplosionVisualActiva() {
     this->nodoContenedor = nullptr;
@@ -30,16 +30,16 @@ ExplosionVisualActiva::ExplosionVisualActiva(Control* nodo, double duracion) {
 }
 
 // ============================================================================
-// Constructor con asignaciones explícitas en el cuerpo
+// Constructor con asignaciones explicitas en el cuerpo
 // ============================================================================
 MinijuegoTresEnRayaController::MinijuegoTresEnRayaController() {
     this->filas = 6;
     this->columnas = 6;
-    this->duracion_segundos = 30.0; // Temporizador interno oculto (~30 segundos)
+    this->puntaje_objetivo = 2000;
+    this->puntos_por_acierto = 200;
     this->ruta_atlas_fichas = String("res://assets/tres_en_raya.jpg");
 
     this->activo = false;
-    this->tiempo_restante = 30.0;
     this->temporizador_fase = 0.0;
     this->fase_animacion = FaseAnimacionMinijuego::INACTIVO;
     this->fila_seleccionada = -1;
@@ -49,10 +49,9 @@ MinijuegoTresEnRayaController::MinijuegoTresEnRayaController() {
     this->panel_principal = nullptr;
     this->fondo_referencia = nullptr;
     this->label_objetivo = nullptr;
-    this->label_tiempo = nullptr;
     this->label_puntaje = nullptr;
     this->label_estado_combo = nullptr;
-    this->barra_tiempo = nullptr;
+    this->barra_progreso_puntaje = nullptr;
     this->grilla_tablero = nullptr;
     this->capa_explosiones = nullptr;
     this->boton_cerrar = nullptr;
@@ -70,12 +69,19 @@ void MinijuegoTresEnRayaController::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::INT, "columnas", PROPERTY_HINT_RANGE, "5,8,1"),
                  "set_columnas", "get_columnas");
 
-    ClassDB::bind_method(D_METHOD("set_duracion_segundos", "segundos"),
-                         &MinijuegoTresEnRayaController::set_duracion_segundos);
-    ClassDB::bind_method(D_METHOD("get_duracion_segundos"),
-                         &MinijuegoTresEnRayaController::get_duracion_segundos);
-    ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "duracion_segundos", PROPERTY_HINT_RANGE, "30,45,1"),
-                 "set_duracion_segundos", "get_duracion_segundos");
+    ClassDB::bind_method(D_METHOD("set_puntaje_objetivo", "objetivo"),
+                         &MinijuegoTresEnRayaController::set_puntaje_objetivo);
+    ClassDB::bind_method(D_METHOD("get_puntaje_objetivo"),
+                         &MinijuegoTresEnRayaController::get_puntaje_objetivo);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "puntaje_objetivo", PROPERTY_HINT_RANGE, "200,10000,200"),
+                 "set_puntaje_objetivo", "get_puntaje_objetivo");
+
+    ClassDB::bind_method(D_METHOD("set_puntos_por_acierto", "puntos"),
+                         &MinijuegoTresEnRayaController::set_puntos_por_acierto);
+    ClassDB::bind_method(D_METHOD("get_puntos_por_acierto"),
+                         &MinijuegoTresEnRayaController::get_puntos_por_acierto);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "puntos_por_acierto", PROPERTY_HINT_RANGE, "50,1000,50"),
+                 "set_puntos_por_acierto", "get_puntos_por_acierto");
 
     ClassDB::bind_method(D_METHOD("set_ruta_atlas_fichas", "ruta"),
                          &MinijuegoTresEnRayaController::set_ruta_atlas_fichas);
@@ -84,7 +90,7 @@ void MinijuegoTresEnRayaController::_bind_methods() {
     ADD_PROPERTY(PropertyInfo(Variant::STRING, "ruta_atlas_fichas"),
                  "set_ruta_atlas_fichas", "get_ruta_atlas_fichas");
 
-    // Métodos públicos y callbacks
+    // Metodos publicos y callbacks
     ClassDB::bind_method(D_METHOD("iniciar_minijuego"), &MinijuegoTresEnRayaController::iniciar_minijuego);
     ClassDB::bind_method(D_METHOD("cancelar_minijuego"), &MinijuegoTresEnRayaController::cancelar_minijuego);
     ClassDB::bind_method(D_METHOD("esta_activo"), &MinijuegoTresEnRayaController::esta_activo);
@@ -93,7 +99,7 @@ void MinijuegoTresEnRayaController::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_cerrar_pulsado"),
                          &MinijuegoTresEnRayaController::_on_cerrar_pulsado);
 
-    // Señales emitidas al terminar con éxito, fallar sin movimientos o cancelar
+    // Señales emitidas al terminar con exito, fallar sin movimientos o cancelar
     ADD_SIGNAL(MethodInfo("minijuego_completado",
                           PropertyInfo(Variant::INT, "puntaje"),
                           PropertyInfo(Variant::INT, "combinaciones")));
@@ -120,14 +126,14 @@ void MinijuegoTresEnRayaController::construir_interfaz_si_es_necesario() {
         return;
     }
 
-    // 1. Fondo semitransparente que bloquea clics hacia la habitación mientras juegas
+    // 1. Fondo semitransparente que bloquea clics hacia la habitacion mientras juegas
     this->fondo_oscuro = memnew(ColorRect);
     this->fondo_oscuro->set_anchors_preset(Control::PRESET_FULL_RECT);
     this->fondo_oscuro->set_color(Color(0.03f, 0.02f, 0.05f, 0.86f));
     this->fondo_oscuro->set_mouse_filter(Control::MOUSE_FILTER_STOP);
     add_child(this->fondo_oscuro);
 
-    // 2. Imagen tres_en_raya.jpg atenuada en el fondo como referencia temática de la pared
+    // 2. Imagen tres_en_raya.jpg atenuada en el fondo como referencia tematica de la pared
     this->fondo_referencia = memnew(TextureRect);
     this->fondo_referencia->set_anchors_preset(Control::PRESET_FULL_RECT);
     this->fondo_referencia->set_expand_mode(TextureRect::EXPAND_IGNORE_SIZE);
@@ -158,30 +164,26 @@ void MinijuegoTresEnRayaController::construir_interfaz_si_es_necesario() {
     vbox->add_theme_constant_override("separation", 10);
     this->panel_principal->add_child(vbox);
 
-    // 4. Encabezado narrativo del objetivo
+    // 4. Encabezado narrativo del objetivo por puntos (sin limite de tiempo)
     this->label_objetivo = memnew(Label);
     this->label_objetivo->set_text(
-        "Combina 3 o más fichas iguales para romper el sello."
+        "Combina 3 o mas fichas iguales (fila, columna o diagonal): +200 puntos por acierto hasta llegar a 2000."
     );
     this->label_objetivo->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
     this->label_objetivo->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
-    this->label_objetivo->add_theme_font_size_override("font_size", 17);
+    this->label_objetivo->add_theme_font_size_override("font_size", 16);
     this->label_objetivo->add_theme_color_override("font_color", Color(0.96f, 0.87f, 0.58f, 1.0f));
     vbox->add_child(this->label_objetivo);
 
-    // 5. Fila de HUD: puntaje y botón salir (el temporizador permanece OCULTO)
+    // 5. Fila de HUD: puntaje acumulado y boton salir (sin contador de tiempo)
     HBoxContainer* barra_info = memnew(HBoxContainer);
     barra_info->add_theme_constant_override("separation", 16);
     vbox->add_child(barra_info);
 
-    this->label_tiempo = memnew(Label);
-    this->label_tiempo->set_visible(false); // Oculto: el jugador no ve contador regresivo
-    barra_info->add_child(this->label_tiempo);
-
     this->label_puntaje = memnew(Label);
     this->label_puntaje->set_h_size_flags(Control::SIZE_EXPAND_FILL);
     this->label_puntaje->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
-    this->label_puntaje->add_theme_font_size_override("font_size", 18);
+    this->label_puntaje->add_theme_font_size_override("font_size", 19);
     this->label_puntaje->add_theme_color_override("font_color", Color(0.70f, 0.94f, 0.75f, 1.0f));
     barra_info->add_child(this->label_puntaje);
 
@@ -191,10 +193,14 @@ void MinijuegoTresEnRayaController::construir_interfaz_si_es_necesario() {
     this->boton_cerrar->connect("pressed", Callable(this, "_on_cerrar_pulsado"));
     barra_info->add_child(this->boton_cerrar);
 
-    // 6. Barra de progreso oculta (temporizador interno invisible para el jugador)
-    this->barra_tiempo = memnew(ProgressBar);
-    this->barra_tiempo->set_visible(false);
-    vbox->add_child(this->barra_tiempo);
+    // 6. Barra de progreso de puntaje hacia la meta de 2000 puntos
+    this->barra_progreso_puntaje = memnew(ProgressBar);
+    this->barra_progreso_puntaje->set_min(0.0);
+    this->barra_progreso_puntaje->set_max(static_cast<double>(this->puntaje_objetivo));
+    this->barra_progreso_puntaje->set_value(0.0);
+    this->barra_progreso_puntaje->set_show_percentage(false);
+    this->barra_progreso_puntaje->set_custom_minimum_size(Vector2(0.0f, 16.0f));
+    vbox->add_child(this->barra_progreso_puntaje);
 
     // 7. Etiqueta de combos / estado
     this->label_estado_combo = memnew(Label);
@@ -204,7 +210,7 @@ void MinijuegoTresEnRayaController::construir_interfaz_si_es_necesario() {
     this->label_estado_combo->set_text("Selecciona una ficha y luego una adyacente para intercambiar.");
     vbox->add_child(this->label_estado_combo);
 
-    // 8. Contenedor centrado para la cuadrícula del tablero
+    // 8. Contenedor centrado para la cuadricula del tablero
     CenterContainer* centro_grilla = memnew(CenterContainer);
     centro_grilla->set_v_size_flags(Control::SIZE_EXPAND_FILL);
     vbox->add_child(centro_grilla);
@@ -235,13 +241,13 @@ void MinijuegoTresEnRayaController::cargar_texturas_desde_atlas() {
         this->fondo_referencia->set_texture(atlas_base);
     }
 
-    // Recortamos los 6 íconos góticos de la cuadrícula 10x7 en tres_en_raya.jpg:
+    // Recortamos los 6 iconos goticos de la cuadricula 10x7 en tres_en_raya.jpg:
     //   0 = Calavera (fila 0, col 0)
-    //   1 = Poción morada (fila 0, col 1)
-    //   2 = Corazón oscuro (fila 0, col 2)
+    //   1 = Pocion morada (fila 0, col 1)
+    //   2 = Corazon oscuro (fila 0, col 2)
     //   3 = Ojo (fila 0, col 3)
     //   4 = Diente (fila 0, col 5)
-    //   5 = Araña (fila 0, col 9)
+    //   5 = Arana (fila 0, col 9)
     const double ancho_img = static_cast<double>(atlas_base->get_width());
     const double alto_img = static_cast<double>(atlas_base->get_height());
 
@@ -293,7 +299,7 @@ void MinijuegoTresEnRayaController::reconstruir_grilla_botones() {
     this->botones_celdas.clear();
     this->grilla_tablero->set_columns(this->columnas);
 
-    // Creamos un botón clickable por cada celda (fila, columna) y lo guardamos en DynArray
+    // Creamos un boton clickable por cada celda (fila, columna) y lo guardamos en DynArray
     for (int f = 0; f < this->filas; ++f) {
         for (int c = 0; c < this->columnas; ++c) {
             Button* btn = memnew(Button);
@@ -312,11 +318,11 @@ void MinijuegoTresEnRayaController::reconstruir_grilla_botones() {
 Color MinijuegoTresEnRayaController::obtener_color_ficha(int tipo_ficha) const {
     switch (tipo_ficha) {
         case 0: return Color(0.92f, 0.88f, 0.72f, 1.0f); // Calavera: marfil dorado
-        case 1: return Color(0.75f, 0.30f, 0.98f, 1.0f); // Poción: morado brillante
-        case 2: return Color(0.90f, 0.35f, 0.45f, 1.0f); // Corazón: carmesí oscuro
-        case 3: return Color(0.35f, 0.85f, 1.00f, 1.0f); // Ojo: celeste eléctrico
+        case 1: return Color(0.75f, 0.30f, 0.98f, 1.0f); // Pocion: morado brillante
+        case 2: return Color(0.90f, 0.35f, 0.45f, 1.0f); // Corazon: carmesi oscuro
+        case 3: return Color(0.35f, 0.85f, 1.00f, 1.0f); // Ojo: celeste electrico
         case 4: return Color(1.00f, 0.95f, 0.82f, 1.0f); // Diente: hueso luminoso
-        case 5: return Color(1.00f, 0.32f, 0.28f, 1.0f); // Araña: rojo rubí
+        case 5: return Color(1.00f, 0.32f, 0.28f, 1.0f); // Arana: rojo rubi
         default: return Color(1.0f, 0.85f, 0.40f, 1.0f);
     }
 }
@@ -332,7 +338,7 @@ void MinijuegoTresEnRayaController::refrescar_fichas_visuales() {
             Button* btn = this->botones_celdas[static_cast<Designar::nat_t>(idx)];
             int tipo = this->tablero.getFicha(f, c);
 
-            // Estilo visual de la celda (resaltado dorado si está seleccionada)
+            // Estilo visual de la celda (resaltado dorado si esta seleccionada)
             Ref<StyleBoxFlat> estilo;
             estilo.instantiate();
             bool es_seleccionada = (f == this->fila_seleccionada && c == this->col_seleccionada);
@@ -369,24 +375,31 @@ void MinijuegoTresEnRayaController::refrescar_fichas_visuales() {
 }
 
 void MinijuegoTresEnRayaController::actualizar_hud_minijuego() {
-    // Mantenemos ocultos label_tiempo y barra_tiempo para que el jugador no vea el reloj
-    if (this->label_tiempo != nullptr) {
-        this->label_tiempo->set_visible(false);
-    }
-    if (this->barra_tiempo != nullptr) {
-        this->barra_tiempo->set_visible(false);
-    }
+    int puntaje_actual = this->tablero.getPuntaje();
+    int meta = this->tablero.getPuntajeObjetivo();
+    int aciertos = this->tablero.getTotalAciertosAVL();
+    int aciertos_meta = (this->tablero.getPuntosPorAcierto() > 0)
+                            ? (meta / this->tablero.getPuntosPorAcierto())
+                            : 10;
 
     if (this->label_puntaje != nullptr) {
         this->label_puntaje->set_text(
-            String("Puntos: ") + String::num_int64(this->tablero.getPuntaje()) +
-            String("  |  Combos: ") + String::num_int64(this->tablero.getCombinacionesTotales())
+            String("Puntos: ") + String::num_int64(puntaje_actual) +
+            String(" / ") + String::num_int64(meta) +
+            String("  |  Aciertos: ") + String::num_int64(aciertos) +
+            String(" / ") + String::num_int64(aciertos_meta)
         );
+    }
+    if (this->barra_progreso_puntaje != nullptr) {
+        this->barra_progreso_puntaje->set_max(static_cast<double>(meta));
+        double valor_barra = (puntaje_actual > meta) ? static_cast<double>(meta)
+                                                     : static_cast<double>(puntaje_actual);
+        this->barra_progreso_puntaje->set_value(valor_barra);
     }
 }
 
 void MinijuegoTresEnRayaController::procesar_cola_explosiones() {
-    // Consumimos en orden FIFO todos los eventos de mini-explosión encolados en DynQueue
+    // Consumimos en orden FIFO todos los eventos de mini-explosion encolados en DynQueue
     while (this->tablero.hayExplosionesPendientes()) {
         EventoExplosion ev = this->tablero.extraerSiguienteExplosion();
         crear_mini_explosion_en_celda(ev.fila, ev.columna, ev.tipoFicha, ev.nivelCombo);
@@ -413,7 +426,7 @@ void MinijuegoTresEnRayaController::crear_mini_explosion_en_celda(int fila, int 
     Vector2 centro_celda = btn->get_global_position() + (btn->get_size() * 0.5f);
     Color color_ficha = obtener_color_ficha(tipo_ficha);
 
-    // Contenedor temporal para la mini-explosión (destello + partículas radiales)
+    // Contenedor temporal para la mini-explosion (destello + particulas radiales)
     Control* contenedor = memnew(Control);
     contenedor->set_position(centro_celda);
     contenedor->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
@@ -427,7 +440,7 @@ void MinijuegoTresEnRayaController::crear_mini_explosion_en_celda(int fila, int 
     flash->set_mouse_filter(Control::MOUSE_FILTER_IGNORE);
     contenedor->add_child(flash);
 
-    // 2. Partículas radiales de mini-explosión con CPUParticles2D de Godot 4.7
+    // 2. Particulas radiales de mini-explosion con CPUParticles2D de Godot 4.7
     CPUParticles2D* particulas = memnew(CPUParticles2D);
     particulas->set_one_shot(true);
     particulas->set_explosiveness_ratio(0.95f);
@@ -443,7 +456,7 @@ void MinijuegoTresEnRayaController::crear_mini_explosion_en_celda(int fila, int 
     particulas->set_emitting(true);
     contenedor->add_child(particulas);
 
-    // Registramos en la DLList de DeSiGNAR para liberar el nodo al terminar la explosión
+    // Registramos en la DLList de DeSiGNAR para liberar el nodo al terminar la explosion
     this->explosiones_activas.append(ExplosionVisualActiva(contenedor, 0.48));
 }
 
@@ -464,7 +477,7 @@ void MinijuegoTresEnRayaController::actualizar_explosiones_activas(double delta)
                 item.nodoContenedor->queue_free();
             }
         } else {
-            // Desvanecemos suavemente el destello mientras vuelan las partículas
+            // Desvanecemos suavemente el destello mientras vuelan las particulas
             if (item.nodoContenedor != nullptr) {
                 float alpha = static_cast<float>(item.tiempoRestante / 0.48);
                 item.nodoContenedor->set_modulate(Color(1.0f, 1.0f, 1.0f, alpha));
@@ -484,19 +497,22 @@ void MinijuegoTresEnRayaController::iniciar_minijuego() {
 
     // Semilla basada en el reloj del motor para que cada partida genere un tablero distinto
     unsigned int semilla = static_cast<unsigned int>(Time::get_singleton()->get_ticks_msec());
+    this->tablero.setPuntajeObjetivo(this->puntaje_objetivo);
+    this->tablero.setPuntosPorAcierto(this->puntos_por_acierto);
     this->tablero.inicializar(this->filas, this->columnas, 6, semilla);
 
     reconstruir_grilla_botones();
 
     this->activo = true;
-    this->tiempo_restante = this->duracion_segundos;
     this->temporizador_fase = 0.0;
     this->fase_animacion = FaseAnimacionMinijuego::ESPERANDO_JUGADOR;
     this->fila_seleccionada = -1;
     this->col_seleccionada = -1;
 
     if (this->label_estado_combo != nullptr) {
-        this->label_estado_combo->set_text("¡Rompe el sello! Selecciona dos fichas adyacentes para combinar 3 o más.");
+        this->label_estado_combo->set_text(
+            "Sin limite de tiempo: suma 200 puntos por cada 3 en raya hasta alcanzar 2000 puntos."
+        );
     }
 
     refrescar_fichas_visuales();
@@ -532,25 +548,13 @@ void MinijuegoTresEnRayaController::_process(double delta) {
         return;
     }
 
-    // 1. Temporizador interno OCULTO (~30 segundos)
-    this->tiempo_restante = this->tiempo_restante - delta;
-    actualizar_hud_minijuego();
-
-    if (this->tiempo_restante <= 0.0) {
-        this->activo = false;
-        this->fase_animacion = FaseAnimacionMinijuego::INACTIVO;
-        set_visible(false);
-
-        // Validamos en el DynStack de DeSiGNAR si el jugador realizó jugadas reales
-        bool hubo_jugada_real =
-            (this->tablero.getTotalMovimientos() > 0 && this->tablero.getCombinacionesTotales() > 0);
-
-        if (!hubo_jugada_real) {
-            // Terminó el tiempo sin mover fichas: falla y debe volver a tocar el cofre
-            emit_signal("minijuego_fallido",
-                        String("No moviste fichas antes de que el sello se cerrara."));
-        } else {
-            // Jugadas válidas registradas: rompe el sello y entrega la recompensa (Daga)
+    // 1. Fase de cierre breve al alcanzar los 2000 puntos (sin limite de tiempo)
+    if (this->fase_animacion == FaseAnimacionMinijuego::FINALIZANDO_VICTORIA) {
+        this->temporizador_fase = this->temporizador_fase - delta;
+        if (this->temporizador_fase <= 0.0) {
+            this->activo = false;
+            this->fase_animacion = FaseAnimacionMinijuego::INACTIVO;
+            set_visible(false);
             emit_signal("minijuego_completado",
                         this->tablero.getPuntaje(),
                         this->tablero.getCombinacionesTotales());
@@ -558,11 +562,24 @@ void MinijuegoTresEnRayaController::_process(double delta) {
         return;
     }
 
-    // 2. Máquina de fases para animar explosiones -> caída/relleno -> cascadas en cadena
+    // 2. Maquina de fases para animar explosiones -> caida/relleno -> cascadas en cadena
     if (this->fase_animacion == FaseAnimacionMinijuego::ANIMANDO_EXPLOSION) {
         this->temporizador_fase = this->temporizador_fase - delta;
         if (this->temporizador_fase <= 0.0) {
-            // Caída por gravedad y generación de fichas nuevas en la parte superior
+            // Si ya se alcanzaron 2000 puntos, cerramos con victoria sin requerir mas rondas
+            if (this->tablero.alcanzoPuntajeObjetivo()) {
+                this->tablero.aplicarGravedadYRelleno();
+                refrescar_fichas_visuales();
+                actualizar_hud_minijuego();
+                if (this->label_estado_combo != nullptr) {
+                    this->label_estado_combo->set_text("Meta alcanzada: 2000 puntos. Sello roto.");
+                }
+                this->fase_animacion = FaseAnimacionMinijuego::FINALIZANDO_VICTORIA;
+                this->temporizador_fase = 0.35;
+                return;
+            }
+
+            // Caida por gravedad y generacion de fichas nuevas en la parte superior
             this->tablero.aplicarGravedadYRelleno();
             refrescar_fichas_visuales();
             this->fase_animacion = FaseAnimacionMinijuego::EVALUANDO_CASCADA;
@@ -571,7 +588,7 @@ void MinijuegoTresEnRayaController::_process(double delta) {
     } else if (this->fase_animacion == FaseAnimacionMinijuego::EVALUANDO_CASCADA) {
         this->temporizador_fase = this->temporizador_fase - delta;
         if (this->temporizador_fase <= 0.0) {
-            // Revisar si las fichas nuevas formaron una combinación en cadena
+            // Revisar si las fichas nuevas formaron una combinacion en cadena
             if (this->tablero.evaluarCascada()) {
                 procesar_cola_explosiones();
                 refrescar_fichas_visuales();
@@ -579,16 +596,21 @@ void MinijuegoTresEnRayaController::_process(double delta) {
 
                 if (this->label_estado_combo != nullptr) {
                     this->label_estado_combo->set_text(
-                        String("¡Combo en cadena x") +
+                        String("Combo en cadena x") +
                         String::num_int64(this->tablero.getComboActual()) +
-                        String("! El sello se agrieta...")
+                        String(" (+200 puntos). El sello se agrieta...")
                     );
                 }
 
                 this->fase_animacion = FaseAnimacionMinijuego::ANIMANDO_EXPLOSION;
                 this->temporizador_fase = 0.30;
             } else {
-                // Sin más cascadas: verificamos que el tablero no esté bloqueado
+                // Sin mas cascadas: verificamos si alcanzo la meta o si el tablero necesita rebaraje
+                if (this->tablero.alcanzoPuntajeObjetivo()) {
+                    this->fase_animacion = FaseAnimacionMinijuego::FINALIZANDO_VICTORIA;
+                    this->temporizador_fase = 0.25;
+                    return;
+                }
                 if (this->tablero.rebarajarSiBloqueado()) {
                     if (this->label_estado_combo != nullptr) {
                         this->label_estado_combo->set_text("Sin movimientos posibles: fichas reordenadas.");
@@ -622,7 +644,7 @@ void MinijuegoTresEnRayaController::_on_celda_pulsada(int fila, int columna) {
         return;
     }
 
-    // Si la segunda ficha NO es adyacente, cambiamos la selección a la nueva ficha
+    // Si la segunda ficha NO es adyacente, cambiamos la seleccion a la nueva ficha
     if (!this->tablero.sonAdyacentes(this->fila_seleccionada, this->col_seleccionada, fila, columna)) {
         this->fila_seleccionada = fila;
         this->col_seleccionada = columna;
@@ -645,7 +667,11 @@ void MinijuegoTresEnRayaController::_on_celda_pulsada(int fila, int columna) {
         actualizar_hud_minijuego();
 
         if (this->label_estado_combo != nullptr) {
-            this->label_estado_combo->set_text("¡Combinación lograda! Mini explosión en el sello.");
+            this->label_estado_combo->set_text(
+                String("Combinacion lograda (+200 puntos). Llevas ") +
+                String::num_int64(this->tablero.getPuntaje()) +
+                String(" / ") + String::num_int64(this->tablero.getPuntajeObjetivo()) + String(".")
+            );
         }
 
         this->fase_animacion = FaseAnimacionMinijuego::ANIMANDO_EXPLOSION;
@@ -669,11 +695,18 @@ int MinijuegoTresEnRayaController::get_filas() const { return this->filas; }
 void MinijuegoTresEnRayaController::set_columnas(int p_columnas) { this->columnas = p_columnas; }
 int MinijuegoTresEnRayaController::get_columnas() const { return this->columnas; }
 
-void MinijuegoTresEnRayaController::set_duracion_segundos(double p_segundos) {
-    this->duracion_segundos = p_segundos;
+void MinijuegoTresEnRayaController::set_puntaje_objetivo(int p_objetivo) {
+    this->puntaje_objetivo = (p_objetivo >= 200) ? p_objetivo : 2000;
 }
-double MinijuegoTresEnRayaController::get_duracion_segundos() const {
-    return this->duracion_segundos;
+int MinijuegoTresEnRayaController::get_puntaje_objetivo() const {
+    return this->puntaje_objetivo;
+}
+
+void MinijuegoTresEnRayaController::set_puntos_por_acierto(int p_puntos) {
+    this->puntos_por_acierto = (p_puntos > 0) ? p_puntos : 200;
+}
+int MinijuegoTresEnRayaController::get_puntos_por_acierto() const {
+    return this->puntos_por_acierto;
 }
 
 void MinijuegoTresEnRayaController::set_ruta_atlas_fichas(const String& p_ruta) {

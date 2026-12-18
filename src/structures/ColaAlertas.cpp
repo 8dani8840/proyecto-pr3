@@ -2,12 +2,12 @@
 #include <iostream>
 
 // ============================================================
-// ColaAlertas — Implementación con DeSiGNAR::DynQueue
+// ColaAlertas - Implementacion con DeSiGNAR::DynQueue
 // ============================================================
 
 void ColaAlertas::enqueue(const Evento& evento) {
     if (static_cast<int>(cola.size()) >= CAPACIDAD_MAX) {
-        // Descartar la más antigua (frente)
+        // Descartar la mas antigua (frente)
         cola.get();
     }
     cola.put(evento);
@@ -37,7 +37,7 @@ Designar::DynArray<Evento> ColaAlertas::obtenerPendientes() const {
 }
 
 void ColaAlertas::mostrarAlertas() const {
-    std::cout << "\n=== ALERTAS PENDIENTES (Cola FIFO — DeSiGNAR) ===\n";
+    std::cout << "\n=== ALERTAS PENDIENTES (Cola FIFO - DeSiGNAR) ===\n";
     if (estaVacia()) {
         std::cout << "  (Sin alertas pendientes)\n";
         return;
