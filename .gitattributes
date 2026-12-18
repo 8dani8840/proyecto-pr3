@@ -1,0 +1,3 @@
+# Mantener finales de linea compatibles en Linux/macOS (.sh) y Windows (.bat)
+*.sh text eol=lf
+*.bat text eol=crlf

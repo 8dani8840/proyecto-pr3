@@ -4,7 +4,7 @@
 // ============================================================================
 // Habitacion5Controller.hpp
 // Controlador GDExtension (C++17, Godot 4.7) para la sala de cierre final
-// (`habitacion5` - res://assets/habitacion5.jpeg).
+// (`habitacion5` - res://assets/habitacion5.png).
 //
 // Responsabilidades:
 //   1) Conectar los tres sillones interactivos sobre la imagen de habitacion5

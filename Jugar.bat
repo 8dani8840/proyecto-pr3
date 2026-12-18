@@ -72,6 +72,17 @@ if not defined GODOT_EXE (
     exit /b 1
 )
 
+if not exist "%PROJECT_DIR%\bin\libcoldcase.dll" (
+    echo [Cold Case] Falta la libreria nativa GDExtension: "%PROJECT_DIR%\bin\libcoldcase.dll"
+    echo Compila primero ejecutando: compilar.bat
+    exit /b 1
+)
+
+if not exist "%PROJECT_DIR%\.godot\extension_list.cfg" (
+    echo [Cold Case] Detectado clon limpio: importando recursos y registrando GDExtension...
+    "%GODOT_EXE%" --headless --import --path "%PROJECT_DIR%"
+)
+
 echo [Cold Case] Iniciando Godot desde: "%GODOT_EXE%"
 start "" "%GODOT_EXE%" --path "%PROJECT_DIR%"
 exit /b 0

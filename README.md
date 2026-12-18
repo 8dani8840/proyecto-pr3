@@ -1,98 +1,128 @@
-﻿# Cold Case — Thriller de Investigación 2D
+﻿# Cold Case - Thriller de Investigacion 2D
 
-**Enigma Byte Studio** | Programación 3 — Escuela de Ingeniería de Sistemas, Universidad de Los Andes (ULA)
+**Enigma Byte Studio** | Programacion 3 - Escuela de Ingenieria de Sistemas, Universidad de Los Andes (ULA)
 
-Videojuego 2D de misterio e investigación policial desarrollado en **C++17** con **Godot Engine 4** (mediante **GDExtension** nativo, sin lógica en GDScript) y la librería de estructuras de datos **DeSiGNAR**.
+Videojuego 2D de misterio e investigacion policial desarrollado en **C++17** con **Godot Engine 4.7** (mediante **GDExtension** nativo, sin logica en GDScript) y la libreria de estructuras de datos **DeSiGNAR**.
 
-La investigadora **Elara** reabre el caso de la muerte de Eleanor Blackwood enfrentándose a tres sospechosos rotativos: **Kael**, **Alice** y **Damián**.
+La investigadora **Elara** reabre el caso de la muerte de **Eleanor Blackwood**, enfrentandose a tres sospechosos con culpable sorpresa rotativo sin orden fijo: **Damian**, **Alice** y **Kael**.
 
 ---
 
 ## Arquitectura y Estructuras de Datos (DeSiGNAR)
 
-Toda la lógica del juego reside en **C++17** (`GameEngine`) y utiliza exclusivamente estructuras de datos de **DeSiGNAR**:
+Toda la logica del juego vive en **C++17** (`include/` y `src/`) usando exclusivamente estructuras de **DeSiGNAR** (cero `std::vector`, `std::map`, `std::set` o GDScript):
 
-| Componente | Archivo | Estructura DeSiGNAR | Función en el Juego |
+| Componente | Modulo | Estructuras DeSiGNAR | Funcion en el juego |
 | :--- | :--- | :--- | :--- |
-| **Inventario** | `InventarioHash` | `SeparateChainingHashTable` | Búsqueda $O(1)$ promedio de objetos clave recogidos por **Elara** (`linterna`, `aviso`, etc.). |
-| **Expediente de Pistas** | `ArbolAVL` / `GestorPistasVisuales` | `AVLTree` | Almacenamiento balanceado $O(\log n)$ y recorrido ordenado de pistas visuales y documentales. |
-| **Bitácora y Estrellas** | `PilaEventos` / `EstadoHabitacion3` | `DynStack` (LIFO) | Historial de acciones y control de las 2 estrellas de `oportunidad` en `habitacion3`. |
-| **Alertas, Rotación y BFS** | `ColaAlertas` / `GestorCasoRotativo` / `MapaPasillosHab3` | `DynQueue` (FIFO) | Alertas en orden, rotación de culpables (**Damián / Kael / Alice**) y navegación BFS de `mounstruo`. |
-| **Gestor de Escenas** | `GestorEscenas` | `SeparateChainingHashTable` + `DLList` | Acceso directo a escenas por ID y lista de decisiones condicionadas. |
-| **Gestor de Sospechosos** | `GestorSospechosos` | `SeparateChainingHashTable` + `DLList` + `DynArray` | Consulta $O(1)$ por ID (`kael`, `alice`, `damian`) y perfiles ordenados. |
+| **Inventario** | `InventarioHash` | `SeparateChainingHashTable` | Acceso O(1) a objetos clave (`linterna`, `aviso`, `llave`, `oportunidad`). |
+| **Pistas visuales y expediente** | `ArbolAVL` / `GestorPistasVisuales` | `AVLTree` + `DynArray` | Almacenamiento autobalanceado O(log n) y listado ordenado de pistas. |
+| **Culpable sorpresa rotativo** | `GestorCasoRotativo` | `DynQueue` + `DynArray` + `AVLTree` | Barajado pseudoaleatorio sin orden fijo ni repeticiones consecutivas. |
+| **Habitaciones 1 a 5** | `EstadoHabitacion1..5`, `MapaPasillosHab3`, `MapaHabitacion4` | `AVLTree`, `SeparateChainingHashTable`, `DLList`, `DynQueue`, `DynStack`, `DynArray` | Reglas por culpable, colisiones, pistas ocultas, IA BFS del monstruo y acusacion final. |
+| **Minijuegos** | `TableroTresEnRaya`, `PuzzlePiezasFoto`, `RompecabezasPalabras`, `JuegoMemoria`, `CandadoTresLlaves`, `SecuenciaEspejoTocador`, `RestauradorRetrato` | `DynArray`, `DynQueue`, `DynStack`, `AVLTree`, `SeparateChainingHashTable`, `DLList` | Tres en raya por puntos (2000 pts), puzzle de piezas, carta/palabras, memoria contra IA, candado, espejo del tocador y restauracion de retrato con controles deslizantes. |
+| **Validacion de linterna** | `ValidadorUsoLinterna` | `AVLTree` + `DynQueue` | Valida que `detective_con_linterna` solo se active en `habitacion3` tras hallar `aviso`. |
 
 ---
 
 ## Estructura del Repositorio
 
-* `CMakeLists.txt` — Configuración unificada (consola, pruebas unitarias y librería GDExtension).
-* `docs/documento_tecnico.md` — Arquitectura, estado de módulos y trazabilidad Kanban + GitFlow.
-* `godot_project/` — Proyecto de Godot 4 (`project.godot`, `cold_case.gdextension`, `bin/libcoldcase.dll` y escenas 2D en `scenes/`).
-* `include/` y `src/` — Núcleo lógico (`GameEngine`), estructuras con DeSiGNAR (`GestorSospechosos`, `GestorEscenas`, `InventarioHash`, `ArbolAVL`, `PilaEventos`, `ColaAlertas`), puente (`GameBridge`) y controladores nativos 2D (`MenuController`, `TypewriterController`, `PlayerController`, `HUDController`).
-* `tests/` — Pruebas unitarias (`test_inventario`, `test_avl`, `test_pila_cola`).
-* `third_party/` — Submódulos `DeSiGNAR` y `godot-cpp`.
-
----
-
-## Controladores 2D en C++ y Escenas (`godot_project/scenes/`)
-
-Toda la interacción visual en Godot 4 se ejecuta mediante clases nativas en C++17 registradas en `ColdCaseExtension` (sin GDScript):
-
-* **`MenuController` y `SelectorCulpableController`** — Controlan el menú principal (`MainScene.tscn`), navegación y selección/rotación de culpable (**Kael**, **Alice** o **Damián**).
-* **`TypewriterController` y `SuspectsController`** — Controlan la introducción de la investigadora **Elara** (`Comienzo.tscn`) y las fichas de los sospechosos (`Sospechosos.tscn`).
-* **`PlayerController` y `HaloAtmosferaController`** — Desplazamiento 2D de **Elara**, colisiones en pasillos, halo luminoso LED rosa/morado claro y aro de luz de `mounstruo`.
-* **`Habitacion1Controller`, `Habitacion2Controller` y `Habitacion3Controller` (+ `MounstruoPersecutorController`)** — Orquestan los minijuegos, pistas por culpable (`sobre`/`foto`, `pergamino`/`carta`, `envoltorio`/`Frase`, `pergamino`/`herencia`, `notita`, `reloj`, `instantanea`, `Guante`), persecución con pausa automática y avance con **`Siguiente habitación`**.
-* **`HUDController` y `VisorPistasController`** — Conectan Inventario (incluyendo **`Usar linterna`** y `aviso`), el panel de **Pistas** (`AVLTree`), sospechosos, alertas FIFO e historial LIFO.
+* `CMakeLists.txt` - Compilacion multiplataforma (Windows, GNU/Linux y macOS) para `coldcase_gdext`, `cold_case_consola` y pruebas unitarias.
+* `compilar.bat` / `compilar.sh` - Scripts portables para compilar la GDExtension hacia `godot_project/bin/`.
+* `Jugar.bat` / `jugar.sh` - Lanzadores portables que verifican la libreria compilada, ejecutan la importacion inicial en clones limpios y abren Godot 4.
+* `godot_project/` - Proyecto de Godot (`project.godot`, `cold_case.gdextension`, escenas en `scenes/`, recursos en `assets/` y salida nativa en `bin/`).
+* `include/` y `src/` - Logica C++17 con DeSiGNAR y controladores nativos GDExtension.
+* `tests/` - Pruebas unitarias (`test_avl`, `test_inventario`, `test_pila_cola`).
+* `third_party/` - Submodulos `DeSiGNAR` y `godot-cpp` declarados en `.gitmodules`.
+* `.github/workflows/build.yml` - Integracion continua multiplataforma (Linux, macOS y Windows).
 
 ---
 
 ## Prerrequisitos
 
-* **Git** (con soporte para submódulos).
-* **CMake** (3.16 o superior).
-* **Compilador C++17:** MinGW-w64 (`g++`) en Windows o `g++` / `clang++` en Linux.
-* **Godot Engine 4** (versión estándar 4.x con soporte GDExtension).
+* **Git** (con soporte de submodulos).
+* **CMake** 3.20 o superior.
+* **Compilador C++17:** MinGW-w64 (`g++`) o MSVC en Windows, `g++`/`clang++` en GNU/Linux, Xcode Command Line Tools (`clang++`) en macOS.
+* **Godot Engine 4.7.x** (binario estandar con soporte GDExtension).
 
 ---
 
-## Clonación y Compilación
+## Clonado, Compilacion y Ejecucion
 
-### 1. Clonar el repositorio con submódulos
+### 1. Clonar el repositorio con submodulos
 
 ```bash
 git clone --recurse-submodules https://github.com/8dani8840/proyecto-pr3.git
 cd proyecto-pr3
 ```
 
-*(Si ya clonaste el repositorio sin submódulos, ejecuta antes de compilar:)*
+Si ya clonaste el repositorio sin `--recurse-submodules`, descarga las dependencias locales antes de compilar:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-### 2. Compilar el proyecto
+### 2. Compilar la GDExtension (una sola vez o al cambiar codigo C++)
 
-**En Windows (PowerShell / CMD con MinGW):**
+* **Windows (CMD / PowerShell):**
 
-```bash
-cmake -S . -B build -G "MinGW Makefiles" -DBUILD_TESTS=ON -DBUILD_GODOT=ON
-cmake --build build --parallel
+```bat
+compilar.bat
 ```
 
-**En Linux (GCC + CMake):**
+Genera `godot_project/bin/libcoldcase.dll`.
+
+* **GNU/Linux (incluido WSL) y macOS:**
 
 ```bash
-cmake -S . -B build -DBUILD_TESTS=ON -DBUILD_GODOT=ON
-cmake --build build --parallel
+chmod +x compilar.sh jugar.sh
+./compilar.sh
 ```
 
-Esto genera:
-* `build/cold_case_consola` (versión demostración en consola).
-* `build/test_inventario`, `build/test_avl` y `build/test_pila_cola` (pruebas unitarias).
-* `godot_project/bin/libcoldcase.dll` (o `libcoldcase.so` en Linux), lista para abrir `godot_project/project.godot` en Godot 4 y ejecutar con **F5**.
+Genera `godot_project/bin/libcoldcase.so` en GNU/Linux o `godot_project/bin/libcoldcase.dylib` en macOS.
 
----
+### 3. Importacion inicial en clones limpios (automatica en los lanzadores)
 
-## Metodología de Trabajo
+En un clon limpio la carpeta `godot_project/.godot/` no existe todavia. Antes de lanzar el juego, Godot debe generar `.godot/extension_list.cfg` y los recursos importados `.ctex` para que `MenuController`, `GameBridge`, `MusicaAmbienteController` y el resto de nodos C++ carguen sin quedar como placeholders.
 
-El proyecto se desarrolló aplicando **Kanban** (`Notes`, `To-Do`, `InProgress`, `Testing`, `Done`) sincronizado con **GitFlow** (`main`, `develop` y ramas `feature/*`). Ver detalles completos en [`docs/documento_tecnico.md`](docs/documento_tecnico.md).
+Tanto `./jugar.sh` como `Jugar.bat` detectan automaticamente un clon limpio y ejecutan:
+
+```bash
+godot --headless --import --path godot_project
+```
+
+Si prefieres hacerlo manualmente antes de abrir el juego, ejecuta ese mismo comando (o abre una vez `godot_project/project.godot` en el editor de Godot).
+
+### 4. Ejecutar el juego
+
+* **Windows:**
+
+```bat
+Jugar.bat
+```
+
+O indicando la ruta exacta del ejecutable de Godot:
+
+```bat
+set GODOT_BIN=C:\ruta\a\Godot_v4.7.2-stable_win64.exe
+Jugar.bat
+```
+
+* **GNU/Linux (incluido WSL) y macOS:**
+
+```bash
+./jugar.sh
+```
+
+O indicando el binario mediante `GODOT_BIN`:
+
+```bash
+GODOT_BIN=/ruta/a/Godot_v4.7.2-stable_linux.x86_64 ./jugar.sh
+```
+
+### 5. Ejecutar pruebas unitarias (opcional)
+
+```bash
+cmake --build build --target test_avl test_inventario test_pila_cola --parallel 4
+./build/test_avl
+./build/test_inventario
+./build/test_pila_cola
+```

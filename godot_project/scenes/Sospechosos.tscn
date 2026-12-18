@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" uid="uid://dvlktrtsmkr1d" path="res://assets/sospechosos.png" id="1_sospechosos"]
+[ext_resource type="Texture2D" uid="uid://bwyhe3mqqpra7" path="res://assets/sospechosos.png" id="1_sospechosos"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suspects"]
 content_margin_left = 28.0
